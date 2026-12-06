@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import BlogListView from '../../../views/BlogListView.astro';
+import { BLOG_PAGE_1_SIZE, BLOG_PAGE_N_SIZE, getTotalPages } from '../../../utils/list-pagination';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('blog');
+  const ruPosts = allPosts.filter((post) => post.id.startsWith('ru/'));
+  const totalPages = getTotalPages(ruPosts.length, BLOG_PAGE_1_SIZE, BLOG_PAGE_N_SIZE);
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, idx) => {
+    const pageNum = idx + 2;
+    return {
+      params: { page: String(pageNum) },
+      props: { pageNum },
+    };
+  });
+}
+
+const { pageNum } = Astro.props as { pageNum: number };
+---
+
+<BlogListView lang="ru" page={pageNum} />

@@ -283,7 +283,7 @@ function pageHref(p: number) {
 
           <!-- Compact 3-Column Releases Grid -->
           {gridItems.length > 0 && (
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div id="releases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {gridItems.map((rel) => {
                 const isLatest = rel.id === latestStableId;
                 const preview = toPlainPreview(rel.body, 140);
@@ -359,9 +359,18 @@ function pageHref(p: number) {
             </div>
           )}
 
-          <!-- Pagination -->
+          <!-- Pagination (classic links on /page/N; infinite scroll on page 1) -->
           {totalPages > 1 && (
-            <nav aria-label="Pagination" class="flex items-center justify-center gap-2 pt-4">
+            <>
+              {currentPage === 1 && (
+                <div
+                  id="releases-infinite-sentinel"
+                  data-next-url={pageHref(2)}
+                  class="h-4 w-full"
+                  aria-hidden="true"
+                ></div>
+              )}
+              <nav id="releases-pagination-nav" aria-label="Pagination" class="flex items-center justify-center gap-2 pt-4">
               {currentPage > 1 && (
                 <a
                   href={pageHref(currentPage - 1)}
@@ -397,7 +406,8 @@ function pageHref(p: number) {
                   <span>→</span>
                 </a>
               )}
-            </nav>
+              </nav>
+            </>
           )}
 
         </div>
@@ -428,6 +438,46 @@ function pageHref(p: number) {
       });
     }
     bindCopyButtons();
-    document.addEventListener('astro:after-swap', bindCopyButtons);
+    initInfiniteReleases();
+    document.addEventListener('astro:after-swap', () => {
+      bindCopyButtons();
+      initInfiniteReleases();
+    });
+
+    function initInfiniteReleases() {
+      const sentinel = document.getElementById('releases-infinite-sentinel');
+      const grid = document.getElementById('releases-grid');
+      const nav = document.getElementById('releases-pagination-nav');
+      if (!sentinel || !grid || sentinel.dataset.bound) return;
+      sentinel.dataset.bound = 'true';
+
+      let nextUrl = sentinel.getAttribute('data-next-url') || '';
+      if (!nextUrl) return;
+      if (nav) nav.classList.add('hidden');
+
+      let loading = false;
+      const obs = new IntersectionObserver(async (entries) => {
+        if (!entries[0]?.isIntersecting || loading || !nextUrl) return;
+        loading = true;
+        try {
+          const res = await fetch(nextUrl);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const newCards = doc.querySelectorAll('#releases-grid > a');
+          newCards.forEach((card) => grid.appendChild(document.importNode(card, true)));
+          const nextSentinel = doc.getElementById('releases-infinite-sentinel');
+          nextUrl = nextSentinel?.getAttribute('data-next-url') || '';
+          if (!nextUrl) obs.disconnect();
+        } catch {
+          if (nav) nav.classList.remove('hidden');
+          obs.disconnect();
+        } finally {
+          loading = false;
+        }
+      }, { rootMargin: '80px' });
+
+      obs.observe(sentinel);
+    }
   })();
 </script>

@@ -9,7 +9,7 @@ export const ui = {
   ru: {
     'nav.docs': 'Документация',
     'nav.blog': 'Блог',
-    'nav.hub': 'Каталог Lua',
+    'nav.hub': 'Hub',
     'nav.releases': 'Релизы',
     'nav.demo': 'Демо',
     'nav.demo.admin': 'Админ панель',
@@ -45,9 +45,9 @@ export const ui = {
   en: {
     'nav.docs': 'Documentation',
     'nav.blog': 'Blog',
-    'nav.hub': 'Lua Hub',
+    'nav.hub': 'Hub',
     'nav.releases': 'Releases',
-    'nav.demo': 'Live Demo',
+    'nav.demo': 'Demo',
     'nav.demo.admin': 'Admin panel',
     'nav.demo.client': 'Client area',
     'nav.github': 'GitHub',

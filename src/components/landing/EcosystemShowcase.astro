@@ -1,0 +1,151 @@
+---
+import { getLocalePath } from '../../i18n/ui';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+
+const integrations = [
+  { name: 'YooKassa', tag: 'Payment', color: 'text-sky-400' },
+  { name: 'CryptoBot', tag: 'Crypto', color: 'text-emerald-400' },
+  { name: 'Marzban', tag: 'VLESS / VPN', color: 'text-[#009080]' },
+  { name: 'WireGuard', tag: 'VPN', color: 'text-teal-400' },
+  { name: 'Cloudflare R2', tag: 'Storage', color: 'text-amber-400' },
+  { name: 'FFmpeg', tag: 'Media', color: 'text-purple-400' },
+];
+---
+
+<section class="py-14 px-3 sm:px-4">
+  <div class="max-w-6xl mx-auto">
+    <!-- 1. Animated Integrations & Hub Section -->
+    <div class="card-surface rounded-2xl p-6 sm:p-10 relative overflow-hidden">
+      <!-- Diagonal Icon Rails clipped by the outer card itself -->
+      <div class="lg:absolute lg:inset-y-0 lg:left-0 lg:w-[50%] flex flex-col justify-center overflow-hidden mb-6 lg:mb-0 pointer-events-none [mask-image:linear-gradient(to_right,black_78%,transparent_100%)]">
+        <div class="space-y-3.5 -rotate-12 scale-115 py-4">
+          <div class="flex items-center gap-3 eco-marquee-left">
+            {[...integrations, ...integrations].map((item) => (
+              <div class="shrink-0 px-4 py-3 rounded-xl bg-[oklch(0.14_0_0)] light:bg-slate-100 border border-[oklch(1_0_0/6%)] light:border-slate-200 flex items-center gap-2.5">
+                <span class={`size-2 rounded-full bg-current ${item.color}`}></span>
+                <span class="text-xs font-mono font-bold text-white light:text-slate-900 whitespace-nowrap">{item.name}</span>
+                <span class="text-[10px] font-mono text-[oklch(0.55_0_0)]">{item.tag}</span>
+              </div>
+            ))}
+          </div>
+          <div class="flex items-center gap-3 eco-marquee-right">
+            {[...integrations.slice().reverse(), ...integrations.slice().reverse()].map((item) => (
+              <div class="shrink-0 px-4 py-3 rounded-xl bg-[oklch(0.14_0_0)] light:bg-slate-100 border border-[oklch(1_0_0/6%)] light:border-slate-200 flex items-center gap-2.5">
+                <span class={`size-2 rounded-full bg-current ${item.color}`}></span>
+                <span class="text-xs font-mono font-bold text-white light:text-slate-900 whitespace-nowrap">{item.name}</span>
+                <span class="text-[10px] font-mono text-[oklch(0.55_0_0)]">{item.tag}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+        <div class="hidden lg:block lg:col-span-6"></div>
+
+        <!-- Right Copy -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="badge-pill inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-mono font-semibold">
+            Extensible Ecosystem
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white light:text-slate-900 tracking-tight">
+            {lang === 'ru' ? 'Готовые интеграции и модули в Hub' : 'Ready-to-Use Integrations in Hub'}
+          </h2>
+          <p class="text-xs sm:text-sm text-[oklch(0.7_0_0)] light:text-slate-600 leading-relaxed">
+            {lang === 'ru'
+              ? 'Подключайте эквайринги, VPN-панели, выдачу ключей и собственные плагины через изолированные Lua-скрипты и декларативные манифесты.'
+              : 'Connect payment gateways, VPN panels, license key delivery, and plugins via isolated Lua scripts and declarative manifests.'}
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href={getLocalePath('/hub', lang)}
+              class="h-10 px-5 rounded-lg bg-[#009080] hover:bg-[#0c5e53] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
+            >
+              <span>{lang === 'ru' ? 'Открыть Hub' : 'Explore Hub'}</span>
+              <span class="font-mono">→</span>
+            </a>
+            <a
+              href={getLocalePath('/releases', lang)}
+              class="h-10 px-4 rounded-lg text-white/80 light:text-slate-700 hover:text-white hover:bg-white/8 light:hover:bg-slate-200/70 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>{lang === 'ru' ? 'Релизы и образы' : 'Releases & Images'}</span>
+              <span class="text-xs opacity-70">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-14 px-3 sm:px-4">
+  <div class="max-w-6xl mx-auto">
+    <!-- 2. Bottom Angled 3D Showcase CTA Banner (bright teal on light theme, deep dark-teal on dark theme) -->
+    <div class="relative rounded-2xl overflow-hidden bg-[linear-gradient(135deg,#071e1b_0%,#0f172a_55%,#090d16_100%)] light:bg-[linear-gradient(135deg,#009080_0%,#0c5e53_58%,#0f766e_100%)] p-6 sm:p-10 lg:py-16 shadow-2xl">
+      <div class="relative z-10 max-w-xl lg:max-w-2xl lg:pr-44 space-y-4">
+        <h2 class="text-2xl sm:text-3xl font-extrabold !text-white tracking-tight">
+          {lang === 'ru' ? 'Посмотрите SaviorBill в действии' : 'See SaviorBill in Action'}
+        </h2>
+        <p class="text-xs sm:text-sm !text-[oklch(0.78_0_0)] leading-relaxed">
+          {lang === 'ru'
+            ? 'Откройте живые демо-стенды админ-панели и клиентского кабинета или разверните платформу на своём сервере за пару минут.'
+            : 'Explore live Admin Panel and Client Area sandboxes or deploy the full stack on your own server in minutes.'}
+        </p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href={getLocalePath('/demo', lang)}
+            class="h-10 px-5 rounded-lg bg-[#009080] hover:bg-[#0c5e53] light:bg-white light:hover:bg-slate-100 !text-white light:!text-[#0c5e53] text-sm font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
+          >
+            <span>{lang === 'ru' ? 'Перейти к демо' : 'Launch Live Demo'}</span>
+            <span class="font-mono">→</span>
+          </a>
+          <a
+            href="https://github.com/UNVISLATE/SaviorBill"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="h-10 px-4 rounded-lg !text-white/85 hover:!text-white hover:bg-white/10 text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+          >
+            <span>Star on GitHub</span>
+          </a>
+        </div>
+      </div>
+
+      <img
+        src="/images/showcase/demo-admin.png"
+        alt="SaviorBill Admin Dashboard"
+        class="hidden lg:block absolute -bottom-24 -right-14 w-[520px] xl:w-[600px] rounded-tl-xl shadow-2xl pointer-events-none select-none opacity-95 [transform:perspective(1100px)_rotateY(-12deg)_rotateX(8deg)_rotateZ(-14deg)]"
+        loading="lazy"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  @keyframes eco-scroll-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @keyframes eco-scroll-right {
+    0% { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+  .eco-marquee-left {
+    width: max-content;
+    animation: eco-scroll-left 28s linear infinite;
+  }
+  .eco-marquee-right {
+    width: max-content;
+    animation: eco-scroll-right 32s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eco-marquee-left,
+    .eco-marquee-right {
+      animation: none;
+    }
+  }
+</style>

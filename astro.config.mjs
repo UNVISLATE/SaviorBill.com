@@ -16,7 +16,9 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.startsWith('https://saviorbill.com/ru/'),
+      filter: (page) =>
+        !page.startsWith('https://saviorbill.com/ru/') &&
+        !page.includes('/canvas-lab'),
       customPages: [
         'https://saviorbill.com/llms.txt',
         'https://saviorbill.com/.well-known/ai-catalog.json',

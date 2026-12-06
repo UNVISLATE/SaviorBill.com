@@ -2,12 +2,14 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getLocalePath } from '../i18n/ui';
+import { BLOG_PAGE_1_SIZE, BLOG_PAGE_N_SIZE, getPagedSlice } from '../utils/list-pagination';
 
 interface Props {
   lang: 'ru' | 'en';
+  page?: number;
 }
 
-const { lang } = Astro.props;
+const { lang, page = 1 } = Astro.props;
 
 const allPosts = await getCollection('blog');
 const langPosts = allPosts
@@ -19,11 +21,21 @@ const description = lang === 'ru'
   ? 'Инженерные разборы, архитектура биллинга, гайды по интеграции и новости платформы SaviorBill.'
   : 'Engineering deep-dives, billing architecture, integration guides, and platform updates.';
 
-const featuredPost = langPosts[0];
-const remainingPosts = langPosts.slice(1);
+const {
+  featured: featuredPost,
+  gridItems: remainingPosts,
+  totalPages,
+  currentPage,
+} = getPagedSlice(langPosts, page, BLOG_PAGE_1_SIZE, BLOG_PAGE_N_SIZE);
+
+const pageTitle = currentPage > 1 ? `${title} — ${lang === 'ru' ? `Страница ${currentPage}` : `Page ${currentPage}`}` : title;
+
+function pageHref(p: number) {
+  return p <= 1 ? getLocalePath('/blog', lang) : getLocalePath(`/blog/page/${p}`, lang);
+}
 ---
 
-<BaseLayout title={title} description={description} lang={lang}>
+<BaseLayout title={pageTitle} description={description} lang={lang}>
   <!-- Aligned strictly to max-w-6xl like Header -->
   <div class="px-3 sm:px-4 py-12 sm:py-16">
     <div class="max-w-6xl mx-auto space-y-10">
@@ -155,7 +167,7 @@ const remainingPosts = langPosts.slice(1);
 
       <!-- Remaining Posts Grid -->
       {remainingPosts.length > 0 && (
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
+        <div id="blog-posts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
           {remainingPosts.map((post) => {
             const parts = post.id.split('/');
             const slug = parts.slice(1).join('/').replace(/\.(md|mdx)$/, '');
@@ -223,22 +235,124 @@ const remainingPosts = langPosts.slice(1);
       )}
 
       </div>
+
+      <!-- Pagination (classic links on /page/N; infinite scroll on page 1) -->
+      {totalPages > 1 && (
+        <>
+          {currentPage === 1 && (
+            <div
+              id="blog-infinite-sentinel"
+              data-next-url={pageHref(2)}
+              class="h-6 w-full flex items-center justify-center text-xs font-mono text-[oklch(0.5_0_0)]"
+              aria-hidden="true"
+            ></div>
+          )}
+          <nav id="blog-pagination-nav" aria-label="Pagination" class="flex items-center justify-center gap-2 pt-2">
+            {currentPage > 1 && (
+              <a
+                href={pageHref(currentPage - 1)}
+                class="h-9 px-3.5 rounded-xl bg-[oklch(0.20_0_0)] hover:bg-[#009080] text-xs font-mono text-white transition-colors inline-flex items-center gap-1.5"
+              >
+                <span>←</span>
+                <span>{lang === 'ru' ? 'Назад' : 'Prev'}</span>
+              </a>
+            )}
+            <div class="flex items-center gap-1.5">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                <a
+                  href={pageHref(p)}
+                  aria-current={p === currentPage ? 'page' : undefined}
+                  class={`size-9 rounded-xl text-xs font-mono font-semibold inline-flex items-center justify-center transition-colors ${
+                    p === currentPage
+                      ? 'bg-[#009080] text-white'
+                      : 'bg-[oklch(0.20_0_0)] hover:bg-[oklch(0.26_0_0)] text-[oklch(0.75_0_0)] hover:text-white'
+                  }`}
+                >
+                  {p}
+                </a>
+              ))}
+            </div>
+            {currentPage < totalPages && (
+              <a
+                href={pageHref(currentPage + 1)}
+                class="h-9 px-3.5 rounded-xl bg-[oklch(0.20_0_0)] hover:bg-[#009080] text-xs font-mono text-white transition-colors inline-flex items-center gap-1.5"
+              >
+                <span>{lang === 'ru' ? 'Вперёд' : 'Next'}</span>
+                <span>→</span>
+              </a>
+            )}
+          </nav>
+        </>
+      )}
     </div>
   </div>
 </BaseLayout>
 
 <script is:inline>
   (function() {
-    function setupBlogSearch() {
+    function setupBlog() {
       const input = document.getElementById('blog-search-input');
-      const cards = document.querySelectorAll('[data-search-card]');
       const noResults = document.getElementById('blog-no-results');
+      const grid = document.getElementById('blog-posts-grid');
+      const sentinel = document.getElementById('blog-infinite-sentinel');
+      const nav = document.getElementById('blog-pagination-nav');
 
-      if (!input || cards.length === 0 || input.dataset.bound) return;
-      input.dataset.bound = 'true';
+      let nextUrl = sentinel?.getAttribute('data-next-url') || '';
+      let loading = false;
+      let obs = null;
 
-      input.addEventListener('input', (e) => {
-        const query = e.target.value.toLowerCase().trim();
+      async function loadNextPage() {
+        if (loading || !nextUrl || !grid) return false;
+        loading = true;
+        if (sentinel) sentinel.textContent = document.documentElement.lang === 'en' ? 'Loading...' : 'Загрузка...';
+        try {
+          const res = await fetch(nextUrl);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          doc.querySelectorAll('#blog-posts-grid > a').forEach((card) => {
+            grid.appendChild(document.importNode(card, true));
+          });
+          const nextSentinel = doc.getElementById('blog-infinite-sentinel');
+          nextUrl = nextSentinel?.getAttribute('data-next-url') || '';
+          if (sentinel) {
+            sentinel.setAttribute('data-next-url', nextUrl);
+            sentinel.textContent = '';
+          }
+          if (!nextUrl && obs) obs.disconnect();
+          return true;
+        } catch {
+          if (nav) nav.classList.remove('hidden');
+          if (sentinel) sentinel.textContent = '';
+          if (obs) obs.disconnect();
+          nextUrl = '';
+          return false;
+        } finally {
+          loading = false;
+        }
+      }
+
+      async function loadAllRemaining() {
+        while (nextUrl) {
+          const ok = await loadNextPage();
+          if (!ok) break;
+        }
+      }
+
+      if (sentinel && grid && nextUrl && !sentinel.dataset.bound) {
+        sentinel.dataset.bound = 'true';
+        if (nav) nav.classList.add('hidden');
+        obs = new IntersectionObserver((entries) => {
+          if (entries[0]?.isIntersecting) {
+            loadNextPage();
+          }
+        }, { rootMargin: '80px' });
+        obs.observe(sentinel);
+      }
+
+      function filterCards() {
+        const query = (input?.value || '').toLowerCase().trim();
+        const cards = document.querySelectorAll('[data-search-card]');
         let visibleCount = 0;
 
         cards.forEach((card) => {
@@ -252,16 +366,23 @@ const remainingPosts = langPosts.slice(1);
         });
 
         if (noResults) {
-          if (visibleCount === 0 && query !== '') {
-            noResults.classList.remove('hidden');
-          } else {
-            noResults.classList.add('hidden');
-          }
+          noResults.classList.toggle('hidden', !(visibleCount === 0 && query !== ''));
         }
-      });
+      }
+
+      if (input && !input.dataset.bound) {
+        input.dataset.bound = 'true';
+        input.addEventListener('input', async () => {
+          filterCards();
+          if (input.value.trim() && nextUrl) {
+            await loadAllRemaining();
+            filterCards();
+          }
+        });
+      }
     }
 
-    setupBlogSearch();
-    document.addEventListener('astro:after-swap', setupBlogSearch);
+    setupBlog();
+    document.addEventListener('astro:after-swap', setupBlog);
   })();
 </script>

@@ -1,0 +1,90 @@
+---
+interface Props {
+  title: string;
+  badge: string;
+  category?: string;
+  pattern?: 'loader' | 'pulse';
+  compact?: boolean;
+}
+
+const {
+  title,
+  badge,
+  category = 'module',
+  pattern,
+  compact = true,
+} = Astro.props;
+
+const resolvedPattern =
+  pattern || (category.toLowerCase().includes('pay') ? 'pulse' : 'loader');
+---
+
+<div
+  class={`hub-banner-art relative overflow-hidden bg-[linear-gradient(135deg,#071a18_0%,#0d1522_60%,#0a0f18_100%)] select-none ${
+    compact ? 'aspect-video p-4' : 'aspect-[21/9] min-h-[200px] p-6 sm:p-8 rounded-2xl'
+  }`}
+>
+  {resolvedPattern === 'loader' ? (
+    <!-- Variant 1: Brand OutlineLoader Watermark (same as Footer) -->
+    <img
+      src="/OutlineLoader.svg"
+      alt=""
+      class={`footer-outline-loader absolute pointer-events-none select-none opacity-45 ${
+        compact ? '-bottom-16 -right-10 w-56 h-56 -rotate-12' : '-bottom-24 -right-12 w-80 h-80 -rotate-12'
+      }`}
+      aria-hidden="true"
+    />
+  ) : (
+    <!-- Variant 2: Concentric Breathing Diamonds -->
+    <svg class="absolute inset-0 w-full h-full opacity-55 pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g transform="translate(275, 115)">
+        <rect x="-42" y="-42" width="84" height="84" rx="14" transform="rotate(45)" fill="none" stroke="#009080" stroke-opacity="0.4" stroke-width="1.3" class="hub-pulse-ring" />
+        <rect x="-74" y="-74" width="148" height="148" rx="20" transform="rotate(45)" fill="none" stroke="#34d399" stroke-opacity="0.25" stroke-width="1.2" class="hub-pulse-ring-delay" />
+        <rect x="-108" y="-108" width="216" height="216" rx="26" transform="rotate(45)" fill="none" stroke="#009080" stroke-opacity="0.14" stroke-width="1" />
+      </g>
+    </svg>
+  )}
+
+  <!-- Soft Radial Glow -->
+  <div class="absolute -right-10 -bottom-10 size-44 rounded-full bg-[#009080]/20 blur-2xl pointer-events-none"></div>
+
+  <!-- Foreground Content -->
+  <div class="relative z-10 h-full flex flex-col justify-between">
+    <div class="flex items-center justify-between gap-2">
+      <span class="px-2.5 py-0.5 rounded-md bg-white/10 backdrop-blur-md text-[10px] font-mono font-semibold text-[#34d399] uppercase tracking-wider">
+        {badge}
+      </span>
+      <span class="size-7 rounded-lg bg-[#009080]/20 border border-[#009080]/30 flex items-center justify-center text-[#34d399] font-mono text-xs font-bold">
+        &#123;&#125;
+      </span>
+    </div>
+
+    <div>
+      <div class={`font-extrabold text-white tracking-tight leading-snug ${compact ? 'text-base sm:text-lg line-clamp-1' : 'text-2xl sm:text-3xl'}`}>
+        {title}
+      </div>
+      <div class="text-[11px] font-mono text-[oklch(0.68_0_0)] mt-0.5">
+        SaviorBill Hub • {category}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes hub-ring-breathe {
+    0%, 100% { opacity: 0.45; transform: rotate(45deg) scale(1); }
+    50% { opacity: 0.9; transform: rotate(45deg) scale(1.04); }
+  }
+  .hub-pulse-ring {
+    animation: hub-ring-breathe 5s ease-in-out infinite;
+  }
+  .hub-pulse-ring-delay {
+    animation: hub-ring-breathe 5s ease-in-out 1.2s infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hub-pulse-ring,
+    .hub-pulse-ring-delay {
+      animation: none;
+    }
+  }
+</style>

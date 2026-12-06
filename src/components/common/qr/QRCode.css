@@ -1,0 +1,47 @@
+.sbui-qr-container {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  user-select: none;
+  transition: box-shadow 0.2s ease;
+  color: var(--sbui-qr-fg, #09090b);
+}
+
+.sbui-qr-plate {
+  background: var(--sbui-qr-bg, #ffffff);
+  border-radius: var(--sbui-qr-plate-radius, 20px);
+  padding: 14px;
+  box-shadow: 0 10px 25px -6px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.sbui-qr-plate svg {
+  display: block;
+}
+
+.sbui-qr-theme-brand {
+  --sbui-qr-bg: #ffffff;
+  --sbui-qr-fg: var(--color-accent, #009080);
+  --sbui-qr-badge-bg: var(--color-accent, #009080);
+  --sbui-qr-badge-fg: #ffffff;
+}
+
+.sbui-qr-theme-dark {
+  --sbui-qr-bg: #18181b;
+  --sbui-qr-fg: #ffffff;
+  --sbui-qr-badge-bg: #ffffff;
+  --sbui-qr-badge-fg: #000000;
+}
+
+.sbui-qr-theme-light {
+  --sbui-qr-bg: #ffffff;
+  --sbui-qr-fg: #09090b;
+  --sbui-qr-badge-bg: #09090b;
+  --sbui-qr-badge-fg: #ffffff;
+}

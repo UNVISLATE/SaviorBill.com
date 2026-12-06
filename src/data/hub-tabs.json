@@ -1,0 +1,74 @@
+[
+  {
+    "id": "all",
+    "label": {
+      "ru": "Все",
+      "en": "All"
+    },
+    "filter": {
+      "type": "all"
+    },
+    "banner": {
+      "theme": "teal",
+      "pattern": "tracks"
+    }
+  },
+  {
+    "id": "official",
+    "label": {
+      "ru": "Официальные",
+      "en": "Official"
+    },
+    "filter": {
+      "type": "official"
+    },
+    "banner": {
+      "theme": "emerald",
+      "pattern": "pulse"
+    }
+  },
+  {
+    "id": "payment",
+    "label": {
+      "ru": "Эквайринг",
+      "en": "Payments"
+    },
+    "filter": {
+      "type": "category",
+      "value": "Payments"
+    },
+    "banner": {
+      "theme": "sky",
+      "pattern": "pulse"
+    }
+  },
+  {
+    "id": "service",
+    "label": {
+      "ru": "Сервисы и VPN",
+      "en": "Services & VPN"
+    },
+    "filter": {
+      "type": "category",
+      "value": "VPN"
+    },
+    "banner": {
+      "theme": "purple",
+      "pattern": "loader"
+    }
+  },
+  {
+    "id": "community",
+    "label": {
+      "ru": "Сообщество",
+      "en": "Community"
+    },
+    "filter": {
+      "type": "community"
+    },
+    "banner": {
+      "theme": "teal",
+      "pattern": "pulse"
+    }
+  }
+]

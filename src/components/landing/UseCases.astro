@@ -7,33 +7,45 @@ const { lang } = Astro.props;
 
 const items = [
   {
+    icon: 'shield',
     titleRu: 'VPN и сетевые сервисы',
     titleEn: 'VPN & Networks',
-    descRu: 'Выдача пиров WireGuard, VLESS, Outline. Векторные QR-коды прямо в интерфейсе через sbuiSDK, автопродление и заморозка.',
-    descEn: 'Instant delivery for WireGuard, VLESS, and Outline configs. Vector QR-codes in client UI via sbuiSDK, auto-renew, and expiration freezes.',
-    tag: 'Tiered + Lua'
+    descRu: 'Автовыдача пиров и подписок с векторными QR-кодами и автопродлением.',
+    descEn: 'Instant peer and subscription delivery with vector QR codes and auto-renewal.',
+    tag: 'Tiered + Lua',
+    chipsRu: ['WireGuard', 'QR в UI', 'Заморозка'],
+    chipsEn: ['WireGuard', 'In-UI QR', 'Freeze'],
   },
   {
+    icon: 'server',
     titleRu: 'VPS / VDS и Хостинг',
-    titleEn: 'VPS & Cloud Infrastructure',
-    descRu: 'Встроенный конфигуратор ресурсов (vCPU, RAM, NVMe), динамический пересчет тарифа и управление жизненным циклом серверов.',
-    descEn: 'Dynamic resource calculator (vCPU, RAM, NVMe), automated billing updates, and lifecycle execution (create, freeze, delete).',
-    tag: 'Configurable + Lua'
+    titleEn: 'VPS & Cloud Hosting',
+    descRu: 'Конфигуратор ресурсов с пересчётом тарифа и управлением жизненным циклом.',
+    descEn: 'Dynamic resource configurator with real-time pricing and server lifecycle hooks.',
+    tag: 'Configurable + Lua',
+    chipsRu: ['vCPU / RAM', 'Биллинг', 'Lifecycle'],
+    chipsEn: ['vCPU / RAM', 'Billing', 'Lifecycle'],
   },
   {
+    icon: 'cpu',
     titleRu: 'SaaS и AI-доступы',
-    titleEn: 'SaaS & AI API Subscriptions',
-    descRu: 'Платные подписки на веб-сервисы, Telegram-ботов, пакеты AI-токенов и корпоративные инструменты через внешние API.',
-    descEn: 'Recurring subscriptions for SaaS, Telegram bots, AI query credits, and developer tools via external webhooks.',
-    tag: 'Subscription + Lua'
+    titleEn: 'SaaS & AI APIs',
+    descRu: 'Рекуррентные подписки на веб-сервисы, Telegram-ботов и пакеты токенов.',
+    descEn: 'Recurring subscriptions for web apps, Telegram bots, and AI token quotas.',
+    tag: 'Subscription + Lua',
+    chipsRu: ['API-квоты', 'Боты', 'Вебхуки'],
+    chipsEn: ['API Quotas', 'Bots', 'Webhooks'],
   },
   {
+    icon: 'key',
     titleRu: 'Ключи и лицензии ПО',
-    titleEn: 'Software Licenses & Keys',
-    descRu: 'Выдача ключей из защищенных пулов (SKIP LOCKED) с защитой от одновременной покупки, ваучеры и активационные токены.',
-    descEn: 'High-concurrency key pool distribution (SKIP LOCKED) with concurrency protection, vouchers, and markdown instructions.',
-    tag: 'Key Pool + Instant'
-  }
+    titleEn: 'Licenses & Keys',
+    descRu: 'Выдача ключей из защищённых пулов без гонок и дублей при высокой нагрузке.',
+    descEn: 'High-concurrency key pool distribution with zero race conditions or duplicates.',
+    tag: 'Key Pool + Instant',
+    chipsRu: ['SKIP LOCKED', 'Ваучеры', 'Пулы'],
+    chipsEn: ['SKIP LOCKED', 'Vouchers', 'Pools'],
+  },
 ];
 ---
 
@@ -50,20 +62,65 @@ const items = [
       </p>
     </div>
 
-    <!-- Cards Grid (Balanced surfaces) -->
+    <!-- Cards Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
       {items.map((item) => (
-        <div class="card-surface p-6 flex flex-col justify-between">
-          <div>
-            <div class="badge-pill inline-block px-2.5 py-1 rounded-md text-xs font-mono font-semibold mb-3">
-              {item.tag}
+        <div class="group card-surface p-6 flex flex-col justify-between gap-5 relative overflow-hidden">
+          <!-- Subtle Top-Right Glow on Hover -->
+          <div class="absolute -top-12 -right-12 size-28 rounded-full bg-[#009080]/0 group-hover:bg-[#009080]/15 blur-2xl transition-colors duration-300 pointer-events-none"></div>
+
+          <div class="space-y-3.5 relative z-10">
+            <div class="flex items-center justify-between gap-2">
+              <div class="size-10 rounded-xl bg-[#009080]/15 text-[#009080] flex items-center justify-center shrink-0">
+                {item.icon === 'shield' && (
+                  <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                )}
+                {item.icon === 'server' && (
+                  <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+                    <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+                    <line x1="6" x2="6.01" y1="6" y2="6" />
+                    <line x1="6" x2="6.01" y1="18" y2="18" />
+                  </svg>
+                )}
+                {item.icon === 'cpu' && (
+                  <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect width="16" height="16" x="4" y="4" rx="2" />
+                    <rect width="6" height="6" x="9" y="9" rx="1" />
+                    <path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2" />
+                  </svg>
+                )}
+                {item.icon === 'key' && (
+                  <svg class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4m2-2-9.6 9.6m-7.9 3.9a5 5 0 1 0 7.07 7.07 5 5 0 0 0-7.07-7.07z" />
+                  </svg>
+                )}
+              </div>
+
+              <span class="badge-pill px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold">
+                {item.tag}
+              </span>
             </div>
-            <h3 class="text-base sm:text-lg font-bold text-white dark:text-white light:text-slate-900 mb-2">
-              {lang === 'ru' ? item.titleRu : item.titleEn}
-            </h3>
-            <p class="text-[oklch(0.7_0_0)] dark:text-[oklch(0.7_0_0)] light:text-slate-600 text-xs sm:text-sm leading-relaxed">
-              {lang === 'ru' ? item.descRu : item.descEn}
-            </p>
+
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white dark:text-white light:text-slate-900 mb-1.5 group-hover:text-[#009080] transition-colors">
+                {lang === 'ru' ? item.titleRu : item.titleEn}
+              </h3>
+              <p class="text-[oklch(0.7_0_0)] dark:text-[oklch(0.7_0_0)] light:text-slate-600 text-xs sm:text-sm leading-relaxed">
+                {lang === 'ru' ? item.descRu : item.descEn}
+              </p>
+            </div>
+          </div>
+
+          <!-- Compact Feature Chips -->
+          <div class="relative z-10 pt-3 border-t border-[oklch(1_0_0/6%)] light:border-slate-200/80 flex items-center gap-1.5 overflow-hidden">
+            {(lang === 'ru' ? item.chipsRu : item.chipsEn).map((chip) => (
+              <span class="px-2 py-0.5 rounded-md bg-[oklch(0.14_0_0)] light:bg-slate-100 text-[10px] font-mono text-[oklch(0.75_0_0)] light:text-slate-700 whitespace-nowrap">
+                {chip}
+              </span>
+            ))}
           </div>
         </div>
       ))}

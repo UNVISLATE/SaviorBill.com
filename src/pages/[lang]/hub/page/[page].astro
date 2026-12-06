@@ -1,0 +1,32 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import HubListView from '../../../../views/HubListView.astro';
+import communityScripts from '../../../../data/community-scripts.json';
+import { HUB_PAGE_SIZE } from '../../../../utils/list-pagination';
+
+export function getStaticPaths() {
+  const hubDir = path.resolve('src/content/hub');
+  let officialCount = 0;
+  if (fs.existsSync(hubDir)) {
+    officialCount = fs.readdirSync(hubDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory() && fs.existsSync(path.join(hubDir, d.name, 'manifest.json')))
+      .length;
+  }
+  const totalCount = officialCount + communityScripts.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / HUB_PAGE_SIZE));
+
+  return Array.from({ length: Math.max(0, totalPages - 1) }, (_, idx) => {
+    const pageNum = idx + 2;
+    return {
+      params: { lang: 'en', page: String(pageNum) },
+      props: { pageNum },
+    };
+  });
+}
+
+const { lang } = Astro.params as { lang: 'ru' | 'en' };
+const { pageNum } = Astro.props as { pageNum: number };
+---
+
+<HubListView lang={lang} page={pageNum} />

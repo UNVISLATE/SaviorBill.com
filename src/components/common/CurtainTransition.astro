@@ -46,15 +46,17 @@
         home: 'ГЛАВНАЯ',
         blog: 'БЛОГ',
         docs: 'ДОКУМЕНТАЦИЯ',
-        hub: 'LUA ХАБ',
-        releases: 'РЕЛИЗЫ'
+        hub: 'HUB',
+        releases: 'РЕЛИЗЫ',
+        demo: 'ДЕМО'
       },
       en: {
         home: 'HOME',
         blog: 'BLOG',
         docs: 'DOCS',
-        hub: 'LUA HUB',
-        releases: 'RELEASES'
+        hub: 'HUB',
+        releases: 'RELEASES',
+        demo: 'DEMO'
       }
     };
 
@@ -78,6 +80,7 @@
       if (first === 'docs') return 'docs';
       if (first === 'hub') return 'hub';
       if (first === 'releases') return 'releases';
+      if (first === 'demo') return 'demo';
       return 'other';
     }
 
@@ -147,7 +150,7 @@
 
       const fromSec = getRootSection(fromPath);
       const toSec = getRootSection(toPath);
-      const validRoots = ['home', 'blog', 'docs', 'hub', 'releases'];
+      const validRoots = ['home', 'blog', 'docs', 'hub', 'releases', 'demo'];
 
       // Only trigger curtain when changing ROOT section
       if (fromSec !== toSec && validRoots.includes(fromSec) && validRoots.includes(toSec)) {

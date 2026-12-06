@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TerminalBlock from '../components/landing/TerminalBlock';
+import releasesCache from '../data/releases-cache.json';
+import { getLocalePath, useTranslations } from '../i18n/ui';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const demoHealth = (releasesCache as { demoHealth?: { appVersion?: string; releaseChannel?: string } }).demoHealth;
+const demoVersion = demoHealth?.appVersion || '0.2.4';
+
+const title = lang === 'ru' ? 'Демо-стенды SaviorBill' : 'SaviorBill Demo';
+const description =
+  lang === 'ru'
+    ? 'Протестируйте реальный инстанс SaviorBill вживую: админ-панель управления биллингом и клиентский кабинет.'
+    : 'Test a live SaviorBill instance: billing Admin Panel and Customer Portal.';
+---
+
+<BaseLayout title={title} description={description} lang={lang}>
+  <div class="px-3 sm:px-4 py-12 sm:py-16">
+    <div class="max-w-6xl mx-auto space-y-8">
+
+      <!-- Header -->
+      <div class="text-center max-w-2xl mx-auto space-y-3">
+        <div class="badge-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold">
+          <span class="size-2 rounded-full bg-[#009080] animate-pulse"></span>
+          <span>Live Sandbox • v<span id="demo-live-version">{demoVersion}</span></span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight blog-index-title">
+          {title}
+        </h1>
+        <p class="text-sm sm:text-base blog-index-desc leading-relaxed">
+          {description}
+        </p>
+      </div>
+
+      <!-- Shared Sandbox Info & Credentials -->
+      <div class="card-surface rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-sm font-bold text-white light:text-slate-900">
+            {lang === 'ru' ? 'Общие данные доступа (ReadOnly)' : 'Shared Demo Access (ReadOnly)'}
+          </div>
+          <p class="text-xs text-[oklch(0.68_0_0)] light:text-slate-600">
+            {lang === 'ru'
+              ? 'Оба стенда работают на одном реальном инстансе (1 vCPU, 2 GB RAM). Регистрация закрыта, аккаунт имеет права только на чтение.'
+              : 'Both environments run on the same live instance (1 vCPU, 2 GB RAM). Registration is closed; the demo account has ReadOnly permissions.'}
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0 font-mono text-xs bg-[oklch(0.14_0_0)] light:bg-slate-100 px-4 py-2.5 rounded-xl">
+          <div>
+            <span class="text-[oklch(0.55_0_0)]">login: </span>
+            <button type="button" data-copy-text="demo" class="demo-copy-btn text-[#009080] font-bold hover:underline cursor-pointer">demo</button>
+          </div>
+          <span class="opacity-30">|</span>
+          <div>
+            <span class="text-[oklch(0.55_0_0)]">pass: </span>
+            <button type="button" data-copy-text="demouser" class="demo-copy-btn text-[#009080] font-bold hover:underline cursor-pointer">demouser</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Clickable Demo Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- 1. Admin Panel -->
+        <a
+          href="https://demo.saviorbill.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group card-interactive rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300"
+        >
+          <div>
+            <div class="aspect-video w-full overflow-hidden bg-[oklch(0.12_0_0)] relative">
+              <img
+                src="/images/showcase/demo-admin.png"
+                alt={lang === 'ru' ? 'Демо админ-панели SaviorBill' : 'SaviorBill Admin Panel Demo'}
+                class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md text-[11px] font-mono font-semibold text-[#009080]">
+                demo.saviorbill.com
+              </span>
+            </div>
+
+            <div class="p-6 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xl font-bold text-white light:text-slate-900 group-hover:text-[#009080] transition-colors">
+                  {lang === 'ru' ? 'Админ-панель' : 'Admin Panel'}
+                </h2>
+                <span class="text-xs font-mono text-[#009080] font-semibold">↗</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[oklch(0.7_0_0)] light:text-slate-600 leading-relaxed">
+                {lang === 'ru'
+                  ? 'Дашборд, заказы, платежи, промокоды, каталоги услуг, Lua-скрипты и настройки провайдеров.'
+                  : 'Dashboard, orders, payments, promo codes, service catalogs, Lua scripts, and provider settings.'}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-6 pb-5 pt-2 flex items-center justify-between text-xs font-mono text-[oklch(0.6_0_0)] border-t border-[oklch(1_0_0/5%)]">
+            <span>demo / demouser</span>
+            <span class="text-[#009080] font-semibold group-hover:translate-x-0.5 transition-transform">
+              {lang === 'ru' ? 'Открыть' : 'Open'} ↗
+            </span>
+          </div>
+        </a>
+
+        <!-- 2. Client Storefront -->
+        <a
+          href="https://my.demo.saviorbill.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group card-interactive rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-300"
+        >
+          <div>
+            <div class="aspect-video w-full overflow-hidden bg-[oklch(0.12_0_0)] relative">
+              <img
+                src="/images/showcase/demo-client.png"
+                alt={lang === 'ru' ? 'Демо личного кабинета SaviorBill' : 'SaviorBill Client Area Demo'}
+                class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md text-[11px] font-mono font-semibold text-[#009080]">
+                my.demo.saviorbill.com
+              </span>
+            </div>
+
+            <div class="p-6 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-xl font-bold text-white light:text-slate-900 group-hover:text-[#009080] transition-colors">
+                  {lang === 'ru' ? 'Личный кабинет и витрина' : 'Client Area & Storefront'}
+                </h2>
+                <span class="text-xs font-mono text-[#009080] font-semibold">↗</span>
+              </div>
+              <p class="text-xs sm:text-sm text-[oklch(0.7_0_0)] light:text-slate-600 leading-relaxed">
+                {lang === 'ru'
+                  ? 'Каталог товаров, фильтры, оформление заказа и выдача цифровых услуг.'
+                  : 'Service catalog, filtering, checkout flow, and automated digital service delivery.'}
+              </p>
+            </div>
+          </div>
+
+          <div class="px-6 pb-5 pt-2 flex items-center justify-between text-xs font-mono text-[oklch(0.6_0_0)] border-t border-[oklch(1_0_0/5%)]">
+            <span>demo / demouser</span>
+            <span class="text-[#009080] font-semibold group-hover:translate-x-0.5 transition-transform">
+              {lang === 'ru' ? 'Открыть' : 'Open'} ↗
+            </span>
+          </div>
+        </a>
+
+      </div>
+
+      <!-- Self-Host CTA (centered, no card wrapper, no docs link) -->
+      <div class="pt-6 text-center space-y-5 max-w-2xl mx-auto">
+        <div class="space-y-1.5">
+          <h2 class="text-xl sm:text-2xl font-bold text-white light:text-slate-900">
+            {lang === 'ru' ? 'Разверните у себя без ограничений' : 'Self-host without ReadOnly limits'}
+          </h2>
+          <p class="text-xs sm:text-sm text-[oklch(0.68_0_0)] light:text-slate-600">
+            {lang === 'ru'
+              ? 'Поднимите собственный Docker-инстанс за пару минут одной командой.'
+              : 'Spin up your own Docker instance in a couple of minutes with one command.'}
+          </p>
+        </div>
+        <div class="w-full max-w-xl mx-auto text-left">
+          <TerminalBlock
+            client:load
+            command="curl -fsSL https://get.saviorbill.com | bash"
+            copiedText={t('hero.copied')}
+          />
+        </div>
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    function bindDemoCopy() {
+      document.querySelectorAll('.demo-copy-btn').forEach((btn) => {
+        if (btn.dataset.bound) return;
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', () => {
+          const val = btn.getAttribute('data-copy-text') || '';
+          if (!val) return;
+          navigator.clipboard.writeText(val).then(() => {
+            const orig = btn.textContent;
+            btn.textContent = '✓ ' + orig;
+            setTimeout(() => { btn.textContent = orig; }, 1200);
+          });
+        });
+      });
+    }
+    bindDemoCopy();
+    refreshDemoHealth();
+    document.addEventListener('astro:after-swap', () => {
+      bindDemoCopy();
+      refreshDemoHealth();
+    });
+
+    function refreshDemoHealth() {
+      const el = document.getElementById('demo-live-version');
+      if (!el) return;
+      fetch('https://demo.saviorbill.com/api/health')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && d.app_version) el.textContent = d.app_version;
+        })
+        .catch(() => {});
+    }
+  })();
+</script>

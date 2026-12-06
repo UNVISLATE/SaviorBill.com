@@ -210,6 +210,36 @@ async function processRepo(repoCfg, previousRepoData) {
   }
 }
 
+async function fetchDemoHealth(previousHealth) {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    const res = await fetch('https://demo.saviorbill.com/api/health', {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'SaviorBill-Website-Builder' },
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return {
+      appVersion: data.app_version || previousHealth?.appVersion || '0.2.4',
+      releaseChannel: data.release_channel || previousHealth?.releaseChannel || 'nightly',
+      status: data.status || 'ok',
+      fetchedAt: new Date().toISOString(),
+    };
+  } catch (err) {
+    console.warn(`[fetch-releases] Failed to fetch demo health: ${err.message}`);
+    return (
+      previousHealth || {
+        appVersion: '0.2.4',
+        releaseChannel: 'nightly',
+        status: 'ok',
+        fetchedAt: null,
+      }
+    );
+  }
+}
+
 async function main() {
   const repos = JSON.parse(fs.readFileSync(REPOS_PATH, 'utf-8'));
 
@@ -222,12 +252,14 @@ async function main() {
     }
   }
 
-  const results = await Promise.all(
-    repos.map((r) => processRepo(r, existingCache.repositories?.[r.id]))
-  );
+  const [results, demoHealth] = await Promise.all([
+    Promise.all(repos.map((r) => processRepo(r, existingCache.repositories?.[r.id]))),
+    fetchDemoHealth(existingCache.demoHealth),
+  ]);
 
   const output = {
     generatedAt: new Date().toISOString(),
+    demoHealth,
     repositories: Object.fromEntries(results.map((r) => [r.id, r])),
   };
 

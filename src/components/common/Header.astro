@@ -34,74 +34,53 @@ const switchLangUrl = getLocalePath(cleanPath, targetLang);
 
       <!-- Center Navigation (Desktop) -->
       <nav class="hidden md:flex items-center gap-8 text-sm font-medium header-nav-links">
-        <a href={getLocalePath('/docs/quickstart', lang)} class="hover:text-[#009080] transition-colors py-1">
+        <a
+          href={getLocalePath('/docs/quickstart', lang)}
+          class={`hover:text-[#009080] transition-colors py-1 relative ${cleanPath.startsWith('/docs') ? '!text-[#009080] font-semibold' : ''}`}
+        >
           {t('nav.docs')}
+          {cleanPath.startsWith('/docs') && <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#009080]"></span>}
         </a>
-        <a href={getLocalePath('/blog', lang)} class="hover:text-[#009080] transition-colors py-1">
+        <a
+          href={getLocalePath('/blog', lang)}
+          class={`hover:text-[#009080] transition-colors py-1 relative ${cleanPath.startsWith('/blog') ? '!text-[#009080] font-semibold' : ''}`}
+        >
           {t('nav.blog')}
+          {cleanPath.startsWith('/blog') && <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#009080]"></span>}
         </a>
-        <a href={getLocalePath('/hub', lang)} class="hover:text-[#009080] transition-colors py-1">
+        <a
+          href={getLocalePath('/hub', lang)}
+          class={`hover:text-[#009080] transition-colors py-1 relative ${cleanPath.startsWith('/hub') ? '!text-[#009080] font-semibold' : ''}`}
+        >
           {t('nav.hub')}
+          {cleanPath.startsWith('/hub') && <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#009080]"></span>}
         </a>
-        <a href={getLocalePath('/releases', lang)} class="hover:text-[#009080] transition-colors py-1">
+        <a
+          href={getLocalePath('/releases', lang)}
+          class={`hover:text-[#009080] transition-colors py-1 relative ${cleanPath.startsWith('/releases') ? '!text-[#009080] font-semibold' : ''}`}
+        >
           {t('nav.releases')}
+          {cleanPath.startsWith('/releases') && <span class="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#009080]"></span>}
         </a>
       </nav>
 
       <!-- Right Actions -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <!-- Live Demo Dropdown (Desktop & Tablets) -->
-        <div class="relative group hidden sm:block">
-          <button
-            type="button"
-            class="header-btn h-9 px-3 rounded-xl bg-[oklch(0.24_0_0)] hover:bg-[oklch(0.28_0_0)] text-white text-xs font-medium flex items-center gap-2 transition-all shrink-0 cursor-pointer border border-transparent hover:border-[#009080]/30"
-            aria-haspopup="true"
-            aria-expanded="false"
-          >
-            <span class="relative flex size-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#009080] opacity-75"></span>
-              <span class="relative inline-flex rounded-full size-2 bg-[#009080]"></span>
-            </span>
-            <span>{t('nav.demo')}</span>
-            <svg class="size-3 text-[oklch(0.6_0_0)] group-hover:text-white transition-transform duration-200 group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-
-          <!-- Dropdown Menu -->
-          <div class="absolute right-0 top-full pt-1.5 w-48 opacity-0 translate-y-1 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto transition-all duration-200 z-50">
-            <div class="p-1.5 rounded-2xl bg-[oklch(0.2_0_0)]/95 backdrop-blur-xl border border-[oklch(1_0_0/10%)] shadow-2xl flex flex-col gap-0.5">
-              <a 
-                href="https://demo.saviorbill.com/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-[oklch(0.26_0_0)] hover:text-[#009080] transition-colors"
-              >
-                <span class="flex items-center gap-2">
-                  <svg class="size-3.5 text-[#009080]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                  {t('nav.demo.admin')}
-                </span>
-                <span class="text-[10px] text-[oklch(0.55_0_0)] font-mono">↗</span>
-              </a>
-              <a 
-                href="https://my.demo.saviorbill.com/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-white hover:bg-[oklch(0.26_0_0)] hover:text-[#009080] transition-colors"
-              >
-                <span class="flex items-center gap-2">
-                  <svg class="size-3.5 text-[#009080]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                  {t('nav.demo.client')}
-                </span>
-                <span class="text-[10px] text-[oklch(0.55_0_0)] font-mono">↗</span>
-              </a>
-            </div>
-          </div>
-        </div>
+        <!-- Direct Demo Button (Desktop & Tablets) -->
+        <a
+          href={getLocalePath('/demo', lang)}
+          class={`header-btn h-9 px-3.5 rounded-xl text-xs font-medium hidden sm:inline-flex items-center gap-2 transition-all shrink-0 ${
+            cleanPath.startsWith('/demo')
+              ? 'bg-[#009080] text-white'
+              : 'bg-[oklch(0.24_0_0)] hover:bg-[oklch(0.28_0_0)] text-white'
+          }`}
+        >
+          <span class="relative flex size-2">
+            <span class={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${cleanPath.startsWith('/demo') ? 'bg-white' : 'bg-[#009080]'}`}></span>
+            <span class={`relative inline-flex rounded-full size-2 ${cleanPath.startsWith('/demo') ? 'bg-white' : 'bg-[#009080]'}`}></span>
+          </span>
+          <span>{t('nav.demo')}</span>
+        </a>
 
         <!-- GitHub Button (Desktop & Tablets) -->
         <a 
@@ -126,14 +105,6 @@ const switchLangUrl = getLocalePath(cleanPath, targetLang);
           title="Switch language"
         >
           {targetLang.toUpperCase()}
-        </a>
-
-        <!-- Quickstart Button (Desktop & Tablets) -->
-        <a 
-          href={getLocalePath('/docs/quickstart', lang)} 
-          class="h-9 px-3.5 sm:px-4 rounded-xl bg-[#009080] hover:bg-[#0c5e53] text-white text-xs font-semibold hidden sm:flex items-center justify-center transition-colors shadow-sm shrink-0"
-        >
-          {lang === 'ru' ? 'Быстрый старт' : 'Quickstart'}
         </a>
 
         <!-- Mobile Menu Toggle Button -->
@@ -209,43 +180,20 @@ const switchLangUrl = getLocalePath(cleanPath, targetLang);
           <span class="text-xs font-mono text-[oklch(0.55_0_0)]">→</span>
         </a>
 
-        <!-- Live Demo Links for Mobile -->
-        <div class="pt-2 pb-1 px-3 text-[10px] font-mono uppercase tracking-wider text-[oklch(0.5_0_0)]">
-          {t('nav.demo')}
-        </div>
+        <!-- Live Demo for Mobile -->
         <a 
-          href="https://demo.saviorbill.com/" 
-          target="_blank" 
-          rel="noopener noreferrer" 
-          class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[oklch(0.24_0_0)] text-white hover:text-[#009080] transition-colors"
+          href={getLocalePath('/demo', lang)} 
+          class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[oklch(0.24_0_0)] text-white hover:text-[#009080] transition-colors"
         >
-          <span class="flex items-center gap-2.5 text-xs font-medium">
+          <span class="flex items-center gap-2.5">
             <span class="size-2 rounded-full bg-[#009080]"></span>
-            {t('nav.demo.admin')}
+            {t('nav.demo')}
           </span>
-          <span class="text-xs font-mono text-[oklch(0.55_0_0)]">↗</span>
-        </a>
-        <a 
-          href="https://my.demo.saviorbill.com/" 
-          target="_blank" 
-          rel="noopener noreferrer" 
-          class="flex items-center justify-between px-3 py-2 rounded-xl hover:bg-[oklch(0.24_0_0)] text-white hover:text-[#009080] transition-colors"
-        >
-          <span class="flex items-center gap-2.5 text-xs font-medium">
-            <span class="size-2 rounded-full bg-[#009080]"></span>
-            {t('nav.demo.client')}
-          </span>
-          <span class="text-xs font-mono text-[oklch(0.55_0_0)]">↗</span>
+          <span class="text-xs font-mono text-[oklch(0.55_0_0)]">→</span>
         </a>
       </nav>
 
       <div class="pt-2 border-t border-[oklch(1_0_0/6%)] flex flex-col gap-2">
-        <a 
-          href={getLocalePath('/docs/quickstart', lang)} 
-          class="w-full h-10 px-4 rounded-xl bg-[#009080] hover:bg-[#0c5e53] text-white text-xs font-semibold flex items-center justify-center transition-colors shadow-sm"
-        >
-          {lang === 'ru' ? 'Быстрый старт' : 'Quickstart'}
-        </a>
         <a 
           href="https://github.com/UNVISLATE/SaviorBill" 
           target="_blank" 
