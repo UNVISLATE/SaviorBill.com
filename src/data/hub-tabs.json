@@ -45,8 +45,8 @@
   {
     "id": "service",
     "label": {
-      "ru": "Сервисы и VPN",
-      "en": "Services & VPN"
+      "ru": "Услуги",
+      "en": "Services"
     },
     "filter": {
       "type": "category",
