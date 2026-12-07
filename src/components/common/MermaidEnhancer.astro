@@ -1,0 +1,260 @@
+<script>
+  const SELECTOR =
+    '.article-content pre[data-language="mermaid"], .article-content pre > code.language-mermaid, .mermaid-diagram-slot';
+
+  function getThemeConfig(isLight: boolean) {
+    if (isLight) {
+      return {
+        theme: 'base' as const,
+        themeVariables: {
+          darkMode: false,
+          background: '#f8fafc',
+          primaryColor: '#e6f7f5',
+          primaryTextColor: '#0f172a',
+          primaryBorderColor: '#009080',
+          secondaryColor: '#f1f5f9',
+          secondaryTextColor: '#334155',
+          secondaryBorderColor: '#94a3b8',
+          tertiaryColor: '#ffffff',
+          lineColor: '#009080',
+          textColor: '#0f172a',
+          fontFamily: 'Inter, system-ui, sans-serif',
+        },
+      };
+    }
+    return {
+      theme: 'base' as const,
+      themeVariables: {
+        darkMode: true,
+        background: '#141616',
+        primaryColor: '#132826',
+        primaryTextColor: '#f8fafc',
+        primaryBorderColor: '#009080',
+        secondaryColor: '#1e2222',
+        secondaryTextColor: '#cbd5e1',
+        secondaryBorderColor: '#334155',
+        tertiaryColor: '#181a1a',
+        lineColor: '#009080',
+        textColor: '#e2e8f0',
+        fontFamily: 'Inter, system-ui, sans-serif',
+      },
+    };
+  }
+
+  function createToolbarButton(label: string, title: string) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = label;
+    btn.title = title;
+    btn.className =
+      'h-7 min-w-7 px-2 rounded-lg bg-[oklch(0.22_0_0)] light:bg-white/90 hover:bg-[#009080] text-[oklch(0.85_0_0)] light:text-slate-700 hover:text-white text-[11px] font-mono font-semibold inline-flex items-center justify-center transition-colors cursor-pointer border border-white/10 light:border-slate-200';
+    return btn;
+  }
+
+  function attachPanZoom(viewport: HTMLElement, stage: HTMLElement, resetBtn: HTMLButtonElement) {
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    function apply() {
+      stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      resetBtn.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function zoomBy(factor: number) {
+      scale = Math.min(4, Math.max(0.35, +(scale * factor).toFixed(2)));
+      apply();
+    }
+
+    function reset() {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      apply();
+    }
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement)?.closest('button')) return;
+      dragging = true;
+      startX = e.clientX - tx;
+      startY = e.clientY - ty;
+      viewport.setPointerCapture(e.pointerId);
+      viewport.style.cursor = 'grabbing';
+    });
+
+    viewport.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      tx = e.clientX - startX;
+      ty = e.clientY - startY;
+      apply();
+    });
+
+    const stopDrag = () => {
+      dragging = false;
+      viewport.style.cursor = 'grab';
+    };
+    viewport.addEventListener('pointerup', stopDrag);
+    viewport.addEventListener('pointercancel', stopDrag);
+
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        const isFullscreen = Boolean(document.fullscreenElement);
+        if (!e.ctrlKey && !e.metaKey && !isFullscreen) return;
+        e.preventDefault();
+        zoomBy(e.deltaY < 0 ? 1.12 : 0.89);
+      },
+      { passive: false }
+    );
+
+    viewport.addEventListener('dblclick', reset);
+
+    return { zoomBy, reset };
+  }
+
+  let renderCounter = 0;
+
+  async function renderAllMermaid(forceRerender = false) {
+    const rawMatches = Array.from(document.querySelectorAll(SELECTOR));
+    if (rawMatches.length === 0 && !forceRerender) return;
+
+    const { default: mermaid } = await import('mermaid');
+    const isLight = document.documentElement.classList.contains('light');
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      ...getThemeConfig(isLight),
+    });
+
+    // Re-render existing shells when theme switches
+    if (forceRerender) {
+      const existingShells = document.querySelectorAll<HTMLElement>('.mermaid-interactive-shell');
+      for (const shell of existingShells) {
+        const code = shell.dataset.mermaidCode || '';
+        const stage = shell.querySelector<HTMLElement>('.mermaid-stage');
+        if (!code || !stage) continue;
+        try {
+          const { svg } = await mermaid.render(`mermaid-svg-${++renderCounter}`, code);
+          stage.innerHTML = svg;
+          const svgEl = stage.querySelector('svg');
+          if (svgEl) {
+            svgEl.style.maxWidth = 'none';
+            svgEl.style.height = 'auto';
+          }
+        } catch (err) {
+          console.error('Mermaid re-render failed:', err);
+        }
+      }
+      return;
+    }
+
+    for (const match of rawMatches) {
+      const target =
+        match.tagName === 'CODE' && match.parentElement?.tagName === 'PRE'
+          ? match.parentElement
+          : (match as HTMLElement);
+
+      if (target.dataset.mermaidProcessed) continue;
+      target.dataset.mermaidProcessed = 'true';
+
+      const code = (
+        target.dataset.mermaidCode ||
+        target.textContent ||
+        ''
+      ).trim();
+      if (!code) continue;
+
+      const shell = document.createElement('div');
+      shell.className =
+        'mermaid-interactive-shell not-prose my-6 rounded-2xl border border-[oklch(1_0_0/8%)] light:border-slate-200 bg-[oklch(0.14_0_0)] light:bg-slate-50 overflow-hidden shadow-lg';
+      shell.dataset.mermaidCode = code;
+
+      // Top bar
+      const bar = document.createElement('div');
+      bar.className =
+        'flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[oklch(1_0_0/6%)] light:border-slate-200 bg-[oklch(0.17_0_0)] light:bg-slate-100/80';
+
+      const label = document.createElement('span');
+      label.className = 'text-[11px] font-mono text-[#009080] font-semibold inline-flex items-center gap-1.5';
+      label.innerHTML = '<span class="size-1.5 rounded-full bg-[#009080]"></span><span>Mermaid</span>';
+
+      const hint = document.createElement('span');
+      hint.className = 'hidden sm:inline text-[10px] font-mono text-[oklch(0.5_0_0)] light:text-slate-500';
+      hint.textContent =
+        document.documentElement.lang === 'en'
+          ? 'Drag to pan • Ctrl+Scroll to zoom'
+          : 'Тащите мышкой • Ctrl+Колесо — зум';
+
+      const controls = document.createElement('div');
+      controls.className = 'flex items-center gap-1';
+      const zoomOutBtn = createToolbarButton('−', 'Zoom out');
+      const resetBtn = createToolbarButton('100%', 'Reset zoom');
+      const zoomInBtn = createToolbarButton('+', 'Zoom in');
+      const fullBtn = createToolbarButton('⛶', 'Fullscreen');
+      controls.append(zoomOutBtn, resetBtn, zoomInBtn, fullBtn);
+
+      bar.append(label, hint, controls);
+
+      // Interactive viewport
+      const viewport = document.createElement('div');
+      viewport.className =
+        'relative w-full min-h-[260px] max-h-[560px] overflow-hidden flex items-center justify-center p-6 select-none touch-none';
+      viewport.style.cursor = 'grab';
+
+      const stage = document.createElement('div');
+      stage.className = 'mermaid-stage transition-transform duration-75 ease-out origin-center';
+
+      try {
+        const { svg } = await mermaid.render(`mermaid-svg-${++renderCounter}`, code);
+        stage.innerHTML = svg;
+        const svgEl = stage.querySelector('svg');
+        if (svgEl) {
+          svgEl.style.maxWidth = 'none';
+          svgEl.style.height = 'auto';
+        }
+      } catch (err) {
+        console.error('Mermaid render error:', err);
+        target.dataset.mermaidProcessed = '';
+        continue;
+      }
+
+      viewport.appendChild(stage);
+      shell.append(bar, viewport);
+
+      const { zoomBy, reset } = attachPanZoom(viewport, stage, resetBtn);
+      zoomOutBtn.addEventListener('click', () => zoomBy(0.85));
+      zoomInBtn.addEventListener('click', () => zoomBy(1.18));
+      resetBtn.addEventListener('click', reset);
+      fullBtn.addEventListener('click', () => {
+        if (document.fullscreenElement === shell) {
+          document.exitFullscreen?.();
+        } else {
+          shell.requestFullscreen?.();
+        }
+      });
+
+      target.replaceWith(shell);
+    }
+  }
+
+  renderAllMermaid(false);
+  document.addEventListener('astro:after-swap', () => renderAllMermaid(false));
+  document.addEventListener('mermaid:refresh', () => renderAllMermaid(false));
+
+  // Watch dark/light class changes on <html> to re-theme rendered diagrams
+  if (!(window as any).__mermaidThemeObserver) {
+    let prevIsLight = document.documentElement.classList.contains('light');
+    const themeObs = new MutationObserver(() => {
+      const nextIsLight = document.documentElement.classList.contains('light');
+      if (nextIsLight !== prevIsLight) {
+        prevIsLight = nextIsLight;
+        renderAllMermaid(true);
+      }
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    (window as any).__mermaidThemeObserver = themeObs;
+  }
+</script>

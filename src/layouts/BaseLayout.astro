@@ -5,6 +5,7 @@ import Footer from '../components/common/Footer.astro';
 import SeoMeta from '../components/common/SeoMeta.astro';
 import AmbientBackground from '../components/common/AmbientBackground.astro';
 import CurtainTransition from '../components/common/CurtainTransition.astro';
+import MermaidEnhancer from '../components/common/MermaidEnhancer.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -87,5 +88,6 @@ const { title, description, lang = 'ru', jsonLd, type = 'website', image } = Ast
       <slot />
     </main>
     <Footer lang={lang} />
+    <MermaidEnhancer />
   </body>
 </html>
