@@ -132,7 +132,7 @@ const description =
 
       <!-- Marketplace Cards Grid (3 cols, animated banner headers) -->
       <div id="hub-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {pagedItems.map((s) => {
+        {pagedItems.slice(0, 6).map((s) => {
           const tags = Array.isArray(s.tags) ? s.tags : [];
           const searchStr = `${s.name} ${s.description} ${s.category} ${s.author || ''} ${tags.join(' ')} ${(s.actions || []).join(' ')}`.toLowerCase();
           const downloadUrl = s.isOfficial ? `/downloads/hub/${s.id}.zip` : s.downloadUrl;
@@ -152,19 +152,148 @@ const description =
                   title={s.name}
                   badge={s.type === 'plugin' ? 'Plugin' : 'Lua Module'}
                   category={s.category}
+                  banner={s.banner}
                   compact={true}
                 />
 
                 <div class="p-5 space-y-3">
                   <div class="flex items-center justify-between gap-2 text-xs font-mono">
-                    <span class="text-[oklch(0.6_0_0)]">
-                      {s.isOfficial ? 'SaviorBill' : s.author || 'Community'}
+                    <span class="text-[oklch(0.7_0_0)] light:text-slate-600 inline-flex items-center gap-1.5">
+                      <span>{s.author || (s.isOfficial ? 'Andrey UNVI' : 'Community')}</span>
+                      {(s.verified !== undefined ? Boolean(s.verified) : Boolean(s.isOfficial)) && (
+                        <span
+                          class="size-3 rounded-full bg-[#3b82f6] text-white inline-flex items-center justify-center shrink-0"
+                          title={lang === 'ru' ? 'Проверенный модуль' : 'Verified module'}
+                        >
+                          <svg class="size-[7px]" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        </span>
+                      )}
                     </span>
                     <div class="flex items-center gap-2">
                       {s.isOfficial && (
-                        <span class="text-[11px] text-[#009080] font-semibold inline-flex items-center gap-1">
-                          <span class="size-1.5 rounded-full bg-[#009080]"></span>
-                          <span>Verified</span>
+                        <span class="px-1.5 py-0.5 rounded bg-[oklch(0.24_0_0)] light:bg-slate-100 text-[10px] text-[oklch(0.8_0_0)] light:text-slate-700 font-semibold">
+                          Official
+                        </span>
+                      )}
+                      <span class="text-[oklch(0.55_0_0)]">v{s.version}</span>
+                    </div>
+                  </div>
+
+                  <p class="text-xs text-[oklch(0.68_0_0)] leading-relaxed line-clamp-2">
+                    {s.description}
+                  </p>
+
+                  {s.actions && s.actions.length > 0 && (
+                    <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {s.actions.slice(0, 4).map((act: string) => (
+                        <span class="px-2 py-0.5 rounded bg-[oklch(0.16_0_0)] text-[oklch(0.8_0_0)] font-mono text-[10px]">
+                          {act}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div class="px-5 py-3.5 border-t border-[oklch(1_0_0/5%)] flex items-center justify-between">
+                <span class="text-xs text-[#009080] font-semibold group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+                  <span>{lang === 'ru' ? 'Подробнее' : 'Details'}</span>
+                  <span>→</span>
+                </span>
+
+                {downloadUrl && (
+                  <button
+                    type="button"
+                    data-download-url={downloadUrl}
+                    class="hub-direct-download-btn px-3 py-1 rounded-lg bg-[oklch(0.24_0_0)] hover:bg-[#009080] text-white text-[11px] font-mono font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <svg class="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>.zip</span>
+                  </button>
+                )}
+              </div>
+            </a>
+          );
+        })}
+
+        <!-- Creator / Submit Extension Banner (after 2nd row, or under row 1 if <= 6 items) -->
+        <div id="hub-creator-cta" class="col-span-full card-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="space-y-1.5 max-w-xl">
+            <h2 class="text-lg sm:text-xl font-bold text-white light:text-slate-900">
+              {lang === 'ru' ? 'Хотите добавить свой модуль или плагин в Hub?' : 'Want to publish your module or plugin to the Hub?'}
+            </h2>
+            <p class="text-xs sm:text-sm text-[oklch(0.68_0_0)] light:text-slate-600 leading-relaxed">
+              {lang === 'ru'
+                ? 'Напишите в личные сообщения Telegram — добавим ваше расширение, эквайринг или тему в общий каталог.'
+                : 'Send a direct message on Telegram — we will review and list your extension, payment gateway, or theme.'}
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <a
+              href="https://t.me/SaviorBill?direct"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="h-10 px-5 rounded-lg bg-[#009080] hover:bg-[#0c5e53] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
+            >
+              <span>{lang === 'ru' ? 'Написать в Telegram' : 'Message on Telegram'}</span>
+              <span class="font-mono">↗</span>
+            </a>
+            <CreatorQrButton
+              client:load
+              url="https://t.me/SaviorBill?direct"
+              label={lang === 'ru' ? 'Telegram Direct (@SaviorBill)' : 'Telegram Direct (@SaviorBill)'}
+              title={lang === 'ru' ? 'Показать QR-код Telegram' : 'Show Telegram QR code'}
+            />
+          </div>
+        </div>
+
+        {pagedItems.slice(6).map((s) => {
+          const tags = Array.isArray(s.tags) ? s.tags : [];
+          const searchStr = `${s.name} ${s.description} ${s.category} ${s.author || ''} ${tags.join(' ')} ${(s.actions || []).join(' ')}`.toLowerCase();
+          const downloadUrl = s.isOfficial ? `/downloads/hub/${s.id}.zip` : s.downloadUrl;
+
+          return (
+            <a
+              href={getLocalePath(`/hub/${s.id}`, lang)}
+              data-hub-card
+              data-official={s.isOfficial ? 'true' : 'false'}
+              data-category={String(s.category || '').toLowerCase()}
+              data-tags={tags.map((t: string) => t.toLowerCase()).join(',')}
+              data-search-text={searchStr}
+              class="hub-card-item group card-interactive flex flex-col justify-between rounded-2xl overflow-hidden transition-all duration-300"
+            >
+              <div>
+                <HubBannerArt
+                  title={s.name}
+                  badge={s.type === 'plugin' ? 'Plugin' : 'Lua Module'}
+                  category={s.category}
+                  banner={s.banner}
+                  compact={true}
+                />
+
+                <div class="p-5 space-y-3">
+                  <div class="flex items-center justify-between gap-2 text-xs font-mono">
+                    <span class="text-[oklch(0.7_0_0)] light:text-slate-600 inline-flex items-center gap-1.5">
+                      <span>{s.author || (s.isOfficial ? 'Andrey UNVI' : 'Community')}</span>
+                      {(s.verified !== undefined ? Boolean(s.verified) : Boolean(s.isOfficial)) && (
+                        <span
+                          class="size-3 rounded-full bg-[#3b82f6] text-white inline-flex items-center justify-center shrink-0"
+                          title={lang === 'ru' ? 'Проверенный модуль' : 'Verified module'}
+                        >
+                          <svg class="size-[7px]" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                          </svg>
+                        </span>
+                      )}
+                    </span>
+                    <div class="flex items-center gap-2">
+                      {s.isOfficial && (
+                        <span class="px-1.5 py-0.5 rounded bg-[oklch(0.24_0_0)] light:bg-slate-100 text-[10px] text-[oklch(0.8_0_0)] light:text-slate-700 font-semibold">
+                          Official
                         </span>
                       )}
                       <span class="text-[oklch(0.55_0_0)]">v{s.version}</span>
@@ -268,37 +397,6 @@ const description =
         <p class="text-xs text-[oklch(0.6_0_0)]">
           {lang === 'ru' ? 'Попробуйте выбрать другую вкладку или изменить запрос.' : 'Try selecting another tab or adjusting your search query.'}
         </p>
-      </div>
-
-      <!-- Creator / Submit Extension Banner -->
-      <div class="card-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div class="space-y-1.5 max-w-xl">
-          <h2 class="text-lg sm:text-xl font-bold text-white light:text-slate-900">
-            {lang === 'ru' ? 'Хотите добавить свой модуль или плагин в Hub?' : 'Want to publish your module or plugin to the Hub?'}
-          </h2>
-          <p class="text-xs sm:text-sm text-[oklch(0.68_0_0)] light:text-slate-600 leading-relaxed">
-            {lang === 'ru'
-              ? 'Напишите в личные сообщения Telegram — добавим ваше расширение, эквайринг или тему в общий каталог.'
-              : 'Send a direct message on Telegram — we will review and list your extension, payment gateway, or theme.'}
-          </p>
-        </div>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <a
-            href="https://t.me/SaviorBill?direct"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="h-10 px-5 rounded-lg bg-[#009080] hover:bg-[#0c5e53] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors shadow-sm"
-          >
-            <span>{lang === 'ru' ? 'Написать в Telegram' : 'Message on Telegram'}</span>
-            <span class="font-mono">↗</span>
-          </a>
-          <CreatorQrButton
-            client:load
-            url="https://t.me/SaviorBill?direct"
-            label={lang === 'ru' ? 'Telegram Direct (@SaviorBill)' : 'Telegram Direct (@SaviorBill)'}
-            title={lang === 'ru' ? 'Показать QR-код Telegram' : 'Show Telegram QR code'}
-          />
-        </div>
       </div>
 
     </div>
@@ -407,7 +505,8 @@ const description =
       function applyFilter(animate) {
         const q = (searchInput?.value || '').trim().toLowerCase();
         const cards = document.querySelectorAll('[data-hub-card]');
-        let visible = 0;
+        const cta = document.getElementById('hub-creator-cta');
+        const visibleCards = [];
 
         cards.forEach((card, idx) => {
           const isOfficial = card.getAttribute('data-official') === 'true';
@@ -426,7 +525,7 @@ const description =
 
           card.classList.toggle('hidden', !show);
           if (show) {
-            visible++;
+            visibleCards.push(card);
             if (animate) {
               card.classList.remove('hub-card-animate');
               void card.offsetWidth;
@@ -436,8 +535,16 @@ const description =
           }
         });
 
+        if (cta && grid) {
+          if (visibleCards.length > 6) {
+            visibleCards[5].after(cta);
+          } else {
+            grid.appendChild(cta);
+          }
+        }
+
         if (noResults) {
-          noResults.classList.toggle('hidden', visible > 0);
+          noResults.classList.toggle('hidden', visibleCards.length > 0);
         }
       }
 

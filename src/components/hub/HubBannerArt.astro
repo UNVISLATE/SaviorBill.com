@@ -1,22 +1,39 @@
 ---
+type BannerConfig =
+  | string
+  | {
+      pattern?: 'loader' | 'pulse';
+      icon?: string;
+    };
+
 interface Props {
   title: string;
+  description?: string;
   badge: string;
   category?: string;
   pattern?: 'loader' | 'pulse';
+  banner?: BannerConfig;
   compact?: boolean;
 }
 
 const {
   title,
+  description,
   badge,
   category = 'module',
   pattern,
+  banner,
   compact = true,
 } = Astro.props;
 
-const resolvedPattern =
-  pattern || (category.toLowerCase().includes('pay') ? 'pulse' : 'loader');
+const bannerImage = typeof banner === 'string' && banner.trim() ? banner.trim() : undefined;
+const bannerObj = banner && typeof banner === 'object' ? banner : undefined;
+const defaultPattern = category.toLowerCase().includes('pay') ? 'pulse' : 'loader';
+const resolvedPattern = bannerObj?.pattern || pattern || defaultPattern;
+// Only patterns that support center icons (currently 'pulse') render icon; others ignore it.
+const resolvedIcon = resolvedPattern === 'pulse' ? bannerObj?.icon : undefined;
+
+const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;
 ---
 
 <div
@@ -24,7 +41,17 @@ const resolvedPattern =
     compact ? 'aspect-video p-4' : 'aspect-[21/9] min-h-[200px] p-6 sm:p-8 rounded-2xl'
   }`}
 >
-  {resolvedPattern === 'loader' ? (
+  {bannerImage ? (
+    <>
+      <img
+        src={bannerImage}
+        alt=""
+        class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
+        aria-hidden="true"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#071112]/90 via-[#071112]/45 to-[#071112]/30 pointer-events-none"></div>
+    </>
+  ) : resolvedPattern === 'loader' ? (
     <!-- Variant 1: Brand OutlineLoader Watermark (same as Footer) -->
     <img
       src="/OutlineLoader.svg"
@@ -35,12 +62,33 @@ const resolvedPattern =
       aria-hidden="true"
     />
   ) : (
-    <!-- Variant 2: Concentric Breathing Diamonds -->
-    <svg class="absolute inset-0 w-full h-full opacity-55 pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <!-- Variant 2: Concentric Breathing Diamonds (+ optional center icon) -->
+    <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {resolvedIcon && (
+        <defs>
+          <clipPath id={clipId}>
+            <rect x="-27" y="-27" width="54" height="54" rx="12" />
+          </clipPath>
+        </defs>
+      )}
       <g transform="translate(275, 115)">
-        <rect x="-42" y="-42" width="84" height="84" rx="14" transform="rotate(45)" fill="none" stroke="#009080" stroke-opacity="0.4" stroke-width="1.3" class="hub-pulse-ring" />
-        <rect x="-74" y="-74" width="148" height="148" rx="20" transform="rotate(45)" fill="none" stroke="#34d399" stroke-opacity="0.25" stroke-width="1.2" class="hub-pulse-ring-delay" />
-        <rect x="-108" y="-108" width="216" height="216" rx="26" transform="rotate(45)" fill="none" stroke="#009080" stroke-opacity="0.14" stroke-width="1" />
+        <g class="opacity-55">
+          <rect x="-42" y="-42" width="84" height="84" rx="14" transform="rotate(45)" fill="none" stroke="#009080" stroke-opacity="0.4" stroke-width="1.3" class="hub-pulse-ring" />
+          <rect x="-74" y="-74" width="148" height="148" rx="20" transform="rotate(45)" fill="none" stroke="#34d399" stroke-opacity="0.25" stroke-width="1.2" class="hub-pulse-ring-delay" />
+          <rect x="-108" y="-108" width="216" height="216" rx="26" transform="rotate(45)" fill="none" stroke="#009080" stroke-opacity="0.14" stroke-width="1" />
+        </g>
+        {resolvedIcon && (
+          <g transform="rotate(45)" clip-path={`url(#${clipId})`}>
+            <image
+              href={resolvedIcon}
+              x="-27"
+              y="-27"
+              width="54"
+              height="54"
+              preserveAspectRatio="xMidYMid slice"
+            />
+          </g>
+        )}
       </g>
     </svg>
   )}
@@ -54,16 +102,24 @@ const resolvedPattern =
       <span class="px-2.5 py-0.5 rounded-md bg-white/10 backdrop-blur-md text-[10px] font-mono font-semibold text-[#34d399] uppercase tracking-wider">
         {badge}
       </span>
-      <span class="size-7 rounded-lg bg-[#009080]/20 border border-[#009080]/30 flex items-center justify-center text-[#34d399] font-mono text-xs font-bold">
-        &#123;&#125;
-      </span>
     </div>
 
     <div>
-      <div class={`font-extrabold text-white tracking-tight leading-snug ${compact ? 'text-base sm:text-lg line-clamp-1' : 'text-2xl sm:text-3xl'}`}>
-        {title}
-      </div>
-      <div class="text-[11px] font-mono text-[oklch(0.68_0_0)] mt-0.5">
+      {compact ? (
+        <div class="font-extrabold text-white tracking-tight leading-snug text-base sm:text-lg line-clamp-1">
+          {title}
+        </div>
+      ) : (
+        <h1 class="font-extrabold text-white tracking-tight leading-snug text-2xl sm:text-3xl">
+          {title}
+        </h1>
+      )}
+      {!compact && description && (
+        <p class="text-xs sm:text-sm text-[oklch(0.78_0_0)] mt-1.5 max-w-xl leading-relaxed line-clamp-2">
+          {description}
+        </p>
+      )}
+      <div class="text-[11px] font-mono text-[oklch(0.68_0_0)] mt-1">
         SaviorBill Hub • {category}
       </div>
     </div>

@@ -4,8 +4,13 @@
   "name": "CryptoBot (CryptoPay)",
   "category": "Payments",
   "author": "Andrey UNVI",
+  "verified": true,
   "version": "1.0.0",
   "description": "Прием криптоплатежей через Telegram CryptoBot (CryptoPay API)",
+  "banner": {
+    "pattern": "pulse",
+    "icon": "/images/hub/cryptopay.png"
+  },
   "actions": ["create", "callback", "check"],
   "settings_form": [
     {

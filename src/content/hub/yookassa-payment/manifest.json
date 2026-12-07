@@ -4,8 +4,13 @@
   "name": "ЮKassa Payment Gateway",
   "category": "Payments",
   "author": "Andrey UNVI",
+  "verified": true,
   "version": "1.0.1",
   "description": "Интеграция с API ЮKassa v3",
+  "banner": {
+    "pattern": "pulse",
+    "icon": "/images/hub/yookassa.png"
+  },
   "actions": ["create", "callback", "check", "refund"],
   "settings_form": [
     {

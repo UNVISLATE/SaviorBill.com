@@ -20,7 +20,7 @@ let manifest: any = null;
 let readmeContent = '';
 let readmeHtml = '';
 let isOfficial = true;
-let repoUrl = 'https://github.com/UNVISLATE/SaviorBill';
+let repoUrl = '';
 let downloadUrl = `/downloads/hub/${slug}.zip`;
 let sourceFiles: string[] = [];
 
@@ -30,6 +30,7 @@ if (fs.existsSync(scriptDir)) {
   if (fs.existsSync(mPath)) {
     try {
       manifest = JSON.parse(fs.readFileSync(mPath, 'utf-8'));
+      repoUrl = manifest?.repo || manifest?.github || '';
     } catch {}
   }
 
@@ -76,12 +77,15 @@ if (!manifest) {
 const pageTitle = `${manifest.name} — SaviorBill Hub`;
 const pageDescription = manifest.description;
 
+const isVerified = manifest.verified !== undefined ? Boolean(manifest.verified) : Boolean(isOfficial);
+const developerName = manifest.author || (isOfficial ? 'Andrey UNVI' : 'Community');
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareSourceCode',
   'name': manifest.name,
   'programmingLanguage': 'Lua',
-  'codeRepository': repoUrl,
+  ...(repoUrl ? { 'codeRepository': repoUrl } : {}),
   'description': manifest.description,
   'downloadUrl': downloadUrl.startsWith('http') ? downloadUrl : `https://saviorbill.com${downloadUrl}`
 };
@@ -107,23 +111,12 @@ const jsonLd = {
         <div class="lg:col-span-8 space-y-6">
           <HubBannerArt
             title={manifest.name}
+            description={manifest.description}
             badge={manifest.type === 'plugin' ? 'Plugin' : 'Lua Module'}
             category={manifest.category}
+            banner={manifest.banner}
             compact={false}
           />
-
-          <div class="card-surface p-6 sm:p-8 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div class="space-y-1.5">
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-white light:text-slate-900 tracking-tight">
-                  {manifest.name}
-                </h1>
-                <p class="text-xs sm:text-sm text-[oklch(0.7_0_0)] light:text-slate-600 leading-relaxed">
-                  {manifest.description}
-                </p>
-              </div>
-            </div>
-          </div>
 
           <!-- Source Files -->
           {sourceFiles.length > 0 && (
@@ -214,11 +207,20 @@ const jsonLd = {
             </div>
 
             <div class="pt-4 border-t border-[oklch(1_0_0/6%)] space-y-3 text-xs font-mono">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-[oklch(0.55_0_0)]">{lang === 'ru' ? 'Разработчик' : 'Developer'}</span>
                 <span class="text-white light:text-slate-900 font-semibold inline-flex items-center gap-1.5">
-                  <span>{isOfficial ? 'SaviorBill Core' : `@${manifest.author}`}</span>
-                  {isOfficial && <span class="size-2 rounded-full bg-[#009080]" title="Verified"></span>}
+                  <span>{developerName}</span>
+                  {isVerified && (
+                    <span
+                      class="size-3 rounded-full bg-[#3b82f6] text-white inline-flex items-center justify-center shrink-0"
+                      title={lang === 'ru' ? 'Проверенный модуль' : 'Verified module'}
+                    >
+                      <svg class="size-[7px]" fill="none" stroke="currentColor" stroke-width="3.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    </span>
+                  )}
                 </span>
               </div>
               <div class="flex items-center justify-between">
@@ -229,10 +231,12 @@ const jsonLd = {
                 <span class="text-[oklch(0.55_0_0)]">{lang === 'ru' ? 'Категория' : 'Category'}</span>
                 <span class="badge-pill px-2 py-0.5 rounded text-[11px] font-semibold">{manifest.category}</span>
               </div>
-              <div class="flex items-center justify-between">
-                <span class="text-[oklch(0.55_0_0)]">{lang === 'ru' ? 'Лицензия' : 'License'}</span>
-                <span class="text-white light:text-slate-900 font-semibold">{manifest.license || 'MIT'}</span>
-              </div>
+              {manifest.license && (
+                <div class="flex items-center justify-between">
+                  <span class="text-[oklch(0.55_0_0)]">{lang === 'ru' ? 'Лицензия' : 'License'}</span>
+                  <span class="text-white light:text-slate-900 font-semibold">{manifest.license}</span>
+                </div>
+              )}
             </div>
 
             <!-- Quick Install -->

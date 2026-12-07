@@ -4,6 +4,7 @@
   "name": "Marzban (Only VLESS) | Beta",
   "category": "VPN",
   "author": "Andrey UNVI",
+  "verified": true,
   "version": "0.0.2-beta",
   "status": "not-stable",
   "description": "Автоматическая выдача и продление VLESS-подписок через REST API панели Marzban.",
