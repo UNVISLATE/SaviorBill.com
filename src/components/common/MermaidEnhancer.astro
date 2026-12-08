@@ -3,12 +3,23 @@
     '.article-content pre[data-language="mermaid"], .article-content pre > code.language-mermaid, .mermaid-diagram-slot';
 
   function getThemeConfig(isLight: boolean) {
+    const baseFlowchart = {
+      useMaxWidth: false,
+      nodeSpacing: 32,
+      rankSpacing: 56,
+      padding: 14,
+      wrappingWidth: 280,
+      curve: 'basis' as const,
+      htmlLabels: true,
+    };
+
     if (isLight) {
       return {
         theme: 'base' as const,
+        flowchart: baseFlowchart,
         themeVariables: {
           darkMode: false,
-          background: '#f8fafc',
+          background: 'transparent',
           primaryColor: '#e6f7f5',
           primaryTextColor: '#0f172a',
           primaryBorderColor: '#009080',
@@ -18,15 +29,17 @@
           tertiaryColor: '#ffffff',
           lineColor: '#009080',
           textColor: '#0f172a',
+          fontSize: '14px',
           fontFamily: 'Inter, system-ui, sans-serif',
         },
       };
     }
     return {
       theme: 'base' as const,
+      flowchart: baseFlowchart,
       themeVariables: {
         darkMode: true,
-        background: '#141616',
+        background: 'transparent',
         primaryColor: '#132826',
         primaryTextColor: '#f8fafc',
         primaryBorderColor: '#009080',
@@ -36,6 +49,7 @@
         tertiaryColor: '#181a1a',
         lineColor: '#009080',
         textColor: '#e2e8f0',
+        fontSize: '14px',
         fontFamily: 'Inter, system-ui, sans-serif',
       },
     };
@@ -47,8 +61,31 @@
     btn.textContent = label;
     btn.title = title;
     btn.className =
-      'h-7 min-w-7 px-2 rounded-lg bg-[oklch(0.22_0_0)] light:bg-white/90 hover:bg-[#009080] text-[oklch(0.85_0_0)] light:text-slate-700 hover:text-white text-[11px] font-mono font-semibold inline-flex items-center justify-center transition-colors cursor-pointer border border-white/10 light:border-slate-200';
+      'h-7 min-w-7 px-2 rounded-lg bg-[oklch(0.22_0_0/90%)] light:bg-white/90 hover:bg-[#009080] text-[oklch(0.88_0_0)] light:text-slate-700 hover:text-white text-[11px] font-mono font-semibold inline-flex items-center justify-center transition-colors cursor-pointer backdrop-blur-md shadow-sm';
     return btn;
+  }
+
+  function fitRenderedSvg(svgEl: SVGElement | null, viewport: HTMLElement) {
+    if (!svgEl) return;
+    svgEl.removeAttribute('width');
+    svgEl.removeAttribute('height');
+    svgEl.style.maxWidth = 'none';
+    svgEl.style.height = 'auto';
+
+    const vbAttr = svgEl.getAttribute('viewBox');
+    if (vbAttr) {
+      const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+      if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+        const vw = Math.max(viewport.clientWidth - 64, 320);
+        const vh = Math.max(viewport.clientHeight - 64, 240);
+        const naturalW = parts[2];
+        const naturalH = parts[3];
+        const fitScale = Math.min(vw / naturalW, vh / naturalH, 1.25);
+        svgEl.style.width = `${Math.round(naturalW * fitScale)}px`;
+        return;
+      }
+    }
+    svgEl.style.width = '100%';
   }
 
   function attachPanZoom(viewport: HTMLElement, stage: HTMLElement, resetBtn: HTMLButtonElement) {
@@ -129,21 +166,17 @@
       ...getThemeConfig(isLight),
     });
 
-    // Re-render existing shells when theme switches
     if (forceRerender) {
       const existingShells = document.querySelectorAll<HTMLElement>('.mermaid-interactive-shell');
       for (const shell of existingShells) {
         const code = shell.dataset.mermaidCode || '';
         const stage = shell.querySelector<HTMLElement>('.mermaid-stage');
-        if (!code || !stage) continue;
+        const viewport = shell.querySelector<HTMLElement>('.mermaid-viewport');
+        if (!code || !stage || !viewport) continue;
         try {
           const { svg } = await mermaid.render(`mermaid-svg-${++renderCounter}`, code);
           stage.innerHTML = svg;
-          const svgEl = stage.querySelector('svg');
-          if (svgEl) {
-            svgEl.style.maxWidth = 'none';
-            svgEl.style.height = 'auto';
-          }
+          fitRenderedSvg(stage.querySelector('svg'), viewport);
         } catch (err) {
           console.error('Mermaid re-render failed:', err);
         }
@@ -158,6 +191,7 @@
           : (match as HTMLElement);
 
       if (target.dataset.mermaidProcessed) continue;
+      if (target.offsetParent === null) continue;
       target.dataset.mermaidProcessed = 'true';
 
       const code = (
@@ -167,42 +201,30 @@
       ).trim();
       if (!code) continue;
 
+      // Borderless card shell (matches .card-surface aesthetic)
       const shell = document.createElement('div');
       shell.className =
-        'mermaid-interactive-shell not-prose my-6 rounded-2xl border border-[oklch(1_0_0/8%)] light:border-slate-200 bg-[oklch(0.14_0_0)] light:bg-slate-50 overflow-hidden shadow-lg';
+        'mermaid-interactive-shell card-surface not-prose relative my-6 rounded-2xl overflow-hidden';
       shell.dataset.mermaidCode = code;
 
-      // Top bar
-      const bar = document.createElement('div');
-      bar.className =
-        'flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[oklch(1_0_0/6%)] light:border-slate-200 bg-[oklch(0.17_0_0)] light:bg-slate-100/80';
-
-      const label = document.createElement('span');
-      label.className = 'text-[11px] font-mono text-[#009080] font-semibold inline-flex items-center gap-1.5';
-      label.innerHTML = '<span class="size-1.5 rounded-full bg-[#009080]"></span><span>Mermaid</span>';
-
-      const hint = document.createElement('span');
-      hint.className = 'hidden sm:inline text-[10px] font-mono text-[oklch(0.5_0_0)] light:text-slate-500';
-      hint.textContent =
-        document.documentElement.lang === 'en'
-          ? 'Drag to pan • Ctrl+Scroll to zoom'
-          : 'Тащите мышкой • Ctrl+Колесо — зум';
-
+      // Floating top-right controls overlay
       const controls = document.createElement('div');
-      controls.className = 'flex items-center gap-1';
+      controls.className = 'absolute top-3 right-3 z-20 flex items-center gap-1';
       const zoomOutBtn = createToolbarButton('−', 'Zoom out');
-      const resetBtn = createToolbarButton('100%', 'Reset zoom');
+      const resetBtn = createToolbarButton('100%', 'Reset zoom (double-click)');
       const zoomInBtn = createToolbarButton('+', 'Zoom in');
       const fullBtn = createToolbarButton('⛶', 'Fullscreen');
       controls.append(zoomOutBtn, resetBtn, zoomInBtn, fullBtn);
 
-      bar.append(label, hint, controls);
-
       // Interactive viewport
       const viewport = document.createElement('div');
       viewport.className =
-        'relative w-full min-h-[260px] max-h-[560px] overflow-hidden flex items-center justify-center p-6 select-none touch-none';
+        'mermaid-viewport relative w-full h-[500px] sm:h-[560px] overflow-hidden flex items-center justify-center p-6 select-none touch-none';
       viewport.style.cursor = 'grab';
+      viewport.title =
+        document.documentElement.lang === 'en'
+          ? 'Drag to pan • Ctrl+Scroll to zoom • Double-click to reset'
+          : 'Тащите мышкой • Ctrl+Колесо — зум • Двойной клик — сброс';
 
       const stage = document.createElement('div');
       stage.className = 'mermaid-stage transition-transform duration-75 ease-out origin-center';
@@ -210,11 +232,6 @@
       try {
         const { svg } = await mermaid.render(`mermaid-svg-${++renderCounter}`, code);
         stage.innerHTML = svg;
-        const svgEl = stage.querySelector('svg');
-        if (svgEl) {
-          svgEl.style.maxWidth = 'none';
-          svgEl.style.height = 'auto';
-        }
       } catch (err) {
         console.error('Mermaid render error:', err);
         target.dataset.mermaidProcessed = '';
@@ -222,7 +239,7 @@
       }
 
       viewport.appendChild(stage);
-      shell.append(bar, viewport);
+      shell.append(controls, viewport);
 
       const { zoomBy, reset } = attachPanZoom(viewport, stage, resetBtn);
       zoomOutBtn.addEventListener('click', () => zoomBy(0.85));
@@ -236,7 +253,21 @@
         }
       });
 
+      document.addEventListener('fullscreenchange', () => {
+        const isFs = document.fullscreenElement === shell;
+        if (isFs) {
+          viewport.style.height = '100vh';
+          viewport.style.maxHeight = '100vh';
+        } else {
+          viewport.style.height = '';
+          viewport.style.maxHeight = '';
+        }
+        reset();
+        requestAnimationFrame(() => fitRenderedSvg(stage.querySelector('svg'), viewport));
+      });
+
       target.replaceWith(shell);
+      fitRenderedSvg(stage.querySelector('svg'), viewport);
     }
   }
 
@@ -244,7 +275,6 @@
   document.addEventListener('astro:after-swap', () => renderAllMermaid(false));
   document.addEventListener('mermaid:refresh', () => renderAllMermaid(false));
 
-  // Watch dark/light class changes on <html> to re-theme rendered diagrams
   if (!(window as any).__mermaidThemeObserver) {
     let prevIsLight = document.documentElement.classList.contains('light');
     const themeObs = new MutationObserver(() => {

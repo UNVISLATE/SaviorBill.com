@@ -1,0 +1,815 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import roadmapData from '../data/roadmap.json';
+import { getLocalePath } from '../i18n/ui';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+
+const title = lang === 'ru' ? 'Дорожная карта' : 'Roadmap';
+const description =
+  lang === 'ru'
+    ? 'План развития SaviorBill, текущие задачи, привязка к GitHub Issues и зависимости.'
+    : 'SaviorBill development plan, active tasks, linked GitHub issues, and dependencies.';
+
+const reposMap = roadmapData.repos as Record<string, string>;
+const milestones = roadmapData.milestones;
+const allItems = roadmapData.items;
+const activeItems = allItems.filter((i) => !(i as any).archived);
+const archivedItems = allItems.filter((i) => Boolean((i as any).archived));
+
+type StatusKey = 'research' | 'planned' | 'in_progress' | 'done';
+
+const statusOrder: StatusKey[] = ['research', 'planned', 'in_progress', 'done'];
+
+const statusMeta: Record<
+  StatusKey,
+  { ru: string; en: string; textClass: string; dotClass: string }
+> = {
+  research: {
+    ru: 'Идеи / R&D',
+    en: 'Ideas / R&D',
+    textClass: 'text-purple-400',
+    dotClass: 'bg-purple-400',
+  },
+  planned: {
+    ru: 'Запланировано',
+    en: 'Planned',
+    textClass: 'text-sky-400',
+    dotClass: 'bg-sky-400',
+  },
+  in_progress: {
+    ru: 'В работе',
+    en: 'In Progress',
+    textClass: 'text-amber-400',
+    dotClass: 'bg-amber-400 animate-pulse',
+  },
+  done: {
+    ru: 'Готово',
+    en: 'Done',
+    textClass: 'text-emerald-400',
+    dotClass: 'bg-emerald-400',
+  },
+};
+
+const counts: Record<StatusKey, number> = {
+  research: activeItems.filter((i) => i.status === 'research').length,
+  planned: activeItems.filter((i) => i.status === 'planned').length,
+  in_progress: activeItems.filter((i) => i.status === 'in_progress').length,
+  done: activeItems.filter((i) => i.status === 'done').length,
+};
+
+const areas = Array.from(new Set(activeItems.map((i) => i.area)));
+
+function sanitizeMermaidText(text: string) {
+  return text.replace(/"/g, "'").replace(/[\r\n]+/g, ' ');
+}
+
+function buildMermaidGraph() {
+  const lines: string[] = [
+    'flowchart LR',
+    '  classDef done fill:#0d3b36,stroke:#10b981,color:#ecfdf5,stroke-width:1.5px',
+    '  classDef in_progress fill:#3b280c,stroke:#f59e0b,color:#fffbeb,stroke-width:1.5px',
+    '  classDef planned fill:#162436,stroke:#38bdf8,color:#f0f9ff,stroke-width:1.2px',
+    '  classDef research fill:#2b1b3d,stroke:#a855f7,color:#faf5ff,stroke-width:1.2px',
+  ];
+
+  for (const ms of milestones) {
+    const msItems = activeItems.filter((it) => it.milestone === ms.id);
+    if (msItems.length === 0) continue;
+    const msLabel = (ms as any).version || ms.title[lang];
+    lines.push(`  subgraph ${ms.id.replace(/[^a-zA-Z0-9_]/g, '_')}["${sanitizeMermaidText(msLabel)}"]`);
+    for (const it of msItems) {
+      const nodeId = it.id.replace(/[^a-zA-Z0-9_]/g, '_');
+      const label = sanitizeMermaidText(it.title[lang]);
+      lines.push(`    ${nodeId}["${label}"]:::${it.status}`);
+    }
+    lines.push('  end');
+  }
+
+  const activeIds = new Set(activeItems.map((i) => i.id));
+  for (const it of activeItems) {
+    const targetId = it.id.replace(/[^a-zA-Z0-9_]/g, '_');
+    const deps = Array.isArray((it as any).dependsOn) ? ((it as any).dependsOn as string[]) : [];
+    for (const dep of deps) {
+      if (!activeIds.has(dep)) continue;
+      const depId = dep.replace(/[^a-zA-Z0-9_]/g, '_');
+      lines.push(`  ${depId} --> ${targetId}`);
+    }
+  }
+
+  return lines.join('\n');
+}
+
+const mermaidGraph = buildMermaidGraph();
+
+function issueUrl(repo: string, num: number) {
+  const base = reposMap[repo] || 'https://github.com/UNVISLATE/SaviorBill';
+  return `${base}/issues/${num}`;
+}
+
+function prUrl(repo: string, num: number) {
+  const base = reposMap[repo] || 'https://github.com/UNVISLATE/SaviorBill';
+  return `${base}/pull/${num}`;
+}
+---
+
+<BaseLayout title={title} description={description} lang={lang}>
+  <div class="px-3 sm:px-4 py-10 sm:py-12">
+    <div class="max-w-6xl mx-auto space-y-6">
+
+      <!-- Top Header -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-1.5 max-w-2xl">
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight blog-index-title">
+            {title}
+          </h1>
+          <p class="text-xs sm:text-sm blog-index-desc leading-relaxed">
+            {description}
+          </p>
+        </div>
+
+        <a
+          href="https://github.com/UNVISLATE/SaviorBill/issues/new"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="h-9 px-4 rounded-xl bg-[#009080] hover:bg-[#0c5e53] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto shrink-0"
+        >
+          <span>{lang === 'ru' ? 'Предложить идею' : 'Suggest an idea'}</span>
+          <span class="font-mono">↗</span>
+        </a>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="card-surface p-3.5 rounded-2xl space-y-3 relative z-30">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- View Switcher (Board is default) -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              data-roadmap-view="board"
+              class="roadmap-view-btn h-8 px-3 rounded-lg bg-[#009080] text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              {lang === 'ru' ? 'Доска' : 'Board'}
+            </button>
+            <button
+              type="button"
+              data-roadmap-view="milestones"
+              class="roadmap-view-btn h-8 px-3 rounded-lg bg-[oklch(0.22_0_0)] light:bg-slate-100 text-[oklch(0.78_0_0)] light:text-slate-700 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              {lang === 'ru' ? 'По этапам' : 'Milestones'}
+            </button>
+            <button
+              type="button"
+              data-roadmap-view="graph"
+              class="roadmap-view-btn h-8 px-3 rounded-lg bg-[oklch(0.22_0_0)] light:bg-slate-100 text-[oklch(0.78_0_0)] light:text-slate-700 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              {lang === 'ru' ? 'Граф' : 'Graph'}
+            </button>
+            {archivedItems.length > 0 && (
+              <button
+                type="button"
+                data-roadmap-view="archive"
+                class="roadmap-view-btn h-8 px-3 rounded-lg bg-[oklch(0.22_0_0)] light:bg-slate-100 text-[oklch(0.78_0_0)] light:text-slate-700 hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <span>{lang === 'ru' ? 'Архив' : 'Archive'}</span>
+                <span class="text-[11px] font-mono opacity-70">{archivedItems.length}</span>
+              </button>
+            )}
+          </div>
+
+          <!-- Search + Custom Area Dropdown -->
+          <div class="flex items-center gap-2 flex-1 md:justify-end">
+            <div class="relative flex-1 md:flex-initial md:w-56">
+              <input
+                type="text"
+                id="roadmap-search-input"
+                placeholder={lang === 'ru' ? 'Поиск или #issue...' : 'Search or #issue...'}
+                autocomplete="off"
+                class="w-full h-8 pl-8 pr-3 rounded-lg bg-[oklch(0.14_0_0)] light:bg-slate-100 border border-transparent focus:border-[#009080] text-xs text-white light:text-slate-900 placeholder-[oklch(0.55_0_0)] focus:outline-none transition-all"
+              />
+              <svg class="size-3.5 text-[oklch(0.55_0_0)] absolute left-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+
+            <!-- Custom Area Dropdown -->
+            <div class="relative" id="roadmap-area-dropdown">
+              <button
+                type="button"
+                id="roadmap-area-btn"
+                aria-expanded="false"
+                class="h-8 px-3 rounded-lg bg-[oklch(0.14_0_0)] light:bg-slate-100 hover:bg-[oklch(0.20_0_0)] text-xs font-mono text-[oklch(0.85_0_0)] light:text-slate-800 inline-flex items-center gap-2 transition-colors cursor-pointer"
+              >
+                <span id="roadmap-area-label">{lang === 'ru' ? 'Все области' : 'All areas'}</span>
+                <svg id="roadmap-area-chevron" class="size-3.5 opacity-60 transition-transform duration-150" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <div
+                id="roadmap-area-menu"
+                class="hidden absolute right-0 top-10 z-50 w-44 rounded-xl bg-[oklch(0.18_0_0)] light:bg-white shadow-2xl p-1.5 space-y-0.5"
+              >
+                <button
+                  type="button"
+                  data-roadmap-area="all"
+                  class="roadmap-area-option w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-mono bg-[#009080]/20 text-[#009080] font-semibold cursor-pointer transition-colors"
+                >
+                  {lang === 'ru' ? 'Все области' : 'All areas'}
+                </button>
+                {areas.map((a) => (
+                  <button
+                    type="button"
+                    data-roadmap-area={a.toLowerCase()}
+                    class="roadmap-area-option w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-mono text-[oklch(0.8_0_0)] light:text-slate-700 hover:bg-[oklch(0.24_0_0)] light:hover:bg-slate-100 cursor-pointer transition-colors"
+                  >
+                    {a}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="roadmap-reset-filters"
+              class="hidden h-8 px-2.5 rounded-lg bg-[oklch(0.22_0_0)] light:bg-slate-200 text-xs font-mono text-[oklch(0.8_0_0)] light:text-slate-700 hover:text-white cursor-pointer"
+            >
+              {lang === 'ru' ? 'Сброс' : 'Reset'}
+            </button>
+          </div>
+        </div>
+
+        <!-- Status Filter Chips (visible only in Milestones table view) -->
+        <div id="roadmap-status-bar" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-[oklch(1_0_0/6%)] light:border-slate-200">
+          <button
+            type="button"
+            data-roadmap-status="all"
+            class="roadmap-status-chip h-7 px-2.5 rounded-md bg-[#009080]/20 text-[#009080] text-xs font-mono font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <span>{lang === 'ru' ? 'Все' : 'All'}</span>
+            <span class="opacity-70">{activeItems.length}</span>
+          </button>
+          {statusOrder.map((st) => (
+            <button
+              type="button"
+              data-roadmap-status={st}
+              class="roadmap-status-chip h-7 px-2.5 rounded-md bg-[oklch(0.16_0_0)] light:bg-slate-100 text-[oklch(0.75_0_0)] light:text-slate-600 hover:text-white text-xs font-mono inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <span class={`size-1.5 rounded-full ${statusMeta[st].dotClass}`}></span>
+              <span>{statusMeta[st][lang]}</span>
+              <span class="opacity-60">{counts[st]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- VIEW 1 (DEFAULT): Unified 4-Column Status Table (uniform 92px rows + inline single-open accordion) -->
+      <div
+        id="roadmap-panel-board"
+        class="card-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x-2 divide-[oklch(1_0_0/10%)] light:divide-slate-300/70"
+      >
+        {statusOrder.map((st) => {
+          const stItems = activeItems.filter((i) => i.status === st);
+          return (
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center justify-between px-4 py-3 bg-[oklch(0.17_0_0)] light:bg-slate-50/80 border-b border-[oklch(1_0_0/8%)] light:border-slate-200">
+                <span class={`inline-flex items-center gap-1.5 text-xs font-mono font-semibold ${statusMeta[st].textClass}`}>
+                  <span class={`size-2 rounded-full ${statusMeta[st].dotClass}`}></span>
+                  <span>{statusMeta[st][lang]}</span>
+                </span>
+                <span class="text-xs font-mono text-[oklch(0.55_0_0)]">{stItems.length}</span>
+              </div>
+
+              <div class="divide-y divide-[oklch(1_0_0/6%)] light:divide-slate-200/80">
+                {stItems.map((item) => {
+                  const links = (item as any).links || {};
+                  const issueStr = links.issue ? `#${links.issue.number}` : '';
+                  const searchHay = `${item.id} ${item.title.ru} ${item.title.en} ${item.description.ru} ${item.description.en} ${item.area} ${item.repo} ${issueStr}`.toLowerCase();
+
+                  return (
+                    <details
+                      data-roadmap-card
+                      data-board-details
+                      data-status={st}
+                      data-area={item.area.toLowerCase()}
+                      data-search={searchHay}
+                      class="group hover:bg-[oklch(1_0_0/2%)] light:hover:bg-slate-50/70 transition-colors"
+                    >
+                      <summary class="h-[92px] px-4 py-3 cursor-pointer list-none flex flex-col justify-between gap-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                          <span class="text-[13px] font-semibold text-white light:text-slate-900 leading-snug line-clamp-2 group-hover:text-[#009080] transition-colors">
+                            {item.title[lang]}
+                          </span>
+                          <svg
+                            class="size-3.5 mt-0.5 text-[oklch(0.5_0_0)] group-hover:text-[#009080] group-open:rotate-180 transition-transform shrink-0"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-[oklch(0.58_0_0)]">
+                          <span class="text-[#009080] font-medium truncate">{item.area}</span>
+                          <div class="flex items-center gap-2 shrink-0">
+                            {links.issue && (
+                              <a
+                                href={issueUrl(links.issue.repo, links.issue.number)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="text-[oklch(0.75_0_0)] hover:text-[#009080]"
+                                onclick="event.stopPropagation()"
+                              >
+                                #{links.issue.number}↗
+                              </a>
+                            )}
+                            {links.release && (
+                              <a
+                                href={getLocalePath(`/releases/saviorbill/${links.release}`, lang)}
+                                class="text-emerald-400 hover:underline"
+                                onclick="event.stopPropagation()"
+                              >
+                                {links.release}
+                              </a>
+                            )}
+                            {links.doc && (
+                              <a
+                                href={getLocalePath(links.doc, lang)}
+                                class="text-[#009080] hover:underline"
+                                onclick="event.stopPropagation()"
+                              >
+                                {lang === 'ru' ? 'Дока' : 'Docs'}
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      </summary>
+
+                      <div class="roadmap-acc-body grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out">
+                        <div class="overflow-hidden">
+                          <div class="px-4 pb-3 pt-1 space-y-1.5 bg-[oklch(0.14_0_0/50%)] light:bg-slate-50/60">
+                            <p class="text-xs text-[oklch(0.68_0_0)] light:text-slate-600 leading-relaxed">
+                              {item.description[lang]}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2 text-[10px] font-mono text-[oklch(0.5_0_0)]">
+                              {(item as any).repo && <span>{(item as any).repo}</span>}
+                              {links.pr && (
+                                <a
+                                  href={prUrl(links.pr.repo, links.pr.number)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="text-[oklch(0.75_0_0)] hover:text-[#009080]"
+                                >
+                                  PR #{links.pr.number}↗
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <!-- VIEW 2: Milestones (Clean Table with Expandable Details) -->
+      <div id="roadmap-panel-milestones" class="hidden space-y-6">
+        {milestones.map((ms) => {
+          const msItems = activeItems.filter((i) => i.milestone === ms.id);
+          if (msItems.length === 0) return null;
+          const doneCount = msItems.filter((i) => i.status === 'done').length;
+          const pct = Math.round((doneCount / msItems.length) * 100);
+          const msTag = (ms as any).version;
+
+          return (
+            <section class="roadmap-milestone-section space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  {msTag && (
+                    <span class="px-2 py-0.5 rounded bg-[#009080]/15 text-[#009080] text-xs font-mono font-bold">
+                      {msTag}
+                    </span>
+                  )}
+                  <h2 class="text-base sm:text-lg font-bold text-white light:text-slate-900 tracking-tight">
+                    {ms.title[lang]}
+                  </h2>
+                  {ms.eta?.[lang] && (
+                    <span class="text-xs font-mono text-[oklch(0.55_0_0)]">
+                      · {ms.eta[lang]}
+                    </span>
+                  )}
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="text-xs font-mono text-[oklch(0.6_0_0)]">
+                    {doneCount}/{msItems.length} ({pct}%)
+                  </span>
+                  <div class="h-1.5 w-20 rounded-full bg-[oklch(0.22_0_0)] light:bg-slate-200 overflow-hidden">
+                    <div class="h-full rounded-full bg-[#009080]" style={`width: ${pct}%`}></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-surface rounded-2xl overflow-hidden divide-y divide-[oklch(1_0_0/5%)] light:divide-slate-200">
+                {msItems.map((item) => {
+                  const st = item.status as StatusKey;
+                  const links = (item as any).links || {};
+                  const issueStr = links.issue ? `#${links.issue.number}` : '';
+                  const searchHay = `${item.id} ${item.title.ru} ${item.title.en} ${item.description.ru} ${item.description.en} ${item.area} ${item.repo} ${issueStr}`.toLowerCase();
+
+                  return (
+                    <details
+                      id={item.id}
+                      data-roadmap-card
+                      data-milestone-details
+                      data-status={st}
+                      data-area={item.area.toLowerCase()}
+                      data-search={searchHay}
+                      class="group scroll-mt-24"
+                    >
+                      <summary class="px-4 py-3 flex items-center justify-between gap-4 cursor-pointer list-none hover:bg-[oklch(1_0_0/2%)] light:hover:bg-slate-50 transition-colors">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <span
+                            class={`size-2 rounded-full shrink-0 ${statusMeta[st].dotClass}`}
+                            title={statusMeta[st][lang]}
+                          ></span>
+                          <span class="text-sm font-medium text-white light:text-slate-900 group-hover:text-[#009080] transition-colors truncate">
+                            {item.title[lang]}
+                          </span>
+                          {(item as any).breaking && (
+                            <span class="text-[11px] font-mono text-rose-400 shrink-0">Breaking</span>
+                          )}
+                        </div>
+
+                        <div class="flex items-center gap-3 shrink-0 text-xs font-mono">
+                          <span class="hidden sm:inline text-[oklch(0.6_0_0)]">{item.area}</span>
+                          {links.issue && (
+                            <span class="hidden md:inline text-[oklch(0.65_0_0)]">#{links.issue.number}</span>
+                          )}
+                          <svg class="size-3.5 text-[oklch(0.5_0_0)] group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                          </svg>
+                        </div>
+                      </summary>
+
+                      <div class="roadmap-acc-body grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out">
+                        <div class="overflow-hidden">
+                          <div class="px-4 pb-3.5 pl-9 space-y-2.5 text-xs">
+                            <p class="text-[oklch(0.68_0_0)] light:text-slate-600 leading-relaxed max-w-3xl">
+                              {item.description[lang]}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
+                              <span class={statusMeta[st].textClass}>{statusMeta[st][lang]}</span>
+                              <span class="text-[oklch(0.6_0_0)]">{item.area}{(item as any).repo ? ` · ${(item as any).repo}` : ''}</span>
+                              {links.issue && (
+                                <a
+                                  href={issueUrl(links.issue.repo, links.issue.number)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="text-[oklch(0.8_0_0)] hover:text-[#009080]"
+                                >
+                                  Issue #{links.issue.number} ↗
+                                </a>
+                              )}
+                              {links.pr && (
+                                <a
+                                  href={prUrl(links.pr.repo, links.pr.number)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="text-[oklch(0.8_0_0)] hover:text-[#009080]"
+                                >
+                                  PR #{links.pr.number} ↗
+                                </a>
+                              )}
+                              {links.release && (
+                                <a
+                                  href={getLocalePath(`/releases/saviorbill/${links.release}`, lang)}
+                                  class="text-emerald-400 hover:underline"
+                                >
+                                  {links.release} →
+                                </a>
+                              )}
+                              {links.doc && (
+                                <a
+                                  href={getLocalePath(links.doc, lang)}
+                                  class="text-[#009080] hover:underline"
+                                >
+                                  {lang === 'ru' ? 'Документация' : 'Docs'} →
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </details>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      <!-- VIEW 3: Dependency Graph (Interactive Mermaid + bottom legend) -->
+      <div id="roadmap-panel-graph" class="hidden space-y-3">
+        <div class="mermaid-diagram-slot" data-mermaid-code={mermaidGraph}></div>
+
+        <div class="flex flex-wrap items-center justify-end gap-4 text-xs font-mono text-[oklch(0.65_0_0)] px-1">
+          {statusOrder.map((st) => (
+            <span class="inline-flex items-center gap-1.5">
+              <span class={`size-2 rounded-full ${statusMeta[st].dotClass}`}></span>
+              <span>{statusMeta[st][lang]}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <!-- VIEW 4: Archive (Single-column ultra-compact table) -->
+      {archivedItems.length > 0 && (
+        <div id="roadmap-panel-archive" class="hidden">
+          <div class="card-surface rounded-2xl overflow-hidden divide-y divide-[oklch(1_0_0/5%)] light:divide-slate-200">
+            {archivedItems.map((item) => {
+              const links = (item as any).links || {};
+              const issueStr = links.issue ? `#${links.issue.number}` : '';
+              const searchHay = `${item.id} ${item.title.ru} ${item.title.en} ${item.description.ru} ${item.description.en} ${item.area} ${item.repo} ${issueStr}`.toLowerCase();
+
+              return (
+                <div
+                  data-roadmap-card
+                  data-status="done"
+                  data-area={item.area.toLowerCase()}
+                  data-search={searchHay}
+                  class="px-4 py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-[oklch(1_0_0/2%)] light:hover:bg-slate-50 transition-colors"
+                >
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="size-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                    <span class="font-medium text-[oklch(0.85_0_0)] light:text-slate-800 truncate">
+                      {item.title[lang]}
+                    </span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0 font-mono text-[11px] text-[oklch(0.55_0_0)]">
+                    <span class="hidden sm:inline">{item.area}</span>
+                    {links.release && (
+                      <a
+                        href={getLocalePath(`/releases/saviorbill/${links.release}`, lang)}
+                        class="text-emerald-400 hover:underline"
+                      >
+                        {links.release}
+                      </a>
+                    )}
+                    {links.doc && (
+                      <a
+                        href={getLocalePath(links.doc, lang)}
+                        class="text-[#009080] hover:underline"
+                      >
+                        {lang === 'ru' ? 'Дока' : 'Docs'} →
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <!-- Empty Filter State -->
+      <div id="roadmap-no-results" class="hidden text-center py-12 space-y-2">
+        <p class="text-sm font-semibold text-white light:text-slate-900">
+          {lang === 'ru' ? 'Задачи не найдены' : 'No matching roadmap items'}
+        </p>
+        <p class="text-xs text-[oklch(0.6_0_0)]">
+          {lang === 'ru' ? 'Попробуйте сбросить фильтры или изменить поисковый запрос.' : 'Try clearing filters or changing your search query.'}
+        </p>
+      </div>
+
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (function () {
+    function initRoadmap() {
+      const viewBtns = document.querySelectorAll('.roadmap-view-btn');
+      const statusBar = document.getElementById('roadmap-status-bar');
+      const statusChips = document.querySelectorAll('.roadmap-status-chip');
+      const areaBtn = document.getElementById('roadmap-area-btn');
+      const areaLabel = document.getElementById('roadmap-area-label');
+      const areaChevron = document.getElementById('roadmap-area-chevron');
+      const areaMenu = document.getElementById('roadmap-area-menu');
+      const areaOptions = document.querySelectorAll('.roadmap-area-option');
+      const searchInput = document.getElementById('roadmap-search-input');
+      const resetBtn = document.getElementById('roadmap-reset-filters');
+      const noResults = document.getElementById('roadmap-no-results');
+
+      const panels = {
+        board: document.getElementById('roadmap-panel-board'),
+        milestones: document.getElementById('roadmap-panel-milestones'),
+        graph: document.getElementById('roadmap-panel-graph'),
+        archive: document.getElementById('roadmap-panel-archive'),
+      };
+
+      if (!panels.board || panels.board.dataset.bound) return;
+      panels.board.dataset.bound = 'true';
+
+      // Smoothly animated single-open accordion for both Board and Milestones
+      function bindAnimatedAccordion(selector) {
+        const list = Array.from(document.querySelectorAll(selector));
+        function closeAnimated(det) {
+          const body = det.querySelector('.roadmap-acc-body');
+          if (!det.open) return;
+          if (!body) {
+            det.open = false;
+            return;
+          }
+          body.classList.remove('grid-rows-[1fr]');
+          body.classList.add('grid-rows-[0fr]');
+          setTimeout(() => {
+            if (body.classList.contains('grid-rows-[0fr]')) {
+              det.open = false;
+            }
+          }, 200);
+        }
+        function openAnimated(det) {
+          const body = det.querySelector('.roadmap-acc-body');
+          list.forEach((other) => {
+            if (other !== det && other.open) closeAnimated(other);
+          });
+          det.open = true;
+          if (body) {
+            requestAnimationFrame(() => {
+              body.classList.remove('grid-rows-[0fr]');
+              body.classList.add('grid-rows-[1fr]');
+            });
+          }
+        }
+        list.forEach((det) => {
+          const summary = det.querySelector('summary');
+          if (!summary) return;
+          summary.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (det.open) closeAnimated(det);
+            else openAnimated(det);
+          });
+        });
+      }
+
+      bindAnimatedAccordion('[data-board-details]');
+      bindAnimatedAccordion('[data-milestone-details]');
+
+      let activeView = 'board';
+      let activeStatus = 'all';
+      let activeArea = 'all';
+      const defaultAreaText = areaLabel?.textContent || '';
+
+      function closeAreaMenu() {
+        if (areaMenu) areaMenu.classList.add('hidden');
+        if (areaBtn) areaBtn.setAttribute('aria-expanded', 'false');
+        if (areaChevron) areaChevron.style.transform = 'rotate(0deg)';
+      }
+
+      areaBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = areaMenu && !areaMenu.classList.contains('hidden');
+        if (isOpen) closeAreaMenu();
+        else {
+          areaMenu?.classList.remove('hidden');
+          areaBtn.setAttribute('aria-expanded', 'true');
+          if (areaChevron) areaChevron.style.transform = 'rotate(180deg)';
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        const dd = document.getElementById('roadmap-area-dropdown');
+        if (dd && !dd.contains(e.target)) closeAreaMenu();
+      });
+
+      function applyFilters() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        const cards = document.querySelectorAll('[data-roadmap-card]');
+
+        let visibleInActive = 0;
+
+        cards.forEach((card) => {
+          const st = card.getAttribute('data-status') || '';
+          const ar = card.getAttribute('data-area') || '';
+          const hay = card.getAttribute('data-search') || '';
+
+          const statusOk = activeView !== 'milestones' || activeStatus === 'all' || st === activeStatus;
+          const areaOk = activeArea === 'all' || ar === activeArea;
+          const searchOk = !q || hay.includes(q);
+          const show = statusOk && areaOk && searchOk;
+
+          card.classList.toggle('hidden', !show);
+          if (show && card.closest('#roadmap-panel-' + activeView)) {
+            visibleInActive++;
+          }
+        });
+
+        document.querySelectorAll('.roadmap-milestone-section').forEach((sec) => {
+          const anyVisible = sec.querySelector('[data-roadmap-card]:not(.hidden)');
+          sec.classList.toggle('hidden', !anyVisible);
+        });
+
+        if (resetBtn) {
+          const hasFilter = (activeView === 'milestones' && activeStatus !== 'all') || activeArea !== 'all' || q !== '';
+          resetBtn.classList.toggle('hidden', !hasFilter);
+        }
+
+        if (noResults) {
+          noResults.classList.toggle('hidden', activeView === 'graph' || visibleInActive > 0);
+        }
+      }
+
+      function updateChipStyles(chips, attr, activeVal) {
+        chips.forEach((c) => {
+          const isSel = c.getAttribute(attr) === activeVal;
+          c.classList.toggle('bg-[#009080]/20', isSel);
+          c.classList.toggle('text-[#009080]', isSel);
+          c.classList.toggle('font-semibold', isSel);
+          c.classList.toggle('bg-[oklch(0.16_0_0)]', !isSel);
+          c.classList.toggle('text-[oklch(0.75_0_0)]', !isSel);
+        });
+      }
+
+      viewBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeView = btn.getAttribute('data-roadmap-view') || 'board';
+          viewBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-[#009080]', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-[oklch(0.22_0_0)]', !active);
+            b.classList.toggle('text-[oklch(0.78_0_0)]', !active);
+          });
+
+          Object.entries(panels).forEach(([key, el]) => {
+            if (!el) return;
+            el.classList.toggle('hidden', key !== activeView);
+          });
+
+          if (statusBar) {
+            statusBar.classList.toggle('hidden', activeView !== 'milestones');
+            statusBar.classList.toggle('flex', activeView === 'milestones');
+          }
+
+          if (activeView === 'graph') {
+            document.dispatchEvent(new CustomEvent('mermaid:refresh'));
+          }
+          applyFilters();
+        });
+      });
+
+      statusChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeStatus = chip.getAttribute('data-roadmap-status') || 'all';
+          updateChipStyles(statusChips, 'data-roadmap-status', activeStatus);
+          applyFilters();
+        });
+      });
+
+      areaOptions.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          activeArea = opt.getAttribute('data-roadmap-area') || 'all';
+          if (areaLabel) areaLabel.textContent = opt.textContent?.trim() || defaultAreaText;
+          areaOptions.forEach((o) => {
+            const sel = o === opt;
+            o.classList.toggle('bg-[#009080]/20', sel);
+            o.classList.toggle('text-[#009080]', sel);
+            o.classList.toggle('font-semibold', sel);
+          });
+          closeAreaMenu();
+          applyFilters();
+        });
+      });
+
+      searchInput?.addEventListener('input', applyFilters);
+      resetBtn?.addEventListener('click', () => {
+        activeStatus = 'all';
+        activeArea = 'all';
+        if (searchInput) searchInput.value = '';
+        if (areaLabel) areaLabel.textContent = defaultAreaText;
+        updateChipStyles(statusChips, 'data-roadmap-status', 'all');
+        areaOptions.forEach((o) => {
+          const sel = o.getAttribute('data-roadmap-area') === 'all';
+          o.classList.toggle('bg-[#009080]/20', sel);
+          o.classList.toggle('text-[#009080]', sel);
+          o.classList.toggle('font-semibold', sel);
+        });
+        applyFilters();
+      });
+    }
+
+    initRoadmap();
+    document.addEventListener('astro:after-swap', initRoadmap);
+  })();
+</script>

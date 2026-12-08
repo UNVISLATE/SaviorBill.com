@@ -1,0 +1,148 @@
+{
+  "repos": {
+    "SaviorBill": "https://github.com/UNVISLATE/SaviorBill",
+    "SBPersonalAccountClient": "https://github.com/UNVISLATE/SBPersonalAccountClient",
+    "sbuiSDK": "https://github.com/UNVISLATE/sbuiSDK"
+  },
+  "milestones": [
+    {
+      "id": "v0.3.0",
+      "version": "v0.3.0",
+      "title": {
+        "ru": "SB Cloud и Маркетплейс",
+        "en": "SB Cloud & Marketplace"
+      },
+      "summary": {
+        "ru": "Маркетплейс скриптов, плагинов и т.п",
+        "en": "Marketplace for scripts, plugins, etc."
+      }
+    },
+    {
+      "id": "planned",
+      "title": {
+        "ru": "В планах",
+        "en": "Planned"
+      },
+      "summary": {
+        "ru": "Запланированные задачи без привязки к конкретной версии.",
+        "en": "Planned initiatives not tied to a specific release tag yet."
+      }
+    },
+    {
+      "id": "ideas",
+      "title": {
+        "ru": "Идеи",
+        "en": "Ideas"
+      },
+      "summary": {
+        "ru": "Направления в проработке и оценке целесообразности.",
+        "en": "Ideas currently under evaluation."
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "cloud-marketplace",
+      "milestone": "v0.3.0",
+      "status": "in_progress",
+      "area": "Cloud",
+      "title": {
+        "ru": "Маркетплейс скриптов и модулей для SaviorBill",
+        "en": "Marketplace for SaviorBill scripts and modules"
+      },
+      "description": {
+        "ru": "Облачная платформа SaviorBill Cloud в виде отдельной вкладки Cloud прямо в админ-панели: регистрация и вход в аккаунт, покупка платных или моментальная загрузка бесплатных скриптов и модулей с установкой в ваш инстанс сразу из интерфейса; на данном этапе — только решения от разработчика (Andrey UNVI).",
+        "en": "SaviorBill Cloud platform built as a dedicated Cloud tab right inside the admin panel: sign up and log in, purchase paid extensions or immediately download free scripts and modules with direct installation into your local instance; initially featuring modules created by the developer (Andrey UNVI)."
+      }
+    },
+    {
+      "id": "hub-cloud-merge",
+      "milestone": "planned",
+      "status": "planned",
+      "area": "Cloud",
+      "dependsOn": ["cloud-marketplace"],
+      "title": {
+        "ru": "Объединение Хаба с Cloud Маркетплейсом",
+        "en": "Unify Hub with Cloud Marketplace"
+      },
+      "description": {
+        "ru": "Единая витрина бесплатных и коммерческих расширений с установкой в один клик прямо из панели управления и просмотром на сайте (включая внешний личный кабинет).",
+        "en": "Unified catalog of free and commercial extensions with one-click installation from Admin UI and web previews (including the external client portal)."
+      }
+    },
+    {
+      "id": "apache-license-switch",
+      "milestone": "planned",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Смена лицензии SaviorBill на Apache-2.0",
+        "en": "Switch SaviorBill License to Apache-2.0"
+      },
+      "description": {
+        "ru": "Перевод ядра (SaviorBill) на лицензию Apache-2.0.",
+        "en": "Transitioning core (SaviorBill) to Apache-2.0."
+      }
+    },
+    {
+      "id": "sbuisdk-form-editor",
+      "milestone": "ideas",
+      "status": "research",
+      "area": "SaviorBill",
+      "repo": "sbuiSDK",
+      "title": {
+        "ru": "Редактор для форм sbuiSDK",
+        "en": "Visual Form Editor for sbuiSDK"
+      },
+      "description": {
+        "ru": "Визуальный конструктор декларативных JSON-манифестов и форм настройки для ускорения разработки модулей.",
+        "en": "Visual builder for declarative JSON manifests and configuration forms to speed up module development."
+      }
+    },
+    {
+      "id": "platform-migration-scripts",
+      "milestone": "ideas",
+      "status": "research",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Скрипты миграции из других платформ",
+        "en": "Migration Scripts from Other Platforms"
+      },
+      "description": {
+        "ru": "Простые скрипты для переноса данных в SaviorBill из сторонних биллинговых систем (например WHMCS и других) по мере изучения их форматов хранения.",
+        "en": "Simple scripts for migrating data into SaviorBill from third-party billing platforms (such as WHMCS, etc.) as their storage formats are studied."
+      }
+    },
+    {
+      "id": "docker-hub-mirrors",
+      "milestone": "ideas",
+      "status": "research",
+      "area": "Global",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Репозитории в Docker Hub (перенос или зеркала)",
+        "en": "Docker Hub Repositories (Migration or Mirrors)"
+      },
+      "description": {
+        "ru": "Публикация Docker-образов на Docker Hub в качестве основного реестра или зеркал к GHCR. Необходимость пока вызывает сомнения.",
+        "en": "Publishing container images to Docker Hub either as primary registry or GHCR mirrors. Necessity is still under question."
+      }
+    },
+    {
+      "id": "managed-saas",
+      "milestone": "ideas",
+      "status": "research",
+      "area": "Global",
+      "title": {
+        "ru": "Managed SaaS (под вопросом, см. описание)",
+        "en": "Managed SaaS (Under Consideration)"
+      },
+      "description": {
+        "ru": "Управляемый облачный хостинг готовых инстансов SaviorBill без необходимости ручного администрирования сервера. Пока только как идея — получит развитие, если наберётся заинтересованная аудитория.",
+        "en": "Managed cloud hosting for SaviorBill instances without manual server administration. Currently just an idea — will move forward if there is enough demand from the community."
+      }
+    }
+  ]
+}

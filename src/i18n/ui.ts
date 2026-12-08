@@ -9,8 +9,9 @@ export const ui = {
   ru: {
     'nav.docs': 'Документация',
     'nav.blog': 'Блог',
-    'nav.hub': 'Hub',
+    'nav.hub': 'Хаб',
     'nav.releases': 'Релизы',
+    'nav.roadmap': 'Дорожная карта',
     'nav.demo': 'Демо',
     'nav.demo.admin': 'Админ панель',
     'nav.demo.client': 'Личный кабинет',
@@ -47,6 +48,7 @@ export const ui = {
     'nav.blog': 'Blog',
     'nav.hub': 'Hub',
     'nav.releases': 'Releases',
+    'nav.roadmap': 'Roadmap',
     'nav.demo': 'Demo',
     'nav.demo.admin': 'Admin panel',
     'nav.demo.client': 'Client area',
