@@ -1,11 +1,12 @@
 ---
 import { getLocalePath } from '../../i18n/ui';
+import { groupDocs, type DocSectionId } from '../../data/docs-sections';
 
 interface DocItem {
   id: string;
   slug: string;
   title: string;
-  category: string;
+  section: DocSectionId;
   order: number;
 }
 
@@ -17,8 +18,7 @@ interface Props {
 
 const { lang, currentSlug, docs } = Astro.props;
 
-// Group docs by category
-const categories = Array.from(new Set(docs.map((d) => d.category)));
+const sections = groupDocs(docs);
 ---
 
 <aside class="w-64 shrink-0 py-8 pr-4 select-none">
@@ -40,24 +40,20 @@ const categories = Array.from(new Set(docs.map((d) => d.category)));
 
     <!-- Collapsible Categories -->
     <div class="space-y-4" id="docs-sidebar-categories">
-      {categories.map((cat) => {
-        const catDocs = docs
-          .filter((d) => d.category === cat)
-          .sort((a, b) => a.order - b.order);
-
-        const hasActiveDoc = catDocs.some((d) => d.slug === currentSlug);
+      {sections.map((section) => {
+        const hasActiveDoc = section.docs.some((d) => d.slug === currentSlug);
 
         return (
           <details class="group category-details" open={hasActiveDoc || true}>
             <summary class="flex items-center justify-between cursor-pointer list-none py-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[oklch(0.6_0_0)] hover:text-white transition-colors">
-              <span>{cat}</span>
+              <span>{section.title[lang]}</span>
               <svg class="size-3.5 transition-transform duration-200 group-open:rotate-180 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </summary>
 
             <ul class="space-y-1 mt-1 pl-1">
-              {catDocs.map((doc) => {
+              {section.docs.map((doc) => {
                 const href = getLocalePath(`/docs/${doc.slug}`, lang);
                 const isActive = doc.slug === currentSlug;
                 return (

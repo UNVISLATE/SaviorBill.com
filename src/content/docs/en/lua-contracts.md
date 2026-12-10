@@ -1,7 +1,7 @@
 ---
 title: 'Complete Lua Contracts Specification (A–Z)'
 description: 'In-depth specification of SaviorBill Lua micro-contracts: input context ctx structures, lifecycle actions, and return schemas for services, payment gateways, OAuth providers, triggers, and email transports.'
-category: 'Integrations & Lua'
+section: 'lua'
 order: 20
 ---
 

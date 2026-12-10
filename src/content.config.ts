@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { DOC_SECTION_IDS } from './data/docs-sections';
 
 const docs = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: 'src/content/docs' }),
@@ -7,7 +8,7 @@ const docs = defineCollection({
     title: z.string(),
     description: z.string().optional(),
     order: z.number().default(0),
-    category: z.string().default('Начало работы')
+    section: z.enum(DOC_SECTION_IDS)
   })
 });
 

@@ -1,7 +1,7 @@
 ---
 title: 'Quickstart'
 description: 'Deploy SaviorBill to production in under 2 minutes using the official install script.'
-category: 'Getting Started'
+section: 'getting-started'
 order: 1
 ---
 

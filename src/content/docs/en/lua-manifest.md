@@ -1,7 +1,7 @@
 ---
 title: 'manifest.json Specification for Lua Integrations'
 description: 'Canonical manifest specification for SaviorBill Lua scripts: metadata, settings_form admin schemas, client_order_form checkout inputs, Server-Driven UI (view_layout), and packaging rules.'
-category: 'Integrations & Lua'
+section: 'lua'
 order: 10
 ---
 

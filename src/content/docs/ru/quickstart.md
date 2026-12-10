@@ -1,7 +1,7 @@
 ---
 title: 'Быстрый старт'
 description: 'Развертывание SaviorBill в продакшн за 2 минуты с помощью официального скрипта установки.'
-category: 'Начало работы'
+section: 'getting-started'
 order: 1
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: 'Спецификация manifest.json для Lua-скриптов'
 description: 'Каноническая спецификация манифеста Lua-интеграции SaviorBill: метаданные, типизированные формы настроек settings_form, клиентские формы client_order_form, Server-Driven UI (view_layout) и правила упаковки.'
-category: 'Интеграции и Lua'
+section: 'lua'
 order: 10
 ---
 

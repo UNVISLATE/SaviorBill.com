@@ -6,6 +6,7 @@ import MediaLightbox from '../components/blog/MediaLightbox';
 import HubCardMount from '../components/hub/HubCardMount';
 import ArticleQuoteAndAnchors from '../components/common/ArticleQuoteAndAnchors.astro';
 import { getLocalePath } from '../i18n/ui';
+import { groupDocs, sortDocs, type DocSectionId } from '../data/docs-sections';
 
 interface Heading {
   depth: number;
@@ -17,7 +18,7 @@ interface DocItem {
   id: string;
   slug: string;
   title: string;
-  category: string;
+  section: DocSectionId;
   order: number;
 }
 
@@ -32,20 +33,13 @@ interface Props {
 
 const { title, description = '', lang, currentSlug, docs, headings } = Astro.props;
 
-// Sort all docs by category & order for prev/next navigation
-const sortedDocs = [...docs].sort((a, b) => {
-  if (a.category !== b.category) {
-    return a.category.localeCompare(b.category);
-  }
-  return a.order - b.order;
-});
+// Section order is shared by both languages, so prev/next always matches the sidebar.
+const sortedDocs = sortDocs(docs);
+const sidebarSections = groupDocs(docs);
 
 const currentIndex = sortedDocs.findIndex((d) => d.slug === currentSlug);
 const prevDoc = currentIndex > 0 ? sortedDocs[currentIndex - 1] : null;
 const nextDoc = currentIndex < sortedDocs.length - 1 ? sortedDocs[currentIndex + 1] : null;
-
-// Unique categories
-const categories = Array.from(new Set(docs.map((d) => d.category)));
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -106,18 +100,14 @@ const jsonLd = {
           >
             <!-- Categories & Docs List -->
             <div class="space-y-4">
-              {categories.map((cat) => {
-                const catDocs = docs
-                  .filter((d) => d.category === cat)
-                  .sort((a, b) => a.order - b.order);
-
+              {sidebarSections.map((section) => {
                 return (
                   <div>
                     <div class="text-[11px] font-mono font-semibold uppercase tracking-wider text-[oklch(0.6_0_0)] mb-1 px-1">
-                      {cat}
+                      {section.title[lang]}
                     </div>
                     <ul class="space-y-1">
-                      {catDocs.map((doc) => {
+                      {section.docs.map((doc) => {
                         const href = getLocalePath(`/docs/${doc.slug}`, lang);
                         const isActive = doc.slug === currentSlug;
                         return (

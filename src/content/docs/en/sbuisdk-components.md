@@ -1,7 +1,7 @@
 ---
 title: 'Server-Driven UI (sbuiSDK) Components'
 description: 'Complete reference for declarative sbuiSDK rendering components: layout primitives, typography, form controls, vector Liquid QR, CopyField widgets, DatePicker, and modal dialogs.'
-category: 'Server-Driven UI (sbuiSDK)'
+section: 'sbuisdk'
 order: 40
 ---
 

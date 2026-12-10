@@ -1,7 +1,7 @@
 ---
 title: 'Компоненты Server-Driven UI (sbuiSDK)'
 description: 'Полный справочник компонентов декларативного рендеринга sbuiSDK: лейаут, типографика, контролы форм, векторный Liquid QR, DatePicker и модальные диалоги.'
-category: 'Server-Driven UI (sbuiSDK)'
+section: 'sbuisdk'
 order: 40
 ---
 

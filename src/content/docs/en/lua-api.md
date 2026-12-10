@@ -1,7 +1,7 @@
 ---
 title: 'Built-in LuaWorker Sandbox APIs & Functions'
 description: 'Complete API reference for LuaWorker: HTTP client, cryptography, Valkey caching, JSON parser, and billing hooks.'
-category: 'Integrations & Lua'
+section: 'lua'
 order: 30
 ---
 
