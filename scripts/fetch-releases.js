@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const REPOS_PATH = path.resolve('src/data/repositories.json');
+const REPOS_PATH = path.resolve('src/content/data/repositories.json');
 const CACHE_PATH = path.resolve('src/generated/releases-cache.json');
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
