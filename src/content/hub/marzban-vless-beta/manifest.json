@@ -8,6 +8,10 @@
   "version": "0.0.2-beta",
   "status": "not-stable",
   "description": "Автоматическая выдача и продление VLESS-подписок через REST API панели Marzban.",
+  "banner": {
+    "pattern": "pulse",
+    "icon": "/images/hub/marzban.png"
+  },
   "actions": ["create", "renew", "stop", "delete", "freeze"],
   "settings_form": [
     {
