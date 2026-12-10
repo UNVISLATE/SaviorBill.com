@@ -1,0 +1,47 @@
+<script is:inline>
+  (function () {
+    function revealAll() {
+      document.querySelectorAll('[data-reveal]:not(.is-revealed)').forEach((element) => {
+        element.classList.add('is-revealed');
+      });
+    }
+
+    let observer = null;
+
+    function initReveal() {
+      const items = Array.from(document.querySelectorAll('[data-reveal]:not(.is-revealed)'));
+      if (!items.length) return;
+
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        revealAll();
+        return;
+      }
+
+      if (!observer) {
+        observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-revealed');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+        );
+      }
+
+      for (const element of items) {
+        if (element.hasAttribute('data-eager')) {
+          requestAnimationFrame(() => element.classList.add('is-revealed'));
+        } else {
+          observer.observe(element);
+        }
+      }
+    }
+
+    window.__revealRefresh = initReveal;
+    initReveal();
+    document.addEventListener('astro:page-load', initReveal);
+    document.addEventListener('astro:after-swap', initReveal);
+  })();
+</script>

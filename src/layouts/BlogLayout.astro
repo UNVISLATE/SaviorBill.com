@@ -169,12 +169,21 @@ if (faq && faq.length > 0) {
           </a>
         </div>
 
-        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-4 leading-tight article-main-title break-words">
+        <h1
+          data-reveal="fade-up"
+          data-eager
+          class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-4 leading-tight article-main-title break-words"
+        >
           {title}
         </h1>
 
         <!-- Meta Header -->
-        <div class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-mono pb-6 mb-6 border-b border-[oklch(1_0_0/6%)] article-meta-bar">
+        <div
+          data-reveal="fade-up"
+          data-eager
+          style="--reveal-delay: 80ms"
+          class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-mono pb-6 mb-6 border-b border-[oklch(1_0_0/6%)] article-meta-bar"
+        >
           <div class="flex items-center gap-2">
             {authorAvatar ? (
               <img 
@@ -206,7 +215,12 @@ if (faq && faq.length > 0) {
         </div>
 
         <!-- Featured Cover Image (Arayas style directly below header) -->
-        <div class="aspect-video w-full rounded-2xl overflow-hidden bg-[oklch(0.14_0_0)] mb-8 shadow-xl">
+        <div
+          data-reveal="fade-up"
+          data-eager
+          style="--reveal-delay: 120ms"
+          class="aspect-video w-full rounded-2xl overflow-hidden bg-[oklch(0.14_0_0)] mb-8 shadow-xl"
+        >
           <img 
             src={resolvedCover} 
             alt={title} 
@@ -215,7 +229,7 @@ if (faq && faq.length > 0) {
         </div>
 
         <!-- Markdown Body -->
-        <div class="article-content">
+        <div data-reveal="fade" data-eager style="--reveal-delay: 180ms" class="article-content">
           <slot />
         </div>
 
@@ -245,7 +259,7 @@ if (faq && faq.length > 0) {
 
         <!-- Prev / Next Navigation with Small Thumbnails -->
         {(prevPost || nextPost) && (
-          <div class="mt-14 pt-8 border-t border-[oklch(1_0_0/6%)] grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div data-reveal="fade-up" class="mt-14 pt-8 border-t border-[oklch(1_0_0/6%)] grid grid-cols-1 sm:grid-cols-2 gap-4">
             {prevPost ? (
               <a
                 href={getLocalePath(`/blog/${prevPost.slug}`, lang)}
@@ -318,44 +332,50 @@ if (faq && faq.length > 0) {
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {relatedPosts.map((rPost) => {
+              {relatedPosts.map((rPost, index) => {
                 const dateText = typeof rPost.date === 'string' ? rPost.date : rPost.date.toISOString().split('T')[0];
                 return (
                   <a
                     href={getLocalePath(`/blog/${rPost.slug}`, lang)}
-                    class="group card-interactive p-4 sm:p-5 flex flex-col justify-between rounded-xl"
+                    data-reveal="fade-up"
+                    style={`--reveal-delay: ${Math.min(index, 5) * 60}ms`}
+                    class="group card-interactive flex flex-col overflow-hidden rounded-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
                   >
-                    <div>
-                      <div class="aspect-video w-full rounded-lg overflow-hidden bg-[oklch(0.14_0_0)] mb-3 relative">
-                        <img
-                          src={rPost.cover}
-                          alt={rPost.title}
-                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          loading="lazy"
-                        />
-                      </div>
-                      {rPost.tags && rPost.tags.length > 0 && (
-                        <div class="flex flex-wrap items-center gap-1.5 mb-2">
-                          {rPost.tags.slice(0, 2).map((tag: string) => (
-                            <span class="badge-pill px-2 py-0.5 rounded text-[10px] font-mono font-semibold">
-                              #{tag}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      <h4 class="text-sm sm:text-base font-bold group-hover:text-[#009080] transition-colors line-clamp-2 leading-snug mb-2">
-                        {rPost.title}
-                      </h4>
-                      <p class="text-xs text-[oklch(0.65_0_0)] line-clamp-2 leading-relaxed mb-4">
-                        {rPost.description}
-                      </p>
+                    <div class="aspect-video w-full overflow-hidden bg-[oklch(0.14_0_0)] relative">
+                      <img
+                        src={rPost.cover}
+                        alt={rPost.title}
+                        class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </div>
 
-                    <div class="pt-3 border-t border-[oklch(1_0_0/5%)] flex items-center justify-between text-xs font-mono text-[oklch(0.55_0_0)]">
-                      <time datetime={dateText}>{dateText}</time>
-                      <span class="text-[#009080] font-semibold group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
-                        {lang === 'ru' ? 'Читать' : 'Read'} →
-                      </span>
+                    <div class="p-4 sm:p-5 flex flex-1 flex-col justify-between">
+                      <div>
+                        {rPost.tags && rPost.tags.length > 0 && (
+                          <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                            {rPost.tags.slice(0, 2).map((tag: string) => (
+                              <span class="badge-pill px-2 py-0.5 rounded text-[10px] font-mono font-semibold">
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <h4 class="text-sm sm:text-base font-bold group-hover:text-[#009080] transition-colors line-clamp-2 leading-snug mb-2">
+                          {rPost.title}
+                        </h4>
+                        <p class="text-xs text-[oklch(0.65_0_0)] line-clamp-2 leading-relaxed mb-4">
+                          {rPost.description}
+                        </p>
+                      </div>
+
+                      <div class="pt-3 border-t border-[oklch(1_0_0/5%)] flex items-center justify-between text-xs font-mono text-[oklch(0.55_0_0)]">
+                        <time datetime={dateText}>{dateText}</time>
+                        <span class="text-[#009080] font-semibold group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                          {lang === 'ru' ? 'Читать' : 'Read'} →
+                        </span>
+                      </div>
                     </div>
                   </a>
                 );
