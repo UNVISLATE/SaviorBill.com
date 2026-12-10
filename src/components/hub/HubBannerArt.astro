@@ -3,11 +3,17 @@ type BannerPattern = 'outline' | 'pulse' | 'none';
 
 interface BannerLogo {
   src: string;
-  /** CSS left position inside the banner, default 72% */
+  /** Position the logo relative to the animated outline or the banner itself. */
+  anchor?: 'outline' | 'banner';
+  /** Horizontal offset in px (positive = right), outline anchor only. */
+  offsetX?: number;
+  /** Vertical offset in px (positive = up), outline anchor only. */
+  offsetY?: number;
+  /** CSS left position inside the banner, default 74% */
   x?: string;
-  /** CSS top position inside the banner, default 45% */
+  /** CSS top position inside the banner, default 60% */
   y?: string;
-  /** CSS width, default 34% */
+  /** CSS width, default 19% */
   size?: string;
   /** Rotation in degrees, default -12 */
   rotate?: number;
@@ -56,14 +62,27 @@ const resolvedLogo: BannerLogo | undefined =
       ? { src: rawLogo.trim() }
       : undefined
     : rawLogo;
-// Defaults keep logos at the size of a pulse icon. The outline variant sits a
-// bit lower/right; the plain variant sits just above the title.
-const logoDefaults =
-  resolvedPattern === 'outline'
-    ? { x: '76%', y: '54%', size: '19%', rotate: -12 }
-    : { x: '74%', y: '60%', size: '19%', rotate: -12 };
+// The animated outline is a fixed-size element anchored to the bottom-right.
+// Positioning the logo from that anchor keeps it in the same place relative to
+// the animation in compact cards and on the detail page.
+const anchorSize = compact ? 224 : 320;
+const anchorRight = compact ? 40 : 48;
+const anchorBottom = compact ? 64 : 96;
+const anchorCenterRight = anchorSize / 2 - anchorRight;
+const anchorCenterBottom = anchorSize / 2 - anchorBottom;
+
+const logoAnchor: 'outline' | 'banner' =
+  resolvedLogo?.anchor ?? (resolvedPattern === 'outline' ? 'outline' : 'banner');
+const logoOpacity = resolvedLogo?.opacity ?? 1;
+const logoRotate = resolvedLogo?.rotate ?? -12;
+const logoSize = resolvedLogo?.size ?? '19%';
+
 const logoStyle = resolvedLogo
-  ? `left:${resolvedLogo.x ?? logoDefaults.x};top:${resolvedLogo.y ?? logoDefaults.y};width:${resolvedLogo.size ?? logoDefaults.size};transform:translate(-50%,-50%) rotate(${resolvedLogo.rotate ?? logoDefaults.rotate}deg);opacity:${resolvedLogo.opacity ?? 1};`
+  ? logoAnchor === 'outline'
+    ? `right:${anchorCenterRight - (resolvedLogo.offsetX ?? 0)}px;bottom:${
+        anchorCenterBottom + (resolvedLogo.offsetY ?? 60)
+      }px;width:${logoSize};transform:translate(50%,50%) rotate(${logoRotate}deg);opacity:${logoOpacity};`
+    : `left:${resolvedLogo.x ?? '74%'};top:${resolvedLogo.y ?? '60%'};width:${logoSize};transform:translate(-50%,-50%) rotate(${logoRotate}deg);opacity:${logoOpacity};`
   : '';
 
 const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;
@@ -147,7 +166,7 @@ const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;
       </span>
     </div>
 
-    <div>
+    <div class={!compact && resolvedLogo ? 'max-w-[64%]' : ''}>
       {compact ? (
         <div class="font-extrabold text-white tracking-tight leading-snug text-base sm:text-lg line-clamp-1">
           {title}

@@ -12,8 +12,9 @@
     "pattern": "outline",
     "logo": {
       "src": "/images/hub/marzban.png",
-      "x": "76%",
-      "y": "54%",
+      "anchor": "outline",
+      "offsetX": 0,
+      "offsetY": 60,
       "size": "19%",
       "rotate": -12
     }

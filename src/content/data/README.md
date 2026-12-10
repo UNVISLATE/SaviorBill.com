@@ -33,15 +33,19 @@ Generated data (for example `releases-cache.json`) lives in `src/generated/` and
 ```json
 "logo": {
   "src": "/images/hub/marzban.png",
-  "x": "72%",
-  "y": "42%",
-  "size": "36%",
+  "anchor": "outline",
+  "offsetX": 0,
+  "offsetY": 60,
+  "size": "19%",
   "rotate": -12,
   "opacity": 1
 }
 ```
 
-Defaults depend on the pattern: `outline` uses `x=76%`, `y=54%`, `size=19%`, `rotate=-12`; everything else uses `x=74%`, `y=60%`, `size=19%`, `rotate=-12`. The logo is rendered without a backing plate.
+- `anchor: "outline"` positions the logo from the animated outline logo, so compact cards and the detail page stay consistent. `offsetX` is positive to the right, `offsetY` is positive upwards.
+- `anchor: "banner"` uses `x`/`y` percentages of the banner (defaults `74%`/`60%`).
+- Defaults: `anchor` is `outline` for the outline pattern and `banner` otherwise; `size=19%`, `rotate=-12`, `opacity=1`; outline offsets default to `0px`/`60px`.
+- The logo is rendered without a backing plate.
 
 To add a new pattern, extend the `BannerPattern` union in `src/components/hub/HubBannerArt.astro` and add a matching markup branch. The old `loader` value is kept as an alias for `outline`.
 
