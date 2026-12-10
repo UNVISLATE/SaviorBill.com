@@ -35,7 +35,7 @@ const switchLangUrl = getLocalePath(cleanPath, targetLang);
       <!-- Center Navigation (Desktop) -->
       <nav class="hidden md:flex items-center gap-8 text-sm font-medium header-nav-links">
         <a
-          href={getLocalePath('/docs/quickstart', lang)}
+          href={getLocalePath('/docs', lang)}
           class={`hover:text-[#009080] transition-colors py-1 relative ${cleanPath.startsWith('/docs') ? '!text-[#009080] font-semibold' : ''}`}
         >
           {t('nav.docs')}
@@ -139,7 +139,7 @@ const switchLangUrl = getLocalePath(cleanPath, targetLang);
     >
       <nav class="flex flex-col space-y-1 text-sm font-medium">
         <a 
-          href={getLocalePath('/docs/quickstart', lang)} 
+          href={getLocalePath('/docs', lang)} 
           class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[oklch(0.24_0_0)] text-white hover:text-[#009080] transition-colors"
         >
           <span class="flex items-center gap-2.5">

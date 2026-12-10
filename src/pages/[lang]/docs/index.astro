@@ -1,0 +1,11 @@
+---
+import DocsIndexView from '../../../views/DocsIndexView.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }];
+}
+
+const { lang } = Astro.params as { lang: 'ru' | 'en' };
+---
+
+<DocsIndexView lang={lang} />
