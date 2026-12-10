@@ -3,7 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import TableOfContents from '../components/docs/TableOfContents.astro';
 import MediaLightbox from '../components/blog/MediaLightbox';
 import HubCardMount from '../components/hub/HubCardMount';
-import ArticleQuoteAndAnchors from '../components/common/ArticleQuoteAndAnchors.astro';
+import ArticleInteractions from '../components/common/ArticleInteractions.astro';
 import { getLocalePath } from '../i18n/ui';
 
 interface Heading {
@@ -367,8 +367,8 @@ if (faq && faq.length > 0) {
       </article>
 
       <!-- Right: Sticky TOC Sidebar (w-64) -->
-      <div class="hidden xl:block w-64 shrink-0 sticky top-20">
-        <TableOfContents headings={headings} />
+      <div class="hidden xl:block w-64 shrink-0 py-8">
+        <TableOfContents headings={headings} lang={lang} />
       </div>
 
     </div>
@@ -379,5 +379,5 @@ if (faq && faq.length > 0) {
   <!-- Interactive Hub Card Hydrator -->
   <HubCardMount client:load />
 
-  <ArticleQuoteAndAnchors lang={lang} />
+  <ArticleInteractions lang={lang} />
 </BaseLayout>

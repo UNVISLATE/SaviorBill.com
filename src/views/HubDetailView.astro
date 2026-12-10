@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HubBannerArt from '../components/hub/HubBannerArt.astro';
-import ArticleQuoteAndAnchors from '../components/common/ArticleQuoteAndAnchors.astro';
+import ArticleInteractions from '../components/common/ArticleInteractions.astro';
 import MediaLightbox from '../components/blog/MediaLightbox';
 import communityScripts from '../content/data/community-scripts.json';
 import { getLocalePath } from '../i18n/ui';
@@ -264,7 +264,7 @@ const jsonLd = {
   </div>
 
   <MediaLightbox client:load />
-  <ArticleQuoteAndAnchors lang={lang} />
+  <ArticleInteractions lang={lang} />
 </BaseLayout>
 
 <script is:inline>

@@ -7,173 +7,198 @@ interface Heading {
 
 interface Props {
   headings: Heading[];
+  lang?: 'ru' | 'en';
   title?: string;
 }
 
-const { headings, title = 'Содержание статьи' } = Astro.props;
-const filteredHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const { headings, lang = 'ru', title = lang === 'ru' ? 'Содержание статьи' : 'Table of contents' } = Astro.props;
+
+const filtered = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+
+interface TocNode {
+  heading: Heading;
+  children: Heading[];
+}
+
+const tree: TocNode[] = [];
+let current: TocNode | null = null;
+
+for (const heading of filtered) {
+  if (heading.depth === 2) {
+    current = { heading, children: [] };
+    tree.push(current);
+  } else if (current) {
+    current.children.push(heading);
+  } else {
+    current = { heading, children: [] };
+    tree.push(current);
+  }
+}
+
+const toggleLabel = lang === 'ru' ? 'Свернуть или развернуть подпункты' : 'Collapse or expand subsections';
 ---
 
-{filteredHeadings.length > 0 && (
-  <nav class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-1 space-y-4 text-xs select-none sidebar-scroll" id="article-toc-nav">
-    <!-- Reading Progress Bar (arayas-cheats style) -->
-    <div class="card-surface p-3.5 space-y-2">
-      <div class="flex items-center justify-between text-xs font-mono text-[oklch(0.6_0_0)]">
-        <span>Прогресс чтения</span>
-        <span id="reading-progress-text" class="text-[#009080] font-semibold">0%</span>
+{filtered.length > 0 && (
+  <nav
+    class="sticky top-20 select-none"
+    id="article-toc-nav"
+    aria-label={lang === 'ru' ? 'Содержание статьи' : 'Article table of contents'}
+  >
+    <div class="toc-card card-surface">
+      <div class="toc-head">
+        <span class="toc-title">{title}</span>
+        <span id="reading-progress-text" class="toc-percent">0%</span>
       </div>
-      <div class="w-full h-1 rounded-full bg-[oklch(0.12_0_0)] overflow-hidden">
-        <div id="reading-progress-bar" class="h-full bg-[#009080] rounded-full transition-all duration-150 w-0"></div>
+      <div class="toc-progress" aria-hidden="true">
+        <div id="reading-progress-bar"></div>
       </div>
-    </div>
 
-    <!-- Table of Contents Links (Scrollable if many headings) -->
-    <div class="card-surface p-4 max-h-[calc(100vh-14rem)] overflow-y-auto sidebar-scroll">
-      <div class="font-mono text-xs font-semibold uppercase tracking-wider text-[oklch(0.6_0_0)] mb-3 pb-2 border-b border-[oklch(1_0_0/6%)]">
-        {title}
+      <div class="toc-body sidebar-scroll">
+        <ul id="toc-links-list" class="toc-tree">
+          {tree.map((node) => (
+            <li class="toc-item" data-depth={node.heading.depth}>
+              <div class="toc-row">
+                {node.children.length > 0 ? (
+                  <button
+                    type="button"
+                    class="toc-toggle"
+                    aria-expanded="true"
+                    aria-label={toggleLabel}
+                  >
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                ) : (
+                  <span class="toc-spacer" aria-hidden="true"></span>
+                )}
+                <a href={`#${node.heading.slug}`} class="toc-link" data-slug={node.heading.slug}>
+                  {node.heading.text}
+                </a>
+              </div>
+
+              {node.children.length > 0 && (
+                <ul class="toc-children">
+                  {node.children.map((child) => (
+                    <li>
+                      <a href={`#${child.slug}`} class="toc-link toc-link-child" data-slug={child.slug}>
+                        {child.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul class="space-y-1.5" id="toc-links-list">
-        {filteredHeadings.map((heading) => (
-          <li class={heading.depth === 3 ? 'pl-3' : ''}>
-            <a
-              href={`#${heading.slug}`}
-              class="block text-[oklch(0.7_0_0)] hover:text-[#009080] transition-colors leading-snug py-1 text-xs toc-link"
-              data-slug={heading.slug}
-            >
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
     </div>
   </nav>
 )}
 
-<!-- Floating Selection Quote Tooltip (arayas-cheats style) -->
-<div 
-  id="selection-quote-tooltip" 
-  class="fixed z-50 hidden -translate-x-1/2 -translate-y-full mb-2 px-3 py-1.5 rounded-xl bg-[oklch(0.24_0_0)] text-white text-xs font-medium shadow-2xl backdrop-blur-md flex items-center gap-1.5 cursor-pointer hover:bg-[#009080] transition-all select-none"
->
-  <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-  </svg>
-  <span id="selection-quote-label">Скопировать ссылку на цитату</span>
-</div>
-
 <script is:inline>
-  // 1. Reading Progress calculation
-  function updateProgress() {
-    const article = document.querySelector('article') || document.body;
-    const totalHeight = article.scrollHeight - window.innerHeight;
-    const progressText = document.getElementById('reading-progress-text');
-    const progressBar = document.getElementById('reading-progress-bar');
-    if (totalHeight > 0 && progressBar && progressText) {
-      const scrollPos = window.scrollY;
-      const percent = Math.min(100, Math.max(0, Math.round((scrollPos / totalHeight) * 100)));
-      progressBar.style.width = percent + '%';
-      progressText.textContent = percent + '%';
-    }
-  }
+  (function () {
+    function initToc() {
+      const nav = document.getElementById('article-toc-nav');
+      if (!nav || nav.dataset.tocBound) return;
+      nav.dataset.tocBound = 'true';
 
-  // 2. Active Heading Highlight (ScrollSpy)
-  function highlightTOC() {
-    const headings = Array.from(document.querySelectorAll('.article-content h2, .article-content h3'));
-    const links = document.querySelectorAll('.toc-link');
-    if (!headings.length || !links.length) return;
+      if (window.__tocCleanup) window.__tocCleanup();
 
-    let currentHeading = headings[0];
-    const scrollY = window.scrollY + 120;
+      const links = Array.from(nav.querySelectorAll('.toc-link'));
+      const toggles = Array.from(nav.querySelectorAll('.toc-toggle'));
+      const progressText = document.getElementById('reading-progress-text');
+      const progressBar = document.getElementById('reading-progress-bar');
+      const article = document.querySelector('article');
+      const headings = Array.from(document.querySelectorAll('.article-content h2, .article-content h3'));
 
-    for (const h of headings) {
-      if (h.offsetTop <= scrollY) {
-        currentHeading = h;
-      } else {
-        break;
+      let frame = 0;
+
+      function setExpanded(toggle, expanded) {
+        toggle.setAttribute('aria-expanded', String(expanded));
+        const item = toggle.closest('.toc-item');
+        if (item) item.classList.toggle('is-collapsed', !expanded);
       }
-    }
 
-    if (currentHeading) {
-      const id = currentHeading.id;
-      links.forEach((link) => {
-        if (link.getAttribute('data-slug') === id) {
-          link.classList.add('text-[#009080]', 'font-semibold');
-          link.classList.remove('text-[oklch(0.7_0_0)]');
-        } else {
-          link.classList.remove('text-[#009080]', 'font-semibold');
-          link.classList.add('text-[oklch(0.7_0_0)]');
-        }
+      toggles.forEach((toggle) => {
+        toggle.addEventListener('click', () => {
+          const expanded = toggle.getAttribute('aria-expanded') === 'true';
+          setExpanded(toggle, !expanded);
+          const item = toggle.closest('.toc-item');
+          if (item) item.dataset.userCollapsed = expanded ? 'true' : 'false';
+        });
       });
-    }
-  }
 
-  // Smooth scroll handler for TOC links
-  function bindTOCLinks() {
-    const links = document.querySelectorAll('.toc-link');
-    links.forEach((link) => {
-      if (link.dataset.tocBound) return;
-      link.dataset.tocBound = 'true';
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        const slug = link.getAttribute('data-slug');
-        if (!slug) return;
-        const target = document.getElementById(slug);
-        if (target) {
+      links.forEach((link) => {
+        link.addEventListener('click', (event) => {
+          const slug = link.getAttribute('data-slug');
+          if (!slug) return;
+          const target = document.getElementById(slug);
+          if (!target) return;
+          event.preventDefault();
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
           history.pushState(null, '', `#${slug}`);
-        }
+        });
       });
-    });
-  }
 
-  bindTOCLinks();
-  document.addEventListener('astro:page-load', bindTOCLinks);
-  document.addEventListener('astro:after-swap', bindTOCLinks);
-
-  window.addEventListener('scroll', () => {
-    updateProgress();
-    highlightTOC();
-  }, { passive: true });
-
-  // 3. Selection Quote Link (Text Fragments #:~:text=)
-  const tooltip = document.getElementById('selection-quote-tooltip');
-  const tooltipLabel = document.getElementById('selection-quote-label');
-
-  document.addEventListener('mouseup', (e) => {
-    const selection = window.getSelection();
-    const text = selection ? selection.toString().trim() : '';
-
-    if (text && text.length >= 3 && tooltip) {
-      const range = selection.getRangeAt(0);
-      const rect = range.getBoundingClientRect();
-      if (rect.width > 0) {
-        tooltip.style.left = `${rect.left + rect.width / 2}px`;
-        tooltip.style.top = `${rect.top - 8}px`;
-        tooltip.classList.remove('hidden');
-        tooltip.dataset.text = text;
-        if (tooltipLabel) tooltipLabel.textContent = 'Скопировать ссылку на цитату';
+      function updateProgress() {
+        if (!article || !progressBar || !progressText) return;
+        const rect = article.getBoundingClientRect();
+        const articleTop = rect.top + window.scrollY;
+        const articleHeight = article.offsetHeight;
+        const readable = Math.max(articleHeight - window.innerHeight, 1);
+        const value = (window.scrollY - articleTop) / readable;
+        const percent = Math.min(100, Math.max(0, Math.round(value * 100)));
+        progressBar.style.width = `${percent}%`;
+        progressText.textContent = `${percent}%`;
       }
-    } else if (tooltip && !tooltip.contains(e.target)) {
-      tooltip.classList.add('hidden');
+
+      function updateActive() {
+        if (!headings.length || !links.length) return;
+        let current = headings[0];
+        for (const heading of headings) {
+          if (heading.getBoundingClientRect().top <= 120) current = heading;
+          else break;
+        }
+        if (!current) return;
+
+        links.forEach((link) => {
+          const active = link.getAttribute('data-slug') === current.id;
+          if (active) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+
+          if (active) {
+            const item = link.closest('.toc-item');
+            const toggle = item?.querySelector('.toc-toggle');
+            if (toggle && item?.dataset.userCollapsed !== 'true') setExpanded(toggle, true);
+          }
+        });
+      }
+
+      function onScroll() {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          updateProgress();
+          updateActive();
+        });
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+
+      window.__tocCleanup = () => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+        if (frame) cancelAnimationFrame(frame);
+      };
+
+      updateProgress();
+      updateActive();
     }
-  });
 
-  if (tooltip) {
-    tooltip.addEventListener('click', async () => {
-      const text = tooltip.dataset.text;
-      if (!text) return;
-      const cleanUrl = window.location.href.split('#')[0];
-      const encodedText = encodeURIComponent(text);
-      const targetUrl = `${cleanUrl}#:~:text=${encodedText}`;
-
-      try {
-        await navigator.clipboard.writeText(targetUrl);
-        if (tooltipLabel) tooltipLabel.textContent = 'Скопировано!';
-        setTimeout(() => {
-          tooltip.classList.add('hidden');
-        }, 1200);
-      } catch (err) {
-        console.error('Copy failed', err);
-      }
-    });
-  }
+    initToc();
+    document.addEventListener('astro:page-load', initToc);
+    document.addEventListener('astro:after-swap', initToc);
+  })();
 </script>
