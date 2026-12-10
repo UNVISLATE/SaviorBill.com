@@ -7,7 +7,11 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "node scripts/pack-hub.js && node scripts/generate-og-covers.js && node scripts/fetch-releases.js && astro build && pagefind --site dist",
+    "prestart": "npm run sync:releases",
+    "sync:releases": "node scripts/fetch-releases.js",
+    "predev": "npm run sync:releases",
+    "prebuild": "npm run sync:releases",
+    "build": "node scripts/pack-hub.js && node scripts/generate-og-covers.js && astro build && pagefind --site dist",
     "preview": "astro preview",
     "astro": "astro"
   },
