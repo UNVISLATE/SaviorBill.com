@@ -1,10 +1,25 @@
 ---
+type BannerPattern = 'outline' | 'pulse' | 'none';
+
+interface BannerLogo {
+  src: string;
+  /** CSS left position inside the banner, default 72% */
+  x?: string;
+  /** CSS top position inside the banner, default 45% */
+  y?: string;
+  /** CSS width, default 34% */
+  size?: string;
+  /** Rotation in degrees, default -12 */
+  rotate?: number;
+  opacity?: number;
+}
+
 type BannerConfig =
   | string
   | {
-      pattern?: 'loader' | 'pulse';
+      pattern?: BannerPattern | 'loader';
       icon?: string;
-      logo?: string;
+      logo?: string | BannerLogo;
     };
 
 interface Props {
@@ -12,7 +27,7 @@ interface Props {
   description?: string;
   badge: string;
   category?: string;
-  pattern?: 'loader' | 'pulse';
+  pattern?: BannerPattern | 'loader';
   banner?: BannerConfig;
   compact?: boolean;
 }
@@ -29,11 +44,27 @@ const {
 
 const bannerImage = typeof banner === 'string' && banner.trim() ? banner.trim() : undefined;
 const bannerObj = banner && typeof banner === 'object' ? banner : undefined;
-const defaultPattern = category.toLowerCase().includes('pay') ? 'pulse' : 'loader';
-const resolvedPattern = bannerObj?.pattern || pattern || defaultPattern;
+const rawPattern = bannerObj?.pattern || pattern || 'none';
+// 'loader' is kept as an alias for older manifests.
+const resolvedPattern: BannerPattern = rawPattern === 'loader' ? 'outline' : rawPattern;
 // Only patterns that support center icons (currently 'pulse') render icon; others ignore it.
 const resolvedIcon = resolvedPattern === 'pulse' ? bannerObj?.icon : undefined;
-const resolvedLogo = bannerObj?.logo?.trim() || undefined;
+const rawLogo = bannerObj?.logo;
+const resolvedLogo: BannerLogo | undefined =
+  typeof rawLogo === 'string'
+    ? rawLogo.trim()
+      ? { src: rawLogo.trim() }
+      : undefined
+    : rawLogo;
+// Defaults keep logos at the size of a pulse icon. The outline variant sits a
+// bit lower/right; the plain variant sits just above the title.
+const logoDefaults =
+  resolvedPattern === 'outline'
+    ? { x: '76%', y: '54%', size: '19%', rotate: -12 }
+    : { x: '74%', y: '60%', size: '19%', rotate: -12 };
+const logoStyle = resolvedLogo
+  ? `left:${resolvedLogo.x ?? logoDefaults.x};top:${resolvedLogo.y ?? logoDefaults.y};width:${resolvedLogo.size ?? logoDefaults.size};transform:translate(-50%,-50%) rotate(${resolvedLogo.rotate ?? logoDefaults.rotate}deg);opacity:${resolvedLogo.opacity ?? 1};`
+  : '';
 
 const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;
 ---
@@ -53,7 +84,7 @@ const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;
       />
       <div class="absolute inset-0 bg-gradient-to-t from-[#071112]/90 via-[#071112]/45 to-[#071112]/30 pointer-events-none"></div>
     </>
-  ) : resolvedPattern === 'loader' ? (
+  ) : resolvedPattern === 'outline' ? (
     <!-- Variant 1: Brand OutlineLoader Watermark (same as Footer) -->
     <img
       src="/OutlineLoader.svg"
@@ -63,7 +94,7 @@ const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;
       }`}
       aria-hidden="true"
     />
-  ) : (
+  ) : resolvedPattern === 'pulse' ? (
     <!-- Variant 2: Concentric Breathing Diamonds (+ optional center icon) -->
     <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       {resolvedIcon && (
@@ -93,23 +124,16 @@ const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;
         )}
       </g>
     </svg>
-  )}
+  ) : null}
 
   {resolvedLogo && (
-    <div class={`absolute z-10 ${compact ? 'right-3 top-3' : 'right-6 top-6'}`}>
-      <div
-        class={`hub-logo-badge relative flex items-center justify-center rounded-2xl bg-[#0b1a18]/85 ring-1 ring-[#009080]/40 shadow-lg backdrop-blur-sm ${
-          compact ? 'size-12' : 'size-16'
-        }`}
-      >
-        <span class="hub-logo-halo absolute inset-0 rounded-2xl bg-[#009080]/15"></span>
-        <img
-          src={resolvedLogo}
-          alt=""
-          class={`relative object-contain ${compact ? 'size-8' : 'size-10'}`}
-        />
-      </div>
-    </div>
+    <img
+      src={resolvedLogo.src}
+      alt=""
+      style={logoStyle}
+      class="hub-banner-logo absolute z-10 h-auto max-w-none object-contain pointer-events-none select-none"
+      aria-hidden="true"
+    />
   )}
 
   <!-- Soft Radial Glow -->
@@ -156,25 +180,9 @@ const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;
   .hub-pulse-ring-delay {
     animation: hub-ring-breathe 5s ease-in-out 1.2s infinite;
   }
-  @keyframes hub-logo-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-2px); }
-  }
-  @keyframes hub-logo-glow {
-    0%, 100% { opacity: 0.35; transform: scale(0.95); }
-    50% { opacity: 0.75; transform: scale(1.08); }
-  }
-  .hub-logo-badge {
-    animation: hub-logo-float 5s ease-in-out infinite;
-  }
-  .hub-logo-halo {
-    animation: hub-logo-glow 5s ease-in-out infinite;
-  }
   @media (prefers-reduced-motion: reduce) {
     .hub-pulse-ring,
-    .hub-pulse-ring-delay,
-    .hub-logo-badge,
-    .hub-logo-halo {
+    .hub-pulse-ring-delay {
       animation: none;
     }
   }
