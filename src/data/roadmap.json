@@ -6,6 +6,18 @@
   },
   "milestones": [
     {
+      "id": "v0.2.5",
+      "version": "v0.2.5",
+      "title": {
+        "ru": "v0.2.5 — жизненный цикл и исправления",
+        "en": "v0.2.5 — Lifecycle & Fixes"
+      },
+      "summary": {
+        "ru": "Управление жизненным циклом услуг (вошло в v0.2.5-rc.1) и точечные исправления к стабильному релизу.",
+        "en": "Service lifecycle features (shipped in v0.2.5-rc.1) plus targeted fixes for the stable release."
+      }
+    },
+    {
       "id": "v0.3.0",
       "version": "v0.3.0",
       "title": {
@@ -41,6 +53,196 @@
     }
   ],
   "items": [
+    {
+      "id": "service-patch-settings-reset",
+      "milestone": "v0.2.5",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "PATCH услуги больше не затирает settings",
+        "en": "Service PATCH no longer resets settings"
+      },
+      "description": {
+        "ru": "Валидатор ServicePatch присваивал поле settings, из-за чего оно считалось переданным, и PATCH без settings сбрасывал настройки услуги. Исправление: валидация через field_validator и регрессионный тест.",
+        "en": "The ServicePatch validator assigned the settings field, marking it as provided, so a PATCH without settings wiped the service settings. Fix: validate through a field_validator and add a regression test."
+      }
+    },
+    {
+      "id": "payment-callback-get",
+      "milestone": "v0.2.5",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "GET для callback платёжных провайдеров",
+        "en": "GET support for payment provider callbacks"
+      },
+      "description": {
+        "ru": "Разрешить провайдерам, которые присылают уведомления GET-запросом, использовать общий /api/v1/callback/payment/{provider} вместо отдельных роутов-обходов. Разрешённые методы задаются конфигурацией провайдера; проверка подписи и статуса остаётся в Lua-скрипте.",
+        "en": "Allow providers that send notifications via GET to use the shared /api/v1/callback/payment/{provider} instead of ad-hoc routes. Allowed methods come from the provider configuration; signature and status checks stay in the Lua script."
+      }
+    },
+    {
+      "id": "tls-verification",
+      "milestone": "v0.2.5",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "breaking": true,
+      "title": {
+        "ru": "Проверка TLS-сертификата и hostname в Lua HTTP",
+        "en": "TLS certificate and hostname verification in Lua HTTP"
+      },
+      "description": {
+        "ru": "Включить проверку цепочки сертификата и совпадения hostname для всех HTTPS-вызовов из LuaWorker (платежи, панели, вебхуки), с поддержкой приватных CA через LUA_HTTP_CAFILE и явным opt-out для dev. Требует ca-certificates в образе и тестов на несовпадение hostname.",
+        "en": "Enable certificate chain and hostname verification for all HTTPS calls from LuaWorker (payments, panels, webhooks), with private CA support via LUA_HTTP_CAFILE and an explicit dev opt-out. Requires ca-certificates in the image and negative hostname tests."
+      }
+    },
+    {
+      "id": "auto-renew-balance",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Автопродление услуг с баланса",
+        "en": "Balance auto-renewal for services"
+      },
+      "description": {
+        "ru": "Списание с баланса перед истечением услуги, настройки автопродления в админ-панели и карточке услуги, триггеры успешного продления и неудачи.",
+        "en": "Balance charge before a service expires, auto-renewal settings in the admin panel and service card, plus triggers for successful renewal and failure."
+      }
+    },
+    {
+      "id": "early-renew",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Раннее продление с баланса (PayTarget.RENEW)",
+        "en": "Early renewal from balance (PayTarget.RENEW)"
+      },
+      "description": {
+        "ru": "Продление до истечения срока через отдельный тип платежа с безопасным возвратом средств, если выдача или применение продления завершились ошибкой.",
+        "en": "Renewal before expiry through a dedicated payment target, with a safe refund when provisioning or applying the renewal fails."
+      }
+    },
+    {
+      "id": "service-custom-actions",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Кастомные действия услуг (custom.<action>)",
+        "en": "Custom service actions (custom.<action>)"
+      },
+      "description": {
+        "ru": "Allowlist действий из манифеста с дефолтами и подтверждением через step-up (2FA или email) перед выполнением действия.",
+        "en": "Manifest-driven action allowlist with defaults and step-up confirmation (2FA or email) before an action runs."
+      }
+    },
+    {
+      "id": "lifecycle-stop-freeze-provisioning",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Разделение stop/freeze и polling провижининга",
+        "en": "Split stop/freeze and provisioning polling"
+      },
+      "description": {
+        "ru": "Отдельные действия stop и freeze, ожидание статуса PROVISIONING с опросом воркера и уникальные idempotency-ключи для повторных вызовов.",
+        "en": "Separate stop and freeze actions, PROVISIONING status polling from the worker, and unique idempotency keys for repeated calls."
+      }
+    },
+    {
+      "id": "lifecycle-upgrade",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Мгновенный апгрейд с пропорциональным пересчётом",
+        "en": "Instant upgrade with prorated pricing"
+      },
+      "description": {
+        "ru": "pending_order_config и svc_apply_config: применение новой конфигурации к активной услуге с пропорциональным пересчётом стоимости.",
+        "en": "pending_order_config and svc_apply_config: applying a new configuration to an active service with prorated pricing."
+      }
+    },
+    {
+      "id": "luaworker-result-forwarding",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Проброс результата LuaWorker",
+        "en": "LuaWorker result forwarding"
+      },
+      "description": {
+        "ru": "status, poll, ok, error и retryable из handle(ctx) доходят до ядра без потерь, чтобы планировщик и интерфейс видели реальное состояние задачи.",
+        "en": "status, poll, ok, error and retryable from handle(ctx) reach the core intact, so the scheduler and UI see the real task state."
+      }
+    },
+    {
+      "id": "stepup-2fa-fallback",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Step-up: fallback на 2FA при ненастроенном SMTP",
+        "en": "Step-up: 2FA fallback when SMTP is unconfigured"
+      },
+      "description": {
+        "ru": "Если почта не сконфигурирована, подтверждение переключается на 2FA; health отдаёт email_configured, чтобы интерфейс не предлагал недоступный канал.",
+        "en": "When email is not configured, confirmation falls back to 2FA; health exposes email_configured so the UI does not offer an unavailable channel."
+      }
+    },
+    {
+      "id": "providers-ui",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Единые карточки платёжных и OAuth-провайдеров",
+        "en": "Unified payment and OAuth provider cards"
+      },
+      "description": {
+        "ru": "Общий вид карточек провайдеров, исправление распространения Switch и архивация провайдеров.",
+        "en": "Shared provider card layout, fixed Switch propagation and provider archiving."
+      }
+    },
+    {
+      "id": "admin-ui-lifecycle-fixes",
+      "milestone": "v0.2.5",
+      "status": "done",
+      "links": { "release": "v0.2.5-rc.1" },
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "UI жизненного цикла и UX-фиксы Admin UI",
+        "en": "Lifecycle UI and Admin UI UX fixes"
+      },
+      "description": {
+        "ru": "Настройки жизненного цикла в отдельной карточке с Select и подсказками, скрытие для key-доставки, флаги lifecycle в заказе, устранение горизонтального overflow в диалогах и широкое окно задач.",
+        "en": "Lifecycle settings moved to a dedicated card with Select and tooltips, hidden for key delivery, lifecycle flags on orders, horizontal overflow fixed in dialogs and a wider task modal."
+      }
+    },
     {
       "id": "cloud-marketplace",
       "milestone": "v0.3.0",
@@ -83,6 +285,51 @@
       "description": {
         "ru": "Перевод ядра (SaviorBill) на лицензию Apache-2.0.",
         "en": "Transitioning core (SaviorBill) to Apache-2.0."
+      }
+    },
+    {
+      "id": "i18n",
+      "milestone": "planned",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Локализация ядра и Admin UI (i18n)",
+        "en": "Core and Admin UI localization (i18n)"
+      },
+      "description": {
+        "ru": "Вынос пользовательских строк в каталоги переводов, переключение языка интерфейса, писем и API-ошибок. Затрагивает ядро, Admin UI и клиентские шаблоны; делается после стабилизации v0.2.5.",
+        "en": "Move user-facing strings into translation catalogs and add a language switch for the interface, emails and API errors. Touches the core, Admin UI and client templates; planned after v0.2.5 stabilizes."
+      }
+    },
+    {
+      "id": "email-domain-whitelist",
+      "milestone": "planned",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Режим вайтлиста для доменов email",
+        "en": "Email domain whitelist mode"
+      },
+      "description": {
+        "ru": "Сейчас есть только блокировка доменов (blacklist). Добавить режим вайтлиста: разрешать регистрацию и гостевые заказы только с указанных доменов, со своим списком и управлением из админки.",
+        "en": "Currently only domain blocking (blacklist) exists. Add a whitelist mode: allow registration and guest checkout only from listed domains, with its own list managed in the admin panel."
+      }
+    },
+    {
+      "id": "pre-action-guards",
+      "milestone": "ideas",
+      "status": "research",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Pre-action проверки (guards) перед регистрацией, входом и заказом",
+        "en": "Pre-action guards before registration, login and checkout"
+      },
+      "description": {
+        "ru": "Идея: набор нативных проверок, которые выполняются до действия и могут его отклонить — лимиты по IP/ASN, домены email, бан-листы, капча. В отличие от триггеров (после события) и Lua (очередь, не реалтайм), проверки должны быть быстрыми и встроенными в ядро, с понятной политикой при сбое. Пока не проработано: точки применения, бюджет времени, fail-open/fail-closed и роль плагинов.",
+        "en": "Idea: a set of native checks that run before an action and can reject it — IP/ASN limits, email domains, ban lists, captcha. Unlike triggers (post-event) and Lua (queued, not real-time), these checks must be fast and built into the core, with a clear failure policy. Not yet designed: checkpoints, time budget, fail-open/fail-closed and the role of plugins."
       }
     },
     {
