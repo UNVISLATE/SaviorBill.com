@@ -64,41 +64,47 @@ const counts: Record<StatusKey, number> = {
 
 const areas = Array.from(new Set(activeItems.map((i) => i.area)));
 
-function sanitizeMermaidText(text: string) {
-  return text.replace(/"/g, "'").replace(/[\r\n]+/g, ' ');
-}
-
 function buildMermaidGraph() {
   const lines: string[] = [
+    '%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 70}}}%%',
     'flowchart LR',
-    '  classDef done fill:#0d3b36,stroke:#10b981,color:#ecfdf5,stroke-width:1.5px',
-    '  classDef in_progress fill:#3b280c,stroke:#f59e0b,color:#fffbeb,stroke-width:1.5px',
-    '  classDef planned fill:#162436,stroke:#38bdf8,color:#f0f9ff,stroke-width:1.2px',
-    '  classDef research fill:#2b1b3d,stroke:#a855f7,color:#faf5ff,stroke-width:1.2px',
+    '  classDef milestone fill:#141417,stroke:#009080,stroke-width:1px,color:#e2e8f0',
   ];
+
+  // Each milestone is a single node with an HTML list: the list stays vertical
+  // and ordered, while the milestone blocks flow left-to-right.
+  const statusStyle: Record<string, string> = {
+    done: 'border:1px solid rgb(16,185,129);background:rgb(13,59,54);color:rgb(236,253,245);',
+    in_progress: 'border:1px solid rgb(245,158,11);background:rgb(59,40,12);color:rgb(255,251,235);',
+    planned: 'border:1px solid rgb(56,189,248);background:rgb(22,36,54);color:rgb(240,249,255);',
+    research: 'border:1px solid rgb(168,85,247);background:rgb(43,27,61);color:rgb(250,245,255);',
+  };
+
+  const escapeHtml = (value: string) =>
+    value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const placed: { id: string; isVersion: boolean }[] = [];
 
   for (const ms of milestones) {
     const msItems = activeItems.filter((it) => it.milestone === ms.id);
     if (msItems.length === 0) continue;
-    const msLabel = (ms as any).version || ms.title[lang];
-    lines.push(`  subgraph ${ms.id.replace(/[^a-zA-Z0-9_]/g, '_')}["${sanitizeMermaidText(msLabel)}"]`);
-    for (const it of msItems) {
-      const nodeId = it.id.replace(/[^a-zA-Z0-9_]/g, '_');
-      const label = sanitizeMermaidText(it.title[lang]);
-      lines.push(`    ${nodeId}["${label}"]:::${it.status}`);
-    }
-    lines.push('  end');
+    const id = ms.id.replace(/[^a-zA-Z0-9_]/g, '_');
+    const title = escapeHtml((ms as any).version || ms.title[lang]);
+    const rows = msItems
+      .map((it) => {
+        const style = statusStyle[it.status] ?? statusStyle.planned;
+        return `<div style="text-align:left;margin:0 0 6px;padding:6px 9px;border-radius:6px;font-size:12px;line-height:1.35;${style}">${escapeHtml(it.title[lang])}</div>`;
+      })
+      .join('');
+    const label = `<div style="min-width:250px;text-align:center;"><div style="font-size:12px;font-weight:700;margin:0 0 8px;">${title}</div>${rows}</div>`;
+    lines.push(`  ${id}["${label}"]:::milestone`);
+    placed.push({ id, isVersion: Boolean((ms as any).version) });
   }
 
-  const activeIds = new Set(activeItems.map((i) => i.id));
-  for (const it of activeItems) {
-    const targetId = it.id.replace(/[^a-zA-Z0-9_]/g, '_');
-    const deps = Array.isArray((it as any).dependsOn) ? ((it as any).dependsOn as string[]) : [];
-    for (const dep of deps) {
-      if (!activeIds.has(dep)) continue;
-      const depId = dep.replace(/[^a-zA-Z0-9_]/g, '_');
-      lines.push(`  ${depId} --> ${targetId}`);
-    }
+  for (let i = 0; i < placed.length - 1; i++) {
+    const from = placed[i];
+    const to = placed[i + 1];
+    lines.push(`  ${from.id} ${from.isVersion && to.isVersion ? '-->' : '~~~'} ${to.id}`);
   }
 
   return lines.join('\n');
@@ -521,7 +527,7 @@ function prUrl(repo: string, num: number) {
 
       <!-- VIEW 3: Dependency Graph (Interactive Mermaid + bottom legend) -->
       <div id="roadmap-panel-graph" class="hidden space-y-3">
-        <div class="mermaid-diagram-slot" data-mermaid-code={mermaidGraph}></div>
+        <div class="mermaid-diagram-slot" data-mermaid-code={mermaidGraph} data-mermaid-fit="width"></div>
 
         <div class="flex flex-wrap items-center justify-end gap-4 text-xs font-mono text-[oklch(0.65_0_0)] px-1">
           {statusOrder.map((st) => (
