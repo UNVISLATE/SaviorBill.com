@@ -6,7 +6,7 @@ import MediaLightbox from '../components/blog/MediaLightbox';
 import HubCardMount from '../components/hub/HubCardMount';
 import ArticleQuoteAndAnchors from '../components/common/ArticleQuoteAndAnchors.astro';
 import { getLocalePath } from '../i18n/ui';
-import { groupDocs, sortDocs, type DocSectionId } from '../data/docs-sections';
+import { groupDocs, sortDocs, type DocSectionId } from '../utils/docs';
 
 interface Heading {
   depth: number;
@@ -34,8 +34,8 @@ interface Props {
 const { title, description = '', lang, currentSlug, docs, headings } = Astro.props;
 
 // Section order is shared by both languages, so prev/next always matches the sidebar.
-const sortedDocs = sortDocs(docs);
-const sidebarSections = groupDocs(docs);
+const sortedDocs = sortDocs(docs, lang);
+const sidebarSections = groupDocs(docs, lang);
 
 const currentIndex = sortedDocs.findIndex((d) => d.slug === currentSlug);
 const prevDoc = currentIndex > 0 ? sortedDocs[currentIndex - 1] : null;

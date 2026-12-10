@@ -1,7 +1,7 @@
 ---
 import ReleaseDetailView from '../../../../views/ReleaseDetailView.astro';
-import repositories from '../../../../data/repositories.json';
-import releasesCache from '../../../../data/releases-cache.json';
+import repositories from '../../../../content/data/repositories.json';
+import releasesCache from '../../../../generated/releases-cache.json';
 
 export function getStaticPaths() {
   const cacheMap = (releasesCache as { repositories?: Record<string, { releases?: Array<{ tagName: string }> }> }).repositories || {};

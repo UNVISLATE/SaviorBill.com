@@ -1,6 +1,6 @@
 ---
 import { getLocalePath } from '../../i18n/ui';
-import { groupDocs, type DocSectionId } from '../../data/docs-sections';
+import { groupDocs, type DocSectionId } from '../../utils/docs';
 
 interface DocItem {
   id: string;
@@ -18,7 +18,7 @@ interface Props {
 
 const { lang, currentSlug, docs } = Astro.props;
 
-const sections = groupDocs(docs);
+const sections = groupDocs(docs, lang);
 ---
 
 <aside class="w-64 shrink-0 py-8 pr-4 select-none">

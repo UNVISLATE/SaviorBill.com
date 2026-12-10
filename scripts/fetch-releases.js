@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const REPOS_PATH = path.resolve('src/data/repositories.json');
-const CACHE_PATH = path.resolve('src/data/releases-cache.json');
+const CACHE_PATH = path.resolve('src/generated/releases-cache.json');
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || '';
 
@@ -263,6 +263,7 @@ async function main() {
     repositories: Object.fromEntries(results.map((r) => [r.id, r])),
   };
 
+  fs.mkdirSync(path.dirname(CACHE_PATH), { recursive: true });
   fs.writeFileSync(CACHE_PATH, JSON.stringify(output, null, 2), 'utf-8');
   console.log(
     `[fetch-releases] Saved ${results.length} repositories to ${path.relative(process.cwd(), CACHE_PATH)}`

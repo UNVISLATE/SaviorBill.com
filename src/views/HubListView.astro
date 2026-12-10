@@ -4,8 +4,8 @@ import path from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HubBannerArt from '../components/hub/HubBannerArt.astro';
 import CreatorQrButton from '../components/hub/CreatorQrButton';
-import communityScripts from '../data/community-scripts.json';
-import hubTabs from '../data/hub-tabs.json';
+import communityScripts from '../content/data/community-scripts.json';
+import hubTabs from '../content/data/hub-tabs.json';
 import { getLocalePath } from '../i18n/ui';
 import { HUB_PAGE_SIZE, getUniformPageSlice } from '../utils/list-pagination';
 
@@ -106,7 +106,7 @@ const description =
           </svg>
         </div>
 
-        <!-- Configurable Filter Tabs (from src/data/hub-tabs.json) -->
+        <!-- Configurable Filter Tabs (from src/content/data/hub-tabs.json) -->
         <div class="flex flex-wrap items-center justify-center gap-2">
           {hubTabs.map((tab, idx) => {
             const count = allItems.filter((item) => matchesTab(item, tab)).length;

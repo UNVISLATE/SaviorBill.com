@@ -1,7 +1,7 @@
 ---
 import RepoReleasesView from '../../../../../views/RepoReleasesView.astro';
-import repositories from '../../../../../data/repositories.json';
-import releasesCache from '../../../../../data/releases-cache.json';
+import repositories from '../../../../../content/data/repositories.json';
+import releasesCache from '../../../../../generated/releases-cache.json';
 import { getTotalReleasePages } from '../../../../../utils/releases-pagination';
 
 export function getStaticPaths() {

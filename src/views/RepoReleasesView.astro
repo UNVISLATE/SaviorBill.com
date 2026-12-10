@@ -1,8 +1,8 @@
 ---
 import { marked } from 'marked';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import repositories from '../data/repositories.json';
-import releasesCache from '../data/releases-cache.json';
+import repositories from '../content/data/repositories.json';
+import releasesCache from '../generated/releases-cache.json';
 import { getLocalePath } from '../i18n/ui';
 import { getReleasePageSlice } from '../utils/releases-pagination';
 

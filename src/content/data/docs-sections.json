@@ -1,0 +1,43 @@
+{
+  "sections": [
+    {
+      "id": "getting-started",
+      "order": 10,
+      "sort": "manual",
+      "title": {
+        "ru": "Начало работы",
+        "en": "Getting Started"
+      },
+      "description": {
+        "ru": "Установка, первый запуск и базовая настройка инстанса SaviorBill.",
+        "en": "Install SaviorBill, run it for the first time and configure the basics."
+      }
+    },
+    {
+      "id": "lua",
+      "order": 20,
+      "sort": "manual",
+      "title": {
+        "ru": "Интеграции и Lua",
+        "en": "Integrations & Lua"
+      },
+      "description": {
+        "ru": "Манифест скрипта, контракты жизненного цикла и API песочницы LuaWorker.",
+        "en": "Script manifest, lifecycle contracts and the LuaWorker sandbox API."
+      }
+    },
+    {
+      "id": "sbuisdk",
+      "order": 30,
+      "sort": "manual",
+      "title": {
+        "ru": "Server-Driven UI (sbuiSDK)",
+        "en": "Server-Driven UI (sbuiSDK)"
+      },
+      "description": {
+        "ru": "Декларативные компоненты витрины: формы, QR, копирование и диалоги.",
+        "en": "Declarative storefront components: forms, QR, copy fields and dialogs."
+      }
+    }
+  ]
+}
