@@ -259,17 +259,31 @@
       const stage = document.createElement('div');
       stage.className = 'mermaid-stage transition-transform duration-75 ease-out origin-top-left';
 
+      const skeleton = document.createElement('div');
+      skeleton.className = 'mermaid-skeleton';
+      skeleton.innerHTML =
+        '<div class="mermaid-skeleton-row" style="--w:72%"></div>' +
+        '<div class="mermaid-skeleton-row" style="--w:54%"></div>' +
+        '<div class="mermaid-skeleton-row" style="--w:64%"></div>';
+
+      viewport.appendChild(stage);
+      viewport.appendChild(skeleton);
+      shell.append(controls, viewport);
+      target.replaceWith(shell);
+
       try {
         const { svg } = await mermaid.render(`mermaid-svg-${++renderCounter}`, code);
         stage.innerHTML = svg;
+        skeleton.classList.add('is-hidden');
+        window.setTimeout(() => skeleton.remove(), 200);
+        requestAnimationFrame(() => stage.classList.add('is-ready'));
       } catch (err) {
         console.error('Mermaid render error:', err);
+        skeleton.remove();
+        shell.replaceWith(target);
         target.dataset.mermaidProcessed = '';
         continue;
       }
-
-      viewport.appendChild(stage);
-      shell.append(controls, viewport);
 
       const { zoomBy, reset } = attachPanZoom(viewport, stage, resetBtn);
       zoomOutBtn.addEventListener('click', () => zoomBy(0.85));
@@ -296,7 +310,6 @@
         requestAnimationFrame(() => fitRenderedSvg(stage.querySelector('svg'), viewport, target.dataset.mermaidFit === 'width' ? 'width' : 'both'));
       });
 
-      target.replaceWith(shell);
       fitRenderedSvg(stage.querySelector('svg'), viewport, target.dataset.mermaidFit === 'width' ? 'width' : 'both');
     }
   }
