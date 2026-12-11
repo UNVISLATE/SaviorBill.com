@@ -51,7 +51,7 @@ const items = [
 
 <section class="py-14 relative px-3 sm:px-4">
   <div class="max-w-6xl mx-auto">
-    <div class="mb-10 text-center">
+    <div data-reveal="fade-up" class="mb-10 text-center">
       <h2 class="text-2xl sm:text-3xl font-extrabold text-white dark:text-white light:text-slate-900 tracking-tight mb-2">
         {lang === 'ru' ? 'Для чего подходит SaviorBill' : 'Supported Business Models'}
       </h2>
@@ -64,8 +64,12 @@ const items = [
 
     <!-- Cards Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      {items.map((item) => (
-        <div class="group card-surface p-6 flex flex-col justify-between gap-5 relative overflow-hidden">
+      {items.map((item, index) => (
+        <div
+          data-reveal="fade-up"
+          style={`--reveal-delay: ${Math.min(index, 5) * 60}ms`}
+          class="group card-surface p-6 flex flex-col justify-between gap-5 relative overflow-hidden"
+        >
           <!-- Subtle Top-Right Glow on Hover -->
           <div class="absolute -top-12 -right-12 size-28 rounded-full bg-[#009080]/0 group-hover:bg-[#009080]/15 blur-2xl transition-colors duration-300 pointer-events-none"></div>
 

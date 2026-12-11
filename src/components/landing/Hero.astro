@@ -28,8 +28,7 @@ const latestStable = sbReleases.find((r) => !r.prerelease) || sbReleases[0] || n
     <div class="space-y-3 sm:space-y-4 pointer-events-auto">
       <div class="flex flex-wrap items-center justify-center gap-2">
         <!-- Non-dominant SEO H1 -->
-        <h1 class="badge-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold tracking-tight">
-          <span class="size-1.5 rounded-full bg-[#009080]"></span>
+        <h1 data-reveal="fade-down" data-eager class="badge-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold tracking-tight">
           <span>
             {lang === 'ru'
               ? 'SaviorBill — Self-Hosted платформа биллинга и цифровых продаж'
@@ -49,21 +48,21 @@ const latestStable = sbReleases.find((r) => !r.prerelease) || sbReleases[0] || n
       </div>
 
       <!-- Visually Dominant Slogans -->
-      <p class="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight break-words [overflow-wrap:anywhere]">
+      <p data-reveal="fade-up" data-eager style="--reveal-delay: 60ms" class="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight break-words [overflow-wrap:anywhere]">
         <span class="inline sm:block hero-title-1">{t('hero.title.1')} </span>
         <span class="inline sm:block hero-title-2">{t('hero.title.2')} </span>
         <span class="inline sm:block hero-title-3">{t('hero.title.3')}</span>
       </p>
 
       <!-- Short Subtitle -->
-      <p class="hero-subtitle max-w-2xl mx-auto text-xs sm:text-base leading-relaxed px-1">
+      <p data-reveal="fade-up" data-eager style="--reveal-delay: 120ms" class="hero-subtitle max-w-2xl mx-auto text-xs sm:text-base leading-relaxed px-1">
         {lang === 'ru'
           ? 'Событийно-ориентированный биллинг для VPN, SaaS, хостинга и ключей с изолированной Lua-логикой и Server-Driven UI.'
           : 'Event-driven billing engine for VPN, SaaS, hosting, and digital keys powered by isolated Lua and Server-Driven UI.'}
       </p>
 
       <!-- Terminal & Action Buttons (Centered) -->
-      <div class="w-full max-w-xl mx-auto pt-2">
+      <div data-reveal="fade-up" data-eager style="--reveal-delay: 180ms" class="w-full max-w-xl mx-auto pt-2">
         <TerminalBlock
           client:load
           command="curl -fsSL https://get.saviorbill.com | bash"
@@ -71,7 +70,7 @@ const latestStable = sbReleases.find((r) => !r.prerelease) || sbReleases[0] || n
         />
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <div data-reveal="fade-up" data-eager style="--reveal-delay: 220ms" class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <a
           href={getLocalePath('/docs/quickstart', lang)}
           class="h-10 px-5 rounded-lg bg-[#009080] hover:bg-[#0c5e53] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors shadow-sm"
@@ -102,7 +101,7 @@ const latestStable = sbReleases.find((r) => !r.prerelease) || sbReleases[0] || n
   </div>
 
   <!-- Background Interactive Real Admin Mockup (clickable z-20, docked to bottom-right edge) -->
-  <div class="hero-mockup-wrapper group hidden min-[1380px]:block absolute left-[calc(50%+390px)] min-[1536px]:left-[calc(50%+440px)] right-0 bottom-0 h-[650px] 2xl:h-[700px] z-20 pointer-events-auto overflow-hidden">
+  <div data-reveal="fade-left" data-eager style="--reveal-delay: 160ms" class="hero-mockup-wrapper group hidden min-[1380px]:block absolute left-[calc(50%+390px)] min-[1536px]:left-[calc(50%+440px)] right-0 bottom-0 h-[650px] 2xl:h-[700px] z-20 pointer-events-auto overflow-hidden">
     <div class="w-[940px] 2xl:w-[1020px] h-full shrink-0 opacity-85 group-hover:opacity-100 transition-opacity duration-300">
       <RealAdminMockup client:load />
     </div>
