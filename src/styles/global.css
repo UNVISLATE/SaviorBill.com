@@ -777,13 +777,15 @@ html.light .article-content :not(pre) > code {
 .article-content pre {
   background-color: oklch(0.12 0 0) !important;
   border-radius: 0.875rem;
-  padding: 1.25rem 1.5rem;
+  padding: 1.25rem 3.5rem 1.25rem 1.5rem;
   margin-top: 1.5rem;
   margin-bottom: 2rem;
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid oklch(1 0 0 / 6%);
+  box-shadow: 0 10px 30px -24px rgba(0, 0, 0, 0.8);
 }
 
 .article-content pre code {
@@ -1321,16 +1323,21 @@ html.light .card-surface ul li span {
 
 .heading-anchor .heading-anchor-check {
   display: none;
-  font-size: 0.85rem;
-  font-weight: 700;
+  align-items: center;
+  justify-content: center;
 }
 
-.heading-anchor.is-copied svg {
+.heading-anchor .heading-anchor-check svg {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.heading-anchor.is-copied > svg {
   display: none;
 }
 
 .heading-anchor.is-copied .heading-anchor-check {
-  display: inline;
+  display: inline-flex;
 }
 
 .article-quote-tooltip {
@@ -1463,5 +1470,147 @@ html.light .toc-children {
   [data-reveal] {
     --reveal-distance: 10px;
   }
+}
+
+/* 10. Mermaid skeleton, graph fade and roadmap-specific polish */
+.mermaid-stage {
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.075s ease-out;
+}
+
+.mermaid-stage.is-ready {
+  opacity: 1;
+}
+
+.mermaid-skeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  pointer-events: none;
+}
+
+.mermaid-skeleton-row {
+  width: var(--w, 60%);
+  height: 2.75rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(
+    90deg,
+    oklch(0.18 0 0) 25%,
+    oklch(0.24 0 0) 37%,
+    oklch(0.18 0 0) 63%
+  );
+  background-size: 400% 100%;
+  animation: mermaid-shimmer 1.4s ease infinite;
+}
+
+.mermaid-skeleton.is-hidden {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+@keyframes mermaid-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+#roadmap-panel-graph:not(.hidden) {
+  animation: roadmap-graph-in 0.3s ease-out;
+}
+
+@keyframes roadmap-graph-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#roadmap-panel-graph .mermaid-interactive-shell {
+  box-shadow: none !important;
+}
+
+#roadmap-panel-graph .mermaid-stage svg .node rect,
+#roadmap-panel-graph .mermaid-stage svg .node polygon,
+#roadmap-panel-graph .mermaid-stage svg .node path,
+#roadmap-panel-graph .mermaid-stage svg .node circle {
+  filter: none !important;
+}
+
+/* 11. Code blocks and blog cards */
+.code-block-wrap {
+  position: relative;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.55rem;
+  border: 1px solid oklch(1 0 0 / 10%);
+  background: oklch(0.18 0 0 / 90%);
+  color: oklch(0.72 0 0);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.code-copy-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.code-copy-btn:hover {
+  color: #ffffff;
+  border-color: rgba(0, 144, 128, 0.55);
+  background: oklch(0.24 0 0 / 95%);
+}
+
+.code-copy-btn.is-copied {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+html.light .code-copy-btn {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: rgba(255, 255, 255, 0.9);
+  color: #64748b;
+}
+
+html.light .code-copy-btn:hover {
+  color: #0f172a;
+  border-color: rgba(0, 144, 128, 0.5);
+}
+
+.blog-card {
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.45s ease,
+    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .blog-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.75);
+  }
+}
+
+html.light .blog-card:hover {
+  box-shadow: 0 18px 36px -24px rgba(15, 23, 42, 0.22);
 }
 

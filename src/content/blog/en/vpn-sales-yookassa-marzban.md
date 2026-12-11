@@ -27,21 +27,16 @@ In this tutorial, we will configure an end-to-end automated VPN storefront power
 
 The automated pipeline operates on isolated micro-contracts:
 
-```
-[Customer] 
-     │ 1. Select plan in storefront
-     ▼
-[SaviorBill Core] ─── 2. Create invoice ───► [YooKassa API]
-     │                                            │
-     │ 3. Instant Webhook                         ▼
-     │◄────────────────────────────────── [Customer completes payment]
-     │
-     ▼ 4. Dispatch task to LuaWorker
-[LuaWorker] ──────── 5. REST API: POST /api/user ───► [Marzban Panel]
-     │                                                     │
-     │ 6. Return subscription_url + QR                     │ 7. Node provisioned
-     ▼                                                     ▼
-[Customer Dashboard] ◄──── Live VLESS Key & Liquid QR Code for Happ / v2rayN
+```mermaid
+flowchart TD
+  buyer["Customer"] -->|1. Select plan| core["SaviorBill Core"]
+  core -->|2. Create invoice| yookassa["YooKassa API"]
+  yookassa -->|3. Payment via SBP| buyer
+  yookassa -->|Webhook| core
+  core -->|4. Dispatch task| lua["LuaWorker · Lua 5.4"]
+  lua -->|5. POST /api/user| panel["Marzban Panel"]
+  panel -->|6. subscription_url + QR| lua
+  lua -->|7. VLESS key & QR| dashboard["Customer dashboard"]
 ```
 
 Because execution is encapsulated within `LuaWorker`, the core platform remains ultra-responsive. Even if an external node or API experiences downtime, only that specific isolated task is retried—never affecting billing operations.

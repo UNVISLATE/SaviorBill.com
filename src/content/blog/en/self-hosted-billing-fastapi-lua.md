@@ -38,6 +38,15 @@ We decided to build a clean-slate modern stack: **Python 3.12, FastAPI, PostgreS
 
 Instead of installing heavy plugins directly into the server, all integrations execute in **LuaWorker** via Valkey Streams.
 
+```mermaid
+flowchart LR
+  client["Client request"] --> core["BillingCore · FastAPI"]
+  core <-->|Transactions & balance| pg[("PostgreSQL")]
+  core -->|Valkey Streams · ctx| lua["LuaWorker · Lua 5.4 Sandbox"]
+  lua -->|API| external["WireGuard / Proxmox / YooKassa"]
+  lua -->|public, private, state, expires_at| core
+```
+
 A service script simply implements deterministic action hooks:
 
 ```lua

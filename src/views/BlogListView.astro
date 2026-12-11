@@ -107,7 +107,7 @@ function pageHref(p: number) {
             data-search-text={`${featuredPost.data.title} ${featuredPost.data.description} ${(featuredPost.data.tags || []).join(' ')}`.toLowerCase()}
             data-reveal="fade-up"
             data-eager
-            class="group card-interactive block rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl"
+            class="group card-interactive blog-card block rounded-2xl overflow-hidden"
           >
             <div class="grid grid-cols-1 md:grid-cols-12 items-stretch">
               <!-- Left Cover (cols 1..5), flush with the card edge -->
@@ -115,7 +115,7 @@ function pageHref(p: number) {
                 <img
                   src={coverImg}
                   alt={featuredPost.data.title}
-                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.01]"
                   loading="eager"
                   decoding="async"
                 />
@@ -186,14 +186,14 @@ function pageHref(p: number) {
                 data-search-text={`${post.data.title} ${post.data.description} ${(post.data.tags || []).join(' ')}`.toLowerCase()}
                 data-reveal="fade-up"
                 style={`--reveal-delay: ${Math.min(index + 1, 6) * 60}ms`}
-                class="group card-interactive flex flex-col overflow-hidden rounded-xl transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+                class="group card-interactive blog-card flex flex-col overflow-hidden rounded-xl"
               >
                 <!-- Cover Image (16:9), flush with the card edge -->
                 <div class="aspect-video w-full overflow-hidden bg-[oklch(0.14_0_0)] relative">
                   <img
                     src={coverImg}
                     alt={post.data.title}
-                    class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.01]"
                     loading="lazy"
                     decoding="async"
                   />
@@ -395,3 +395,4 @@ function pageHref(p: number) {
     document.addEventListener('astro:after-swap', setupBlog);
   })();
 </script>
+

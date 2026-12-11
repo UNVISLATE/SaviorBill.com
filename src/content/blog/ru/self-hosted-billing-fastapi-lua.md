@@ -32,17 +32,13 @@ faq:
 
 Вся внешняя деятельность — создание серверов, генерация VPN-конфигов, проверка платежей эквайрингов — вынесена в изолированный сервис **LuaWorker** (Lua 5.4). Связь между ними происходит асинхронно через шину задач **Valkey Streams**.
 
-```text
-[Клиентский запрос]
-       │
-       ▼
- [BillingCore (FastAPI)] ──(Транзакции & Баланс)──► [PostgreSQL]
-       │
-       ▼ (Valkey Streams: задача с контрактом ctx)
- [LuaWorker (Lua 5.4 Sandbox)]
-       │
-       ├─► Запрос к внешнему API (WireGuard / Proxmox / ЮKassa)
-       └─► Возврат: { public, private, state, expires_at }
+```mermaid
+flowchart LR
+  client["Клиентский запрос"] --> core["BillingCore · FastAPI"]
+  core <-->|Транзакции и баланс| pg[("PostgreSQL")]
+  core -->|Valkey Streams · ctx| lua["LuaWorker · Lua 5.4 Sandbox"]
+  lua -->|API| external["WireGuard / Proxmox / ЮKassa"]
+  lua -->|public, private, state, expires_at| core
 ```
 
 Если внешний сервис зависнет, вернет 500 ошибку или упадет — ядро биллинга продолжит работать стабильно и штатно обработает ретрай.

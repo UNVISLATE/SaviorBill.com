@@ -27,21 +27,16 @@ faq:
 
 Схема автоматизации построена на микро-контрактах:
 
-```
-[Покупатель] 
-     │ 1. Выбор тарифа в витрине
-     ▼
-[SaviorBill Core] ─── 2. Создание инвойса ───► [ЮKassa API]
-     │                                              │
-     │ 3. Моментальный Webhook                      ▼
-     │◄─────────────────────────────────── [Покупатель оплачивает через СБП]
-     │
-     ▼ 4. Запуск задачи в LuaWorker
-[LuaWorker] ──────── 5. REST API: POST /api/user ───► [Панель Marzban]
-     │                                                     │
-     │ 6. Возврат subscription_url + QR                     │ 7. Нода готова
-     ▼                                                     ▼
-[Личный кабинет покупателя] ◄──── Готовый VLESS-ключ и QR-код для Happ / v2rayN
+```mermaid
+flowchart TD
+  buyer["Покупатель"] -->|1. Выбор тарифа| core["SaviorBill Core"]
+  core -->|2. Создание инвойса| yookassa["ЮKassa API"]
+  yookassa -->|3. Оплата через СБП| buyer
+  yookassa -->|Webhook| core
+  core -->|4. Задача в LuaWorker| lua["LuaWorker · Lua 5.4"]
+  lua -->|5. POST /api/user| panel["Панель Marzban"]
+  panel -->|6. subscription_url + QR| lua
+  lua -->|7. VLESS-ключ и QR| cabinet["Личный кабинет покупателя"]
 ```
 
 Благодаря изоляции логики в `LuaWorker` ядро платформы остаётся сверхбыстрым, а при сбое внешней панели Marzban упадет только конкретная изолированная транзакция, а не весь биллинг.
