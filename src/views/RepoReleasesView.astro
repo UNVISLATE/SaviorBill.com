@@ -131,7 +131,7 @@ function pageHref(p: number) {
       </div>
 
       <!-- Repository Header Card (static, no hover lift) -->
-      <div class="rounded-2xl bg-[oklch(0.19_0_0)] light:bg-white shadow-xl p-6 sm:p-8 space-y-4">
+      <div data-reveal="fade-up" data-eager class="rounded-2xl bg-[oklch(0.19_0_0)] light:bg-white shadow-xl p-6 sm:p-8 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center gap-2">
@@ -209,7 +209,7 @@ function pageHref(p: number) {
             const detailUrl = getLocalePath(`/releases/${repoConfig.id}/${featured.tagName}`, lang);
 
             return (
-              <article class="relative group card-interactive rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-300">
+              <article data-reveal="fade-up" class="relative group card-interactive rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-300">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[oklch(1_0_0/6%)]">
                   <div class="space-y-1.5">
                     <div class="flex flex-wrap items-center gap-2">
@@ -284,7 +284,7 @@ function pageHref(p: number) {
           <!-- Compact 3-Column Releases Grid -->
           {gridItems.length > 0 && (
             <div id="releases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {gridItems.map((rel) => {
+              {gridItems.map((rel, index) => {
                 const isLatest = rel.id === latestStableId;
                 const preview = toPlainPreview(rel.body, 140);
                 const detailUrl = getLocalePath(`/releases/${repoConfig.id}/${rel.tagName}`, lang);
@@ -294,6 +294,8 @@ function pageHref(p: number) {
                 return (
                   <a
                     href={detailUrl}
+                    data-reveal="fade-up"
+                    style={`--reveal-delay: ${Math.min(index, 5) * 60}ms`}
                     class="group card-interactive flex flex-col justify-between rounded-2xl p-5 transition-all duration-300"
                   >
                     <div class="space-y-3">

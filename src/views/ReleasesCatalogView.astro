@@ -65,7 +65,7 @@ function formatDate(iso: string | undefined) {
     <div class="max-w-6xl mx-auto space-y-10">
 
       <!-- Top Title Group -->
-      <div class="text-center max-w-2xl mx-auto space-y-3">
+      <div data-reveal="fade-up" data-eager class="text-center max-w-2xl mx-auto space-y-3">
         <div class="badge-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold">
           GitHub Releases
         </div>
@@ -80,9 +80,11 @@ function formatDate(iso: string | undefined) {
       <!-- Featured Full-Width Repositories (e.g. SaviorBill) -->
       {featuredRepos.length > 0 && (
         <div class="space-y-5">
-          {featuredRepos.map((repo) => (
+          {featuredRepos.map((repo, index) => (
             <a
               href={getLocalePath(`/releases/${repo.id}`, lang)}
+              data-reveal="fade-up"
+              style={`--reveal-delay: ${Math.min(index, 5) * 60}ms`}
               class="group card-interactive block w-full rounded-2xl p-6 sm:p-8 transition-all duration-300"
             >
               <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
@@ -161,9 +163,11 @@ function formatDate(iso: string | undefined) {
       <!-- Secondary Repositories Grid -->
       {otherRepos.length > 0 && (
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {otherRepos.map((repo) => (
+          {otherRepos.map((repo, index) => (
             <a
               href={getLocalePath(`/releases/${repo.id}`, lang)}
+              data-reveal="fade-up"
+              style={`--reveal-delay: ${Math.min(index, 5) * 60}ms`}
               class="group card-interactive flex flex-col justify-between rounded-2xl p-6 transition-all duration-300"
             >
               <div class="space-y-3">
