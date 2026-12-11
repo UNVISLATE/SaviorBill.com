@@ -1,0 +1,88 @@
+<script is:inline>
+  (function () {
+    const LANG = document.documentElement.lang === 'en' ? 'en' : 'ru';
+    const COPY_LABEL = LANG === 'ru' ? 'Скопировать код' : 'Copy code';
+    const COPY_ICON =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
+    const CHECK_ICON =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"></path></svg>';
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(
+          () => true,
+          () => false
+        );
+      }
+      try {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        return Promise.resolve(ok);
+      } catch {
+        return Promise.resolve(false);
+      }
+    }
+
+    function enhanceCodeBlocks() {
+      document.querySelectorAll('.code-block-wrap').forEach((wrapper) => {
+        const shell = wrapper.querySelector(':scope > .mermaid-interactive-shell');
+        if (shell) wrapper.replaceWith(shell);
+      });
+
+      document.querySelectorAll('.article-content pre').forEach((pre) => {
+        if (pre.dataset.codeCopyBound) return;
+        const code = pre.querySelector('code');
+        if (!code) return;
+        if (
+          code.classList.contains('language-mermaid') ||
+          pre.classList.contains('language-mermaid') ||
+          pre.dataset.language === 'mermaid' ||
+          code.dataset.language === 'mermaid' ||
+          code.classList.contains('mermaid')
+        ) {
+          return;
+        }
+        if (pre.closest('[data-no-code-copy]')) return;
+
+        pre.dataset.codeCopyBound = 'true';
+        pre.classList.add('code-block');
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrap';
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'code-copy-btn';
+        button.innerHTML = COPY_ICON;
+        button.title = COPY_LABEL;
+        button.setAttribute('aria-label', COPY_LABEL);
+
+        button.addEventListener('click', async () => {
+          const ok = await copyText(code.innerText);
+          if (!ok) return;
+          button.innerHTML = CHECK_ICON;
+          button.classList.add('is-copied');
+          window.setTimeout(() => {
+            button.innerHTML = COPY_ICON;
+            button.classList.remove('is-copied');
+          }, 1500);
+        });
+
+        wrapper.appendChild(button);
+      });
+    }
+
+    enhanceCodeBlocks();
+    document.addEventListener('astro:page-load', enhanceCodeBlocks);
+    document.addEventListener('astro:after-swap', enhanceCodeBlocks);
+  })();
+</script>

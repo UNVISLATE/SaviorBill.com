@@ -122,8 +122,11 @@ const pageDescription = `Просмотр исходного файла ${filena
             data-code={fileContent}
             class="h-9 px-3.5 rounded-lg bg-[#009080] hover:bg-[#0c5e53] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer"
           >
-            <svg class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg id="copy-btn-icon" class="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+            </svg>
+            <svg id="copy-btn-check" class="hidden size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7" />
             </svg>
             <span id="copy-btn-text">{lang === 'ru' ? 'Скопировать' : 'Copy'}</span>
           </button>
@@ -132,7 +135,7 @@ const pageDescription = `Просмотр исходного файла ${filena
 
       <!-- Code Viewer Block -->
       <div class="card-surface p-0 overflow-hidden rounded-xl border border-[oklch(1_0_0/6%)]">
-        <div class="article-content max-w-full p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed" set:html={highlightedHtml} />
+        <div class="article-content max-w-full p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed" data-no-code-copy set:html={highlightedHtml} />
       </div>
 
     </div>
@@ -144,14 +147,20 @@ const pageDescription = `Просмотр исходного файла ${filena
     function bindCopy() {
       const btn = document.getElementById('copy-code-btn');
       const textSpan = document.getElementById('copy-btn-text');
-      if (btn && textSpan) {
+      const icon = document.getElementById('copy-btn-icon');
+      const check = document.getElementById('copy-btn-check');
+      if (btn && textSpan && !btn.dataset.bound) {
+        btn.dataset.bound = 'true';
         btn.addEventListener('click', () => {
           const code = btn.getAttribute('data-code');
           if (code) {
             navigator.clipboard.writeText(code).then(() => {
-              const orig = textSpan.textContent;
-              textSpan.textContent = '✓ Скопировано!';
-              setTimeout(() => { textSpan.textContent = orig; }, 1500);
+              icon?.classList.add('hidden');
+              check?.classList.remove('hidden');
+              setTimeout(() => {
+                icon?.classList.remove('hidden');
+                check?.classList.add('hidden');
+              }, 1500);
             });
           }
         });

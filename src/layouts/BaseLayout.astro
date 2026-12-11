@@ -7,6 +7,7 @@ import AmbientBackground from '../components/common/AmbientBackground.astro';
 import CurtainTransition from '../components/common/CurtainTransition.astro';
 import MermaidEnhancer from '../components/common/MermaidEnhancer.astro';
 import RevealOnScroll from '../components/common/RevealOnScroll.astro';
+import CodeBlocks from '../components/common/CodeBlocks.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -92,5 +93,6 @@ const { title, description, lang = 'ru', jsonLd, type = 'website', image } = Ast
     <Footer lang={lang} />
     <MermaidEnhancer />
     <RevealOnScroll />
+    <CodeBlocks />
   </body>
 </html>
