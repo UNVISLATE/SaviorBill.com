@@ -13,8 +13,8 @@
         "en": "v0.2.5 — Lifecycle & Fixes"
       },
       "summary": {
-        "ru": "Управление жизненным циклом услуг (вошло в v0.2.5-rc.1) и точечные исправления к стабильному релизу.",
-        "en": "Service lifecycle features (shipped in v0.2.5-rc.1) plus targeted fixes for the stable release."
+        "ru": "Управление жизненным циклом услуг (вошло в v0.2.5-rc.1), исправления ServicePatch/TLS/GET-callback/HA и постоянный проход по багам к стабильному релизу.",
+        "en": "Service lifecycle features (shipped in v0.2.5-rc.1), ServicePatch/TLS/GET-callback/HA fixes, and an ongoing bug-hunt toward the stable release."
       }
     },
     {
@@ -25,8 +25,8 @@
         "en": "SB Cloud & Marketplace"
       },
       "summary": {
-        "ru": "Маркетплейс скриптов, плагинов и т.п",
-        "en": "Marketplace for scripts, plugins, etc."
+        "ru": "SB Cloud, маркетплейс и сопутствующие улучшения, включая режим вайтлиста email.",
+        "en": "SB Cloud, marketplace and related improvements, including email whitelist mode."
       }
     },
     {
@@ -56,7 +56,7 @@
     {
       "id": "service-patch-settings-reset",
       "milestone": "v0.2.5",
-      "status": "in_progress",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -64,14 +64,14 @@
         "en": "Service PATCH no longer resets settings"
       },
       "description": {
-        "ru": "Валидатор ServicePatch присваивал поле settings, из-за чего оно считалось переданным, и PATCH без settings сбрасывал настройки услуги. Исправление: валидация через field_validator и регрессионный тест.",
-        "en": "The ServicePatch validator assigned the settings field, marking it as provided, so a PATCH without settings wiped the service settings. Fix: validate through a field_validator and add a regression test."
+        "ru": "Валидатор ServicePatch теперь нормализует settings только при явной передаче поля. PATCH без settings сохраняет настройки; значения null и {} сохраняют прежнюю семантику. Добавлены регрессионные тесты на частичный PATCH и ServiceMngr.update.",
+        "en": "The ServicePatch validator no longer marks settings as provided when the field is absent: normalization runs only when it is explicitly sent. A PATCH without settings preserves stored settings; null and {} keep their previous semantics. Regression tests cover partial PATCH and ServiceMngr.update."
       }
     },
     {
       "id": "payment-callback-get",
       "milestone": "v0.2.5",
-      "status": "in_progress",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -79,14 +79,14 @@
         "en": "GET support for payment provider callbacks"
       },
       "description": {
-        "ru": "Разрешить провайдерам, которые присылают уведомления GET-запросом, использовать общий /api/v1/callback/payment/{provider} вместо отдельных роутов-обходов. Разрешённые методы задаются конфигурацией провайдера; проверка подписи и статуса остаётся в Lua-скрипте.",
-        "en": "Allow providers that send notifications via GET to use the shared /api/v1/callback/payment/{provider} instead of ad-hoc routes. Allowed methods come from the provider configuration; signature and status checks stay in the Lua script."
+        "ru": "Общий endpoint /api/v1/callback/payment/{provider} принимает GET и POST. GET-параметры доступны в ctx.request.query, POST — в ctx.request.body; demo-скрипт и документация обновлены. Ответ пока всегда JSON Payment; provider-specific acknowledgement (например, text/plain success) не реализован.",
+        "en": "The shared /api/v1/callback/payment/{provider} endpoint accepts GET and POST. GET parameters are available in ctx.request.query, POST in ctx.request.body; the demo script and docs are updated. The response is still always JSON Payment; provider-specific acknowledgement (e.g. text/plain success) is not implemented yet."
       }
     },
     {
       "id": "tls-verification",
       "milestone": "v0.2.5",
-      "status": "in_progress",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "breaking": true,
@@ -95,8 +95,23 @@
         "en": "TLS certificate and hostname verification in Lua HTTP"
       },
       "description": {
-        "ru": "Включить проверку цепочки сертификата и совпадения hostname для всех HTTPS-вызовов из LuaWorker (платежи, панели, вебхуки), с поддержкой приватных CA через LUA_HTTP_CAFILE и явным opt-out для dev. Требует ca-certificates в образе и тестов на несовпадение hostname.",
-        "en": "Enable certificate chain and hostname verification for all HTTPS calls from LuaWorker (payments, panels, webhooks), with private CA support via LUA_HTTP_CAFILE and an explicit dev opt-out. Requires ca-certificates in the image and negative hostname tests."
+        "ru": "Все HTTPS-вызовы LuaWorker проверяют цепочку сертификата и hostname до отправки HTTP-запроса. Добавлены LUA_HTTP_CAFILE, явный LUA_HTTP_TLS_VERIFY=0 для dev, fail-closed при ошибке CA и offline TLS-тесты (trusted/wrong SAN/unknown CA/missing CA/opt-out).",
+        "en": "All LuaWorker HTTPS calls verify the certificate chain and hostname before sending the HTTP request. Added LUA_HTTP_CAFILE, an explicit LUA_HTTP_TLS_VERIFY=0 dev opt-out, fail-closed CA errors, and offline TLS tests (trusted/wrong SAN/unknown CA/missing CA/opt-out)."
+      }
+    },
+    {
+      "id": "referral-clawback",
+      "milestone": "v0.2.5",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Отзыв реферального бонуса при возврате",
+        "en": "Referral bonus clawback on refund"
+      },
+      "description": {
+        "ru": "При возврате платежа отзывать ранее начисленный реферальный бонус с баланса реферера: не уводить баланс в минус, фиксировать shortfall и писать аудит. Нужны тесты на частичный возврат, уже потраченный бонус и повторный refund.",
+        "en": "When a payment is refunded, claw back the referral bonus credited to the referrer: never push the balance below zero, record any shortfall and write an audit entry. Tests cover partial refunds, already-spent bonuses and repeated refunds."
       }
     },
     {
@@ -244,6 +259,21 @@
       }
     },
     {
+      "id": "bugfix-pass",
+      "milestone": "v0.2.5",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Постоянный проход по багам и регрессиям",
+        "en": "Ongoing bug hunt and regression fixes"
+      },
+      "description": {
+        "ru": "Регулярный аудит кода и исправление найденных багов с регрессионными тестами: частичные PATCH, фоновые задачи и HA, платёжная идемпотентность, CI/линтеры и другие точечные проблемы. Каждое исправление — отдельным коммитом.",
+        "en": "Regular code audits and fixes with regression tests: partial PATCH, background jobs and HA, payment idempotency, CI/linters and other targeted issues. Each fix lands as a separate commit."
+      }
+    },
+    {
       "id": "cloud-marketplace",
       "milestone": "v0.3.0",
       "status": "in_progress",
@@ -304,7 +334,7 @@
     },
     {
       "id": "email-domain-whitelist",
-      "milestone": "planned",
+      "milestone": "v0.3.0",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -313,8 +343,8 @@
         "en": "Email domain whitelist mode"
       },
       "description": {
-        "ru": "Сейчас есть только блокировка доменов (blacklist). Добавить режим вайтлиста: разрешать регистрацию и гостевые заказы только с указанных доменов, со своим списком и управлением из админки.",
-        "en": "Currently only domain blocking (blacklist) exists. Add a whitelist mode: allow registration and guest checkout only from listed domains, with its own list managed in the admin panel."
+        "ru": "Сейчас есть только блокировка доменов (blacklist). Добавить режим вайтлиста: разрешать регистрацию, смену email и гостевые заказы только с указанных доменов, со своим списком и управлением из админки. Проверять все пути создания аккаунта и решить exact-domain vs suffix.",
+        "en": "Currently only domain blocking (blacklist) exists. Add a whitelist mode: allow registration, email changes and guest checkout only from listed domains, with its own list managed in the admin panel. Cover all account-creation paths and decide exact-domain vs suffix matching."
       }
     },
     {
@@ -330,6 +360,22 @@
       "description": {
         "ru": "Идея: набор нативных проверок, которые выполняются до действия и могут его отклонить — лимиты по IP/ASN, домены email, бан-листы, капча. В отличие от триггеров (после события) и Lua (очередь, не реалтайм), проверки должны быть быстрыми и встроенными в ядро, с понятной политикой при сбое. Пока не проработано: точки применения, бюджет времени, fail-open/fail-closed и роль плагинов.",
         "en": "Idea: a set of native checks that run before an action and can reject it — IP/ASN limits, email domains, ban lists, captcha. Unlike triggers (post-event) and Lua (queued, not real-time), these checks must be fast and built into the core, with a clear failure policy. Not yet designed: checkpoints, time budget, fail-open/fail-closed and the role of plugins."
+      }
+    },
+    {
+      "id": "lua-callback-response",
+      "milestone": "ideas",
+      "status": "research",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "dependsOn": ["payment-callback-get"],
+      "title": {
+        "ru": "HTTP-ответ callback из Lua",
+        "en": "Lua-defined callback response"
+      },
+      "description": {
+        "ru": "По умолчанию callback отвечает JSON Payment. Для провайдеров, которым нужен свой ack (например, text/plain success), разрешить Lua возвращать private.response = { status, content_type, body, headers? } только для action=callback. Нужны allowlist content-type/headers, лимит тела, защита от CRLF/header-инъекций, no-store и обратная совместимость. Альтернатива — статический callback_response в настройках провайдера; заодно можно задавать допустимые HTTP-методы на уровне провайдера.",
+        "en": "Callbacks currently return JSON Payment by default. For providers that require a custom acknowledgement (e.g. text/plain success), allow Lua to return private.response = { status, content_type, body, headers? } for action=callback only. Requires content-type/header allowlists, a body size limit, CRLF/header-injection protection, no-store and backward compatibility. A static callback_response provider setting is an alternative; per-provider allowed HTTP methods can be added at the same time."
       }
     },
     {
