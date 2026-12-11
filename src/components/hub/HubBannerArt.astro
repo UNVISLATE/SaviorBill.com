@@ -70,19 +70,26 @@ const anchorRight = compact ? 40 : 48;
 const anchorBottom = compact ? 64 : 96;
 const anchorCenterRight = anchorSize / 2 - anchorRight;
 const anchorCenterBottom = anchorSize / 2 - anchorBottom;
+// Offsets are authored against the compact outline and scale with it, so the
+// logo sits at the same point relative to the animation on every banner size.
+const anchorScale = anchorSize / 224;
 
 const logoAnchor: 'outline' | 'banner' =
   resolvedLogo?.anchor ?? (resolvedPattern === 'outline' ? 'outline' : 'banner');
 const logoOpacity = resolvedLogo?.opacity ?? 1;
 const logoRotate = resolvedLogo?.rotate ?? -12;
-const logoSize = resolvedLogo?.size ?? '19%';
+const logoSize = resolvedLogo?.size ?? '31.25%';
+const logoWidth =
+  logoAnchor === 'outline'
+    ? `${(anchorSize * (Number.parseFloat(logoSize) || 31.25)) / 100}px`
+    : logoSize;
 
 const logoStyle = resolvedLogo
   ? logoAnchor === 'outline'
-    ? `right:${anchorCenterRight - (resolvedLogo.offsetX ?? 0)}px;bottom:${
-        anchorCenterBottom + (resolvedLogo.offsetY ?? 60)
-      }px;width:${logoSize};transform:translate(50%,50%) rotate(${logoRotate}deg);opacity:${logoOpacity};`
-    : `left:${resolvedLogo.x ?? '74%'};top:${resolvedLogo.y ?? '60%'};width:${logoSize};transform:translate(-50%,-50%) rotate(${logoRotate}deg);opacity:${logoOpacity};`
+    ? `right:${anchorCenterRight - (resolvedLogo.offsetX ?? 0) * anchorScale}px;bottom:${
+        anchorCenterBottom + (resolvedLogo.offsetY ?? 60) * anchorScale
+      }px;width:${logoWidth};transform:translate(50%,50%) rotate(${logoRotate}deg);opacity:${logoOpacity};`
+    : `left:${resolvedLogo.x ?? '74%'};top:${resolvedLogo.y ?? '60%'};width:${logoWidth};transform:translate(-50%,-50%) rotate(${logoRotate}deg);opacity:${logoOpacity};`
   : '';
 
 const clipId = `hub-diamond-${Math.random().toString(36).slice(2, 9)}`;

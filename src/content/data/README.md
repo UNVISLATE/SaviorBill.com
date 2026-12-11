@@ -36,15 +36,16 @@ Generated data (for example `releases-cache.json`) lives in `src/generated/` and
   "anchor": "outline",
   "offsetX": 0,
   "offsetY": 60,
-  "size": "19%",
+  "size": "31.25%",
   "rotate": -12,
   "opacity": 1
 }
 ```
 
-- `anchor: "outline"` positions the logo from the animated outline logo, so compact cards and the detail page stay consistent. `offsetX` is positive to the right, `offsetY` is positive upwards.
+- `anchor: "outline"` positions the logo from the animated outline logo, so compact cards and the detail page stay consistent. `offsetX` is positive to the right, `offsetY` is positive upwards. Offsets are authored for the compact outline and scale with it on larger banners.
 - `anchor: "banner"` uses `x`/`y` percentages of the banner (defaults `74%`/`60%`).
-- Defaults: `anchor` is `outline` for the outline pattern and `banner` otherwise; `size=19%`, `rotate=-12`, `opacity=1`; outline offsets default to `0px`/`60px`.
+- Defaults: `anchor` is `outline` for the outline pattern and `banner` otherwise; `size=31.25%`, `rotate=-12`, `opacity=1`; outline offsets default to `0px`/`60px`.
+- For `anchor: "outline"`, `size` is a percentage of the animated outline; for `anchor: "banner"` it is a percentage of the banner width.
 - The logo is rendered without a backing plate.
 
 To add a new pattern, extend the `BannerPattern` union in `src/components/hub/HubBannerArt.astro` and add a matching markup branch. The old `loader` value is kept as an alias for `outline`.
