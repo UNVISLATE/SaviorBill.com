@@ -137,6 +137,19 @@
     let isTransitionActive = false;
     let animFrame = null;
 
+    function hideCurtainNow() {
+      const wrapper = document.getElementById('lunoweb-curve-wrapper');
+      if (!wrapper) return;
+      wrapper.style.display = 'none';
+      wrapper.style.pointerEvents = 'none';
+      document.documentElement.removeAttribute('data-curtain-active');
+      isTransitionActive = false;
+      if (animFrame) {
+        cancelAnimationFrame(animFrame);
+        animFrame = null;
+      }
+    }
+
     // 1. Enter Phase: Triggered before page navigation swap
     document.addEventListener('astro:before-preparation', (event) => {
       const wrapper = document.getElementById('lunoweb-curve-wrapper');
@@ -159,6 +172,9 @@
       if (fromSec !== toSec && validRoots.includes(fromSec) && validRoots.includes(toSec)) {
         isTransitionActive = true;
         document.documentElement.setAttribute('data-curtain-active', 'true');
+        window.setTimeout(() => {
+          if (isTransitionActive) hideCurtainNow();
+        }, 5000);
 
         const width = window.innerWidth;
         const height = window.innerHeight;
@@ -236,12 +252,17 @@
           // Allow Astro to swap DOM behind covered screen
           await originalLoader();
         };
+      } else {
+        hideCurtainNow();
       }
     });
 
     // 2. Exit Phase: Immediately after new DOM is swapped behind the curtain
     document.addEventListener('astro:after-swap', () => {
-      if (!isTransitionActive) return;
+      if (!isTransitionActive) {
+        hideCurtainNow();
+        return;
+      }
 
       const wrapper = document.getElementById('lunoweb-curve-wrapper');
       const svg = document.getElementById('lunoweb-curve-svg');
@@ -288,15 +309,32 @@
             animFrame = requestAnimationFrame(exitFrame);
           } else {
             // Clean up when animation finishes
-            wrapper.style.display = 'none';
-            wrapper.style.pointerEvents = 'none';
-            document.documentElement.removeAttribute('data-curtain-active');
-            isTransitionActive = false;
+            hideCurtainNow();
           }
         }
 
         animFrame = requestAnimationFrame(exitFrame);
       });
+    });
+
+    // Browser back/forward can restore the page from bfcache with the curtain
+    // still visible; reset it unconditionally in that case.
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) hideCurtainNow();
+    });
+
+    // If a navigation is cancelled or the router misses after-swap, do not
+    // leave the user behind a frozen curtain.
+    window.addEventListener('popstate', () => {
+      window.setTimeout(() => {
+        if (isTransitionActive) hideCurtainNow();
+      }, 1200);
+    });
+
+    document.addEventListener('astro:page-load', () => {
+      window.setTimeout(() => {
+        if (isTransitionActive) hideCurtainNow();
+      }, 1400);
     });
   })();
 </script>
