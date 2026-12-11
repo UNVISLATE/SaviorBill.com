@@ -102,7 +102,7 @@
     {
       "id": "referral-clawback",
       "milestone": "v0.2.5",
-      "status": "planned",
+      "status": "in_progress",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -265,12 +265,12 @@
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
-        "ru": "Постоянный проход по багам и регрессиям",
-        "en": "Ongoing bug hunt and regression fixes"
+        "ru": "Багфиксы",
+        "en": "Bugfixes"
       },
       "description": {
-        "ru": "Регулярный аудит кода и исправление найденных багов с регрессионными тестами: частичные PATCH, фоновые задачи и HA, платёжная идемпотентность, CI/линтеры и другие точечные проблемы. Каждое исправление — отдельным коммитом.",
-        "en": "Regular code audits and fixes with regression tests: partial PATCH, background jobs and HA, payment idempotency, CI/linters and other targeted issues. Each fix lands as a separate commit."
+        "ru": "частичные PATCH, фоновые задачи и HA, платёжная идемпотентность, CI/линтеры и другие точечные проблемы.",
+        "en": "partial PATCH, background jobs and HA, payment idempotency, CI/linters and other targeted issues."
       }
     },
     {
