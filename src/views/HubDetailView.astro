@@ -279,9 +279,9 @@ const jsonLd = {
           const cmd = cmdBtn.getAttribute('data-cmd');
           if (cmd) {
             navigator.clipboard.writeText(cmd).then(() => {
-              const orig = cmdBtn.textContent;
-              cmdBtn.textContent = '✓ OK';
-              setTimeout(() => { cmdBtn.textContent = orig; }, 1500);
+              const orig = cmdBtn.innerHTML;
+              cmdBtn.innerHTML = '<svg class="inline size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M5 13l4 4L19 7"></path></svg> OK';
+              setTimeout(() => { cmdBtn.innerHTML = orig; }, 1500);
             });
           }
         });
