@@ -21,6 +21,19 @@ const allItems = roadmapData.items;
 const activeItems = allItems.filter((i) => !(i as any).archived);
 const archivedItems = allItems.filter((i) => Boolean((i as any).archived));
 
+const completedMilestoneIds = new Set(
+  milestones
+    .filter((ms) => {
+      const items = activeItems.filter((i) => i.milestone === ms.id);
+      return items.length > 0 && items.every((i) => i.status === 'done');
+    })
+    .map((ms) => ms.id),
+);
+const activeMilestones = milestones.filter((ms) => !completedMilestoneIds.has(ms.id));
+const completedMilestones = milestones.filter((ms) => completedMilestoneIds.has(ms.id));
+const orderedMilestones = [...activeMilestones, ...completedMilestones];
+const boardItems = activeItems.filter((i) => !completedMilestoneIds.has(i.milestone));
+
 type StatusKey = 'research' | 'planned' | 'in_progress' | 'done';
 
 const statusOrder: StatusKey[] = ['research', 'planned', 'in_progress', 'done'];
@@ -56,13 +69,33 @@ const statusMeta: Record<
 };
 
 const counts: Record<StatusKey, number> = {
-  research: activeItems.filter((i) => i.status === 'research').length,
-  planned: activeItems.filter((i) => i.status === 'planned').length,
-  in_progress: activeItems.filter((i) => i.status === 'in_progress').length,
-  done: activeItems.filter((i) => i.status === 'done').length,
+  research: boardItems.filter((i) => i.status === 'research').length,
+  planned: boardItems.filter((i) => i.status === 'planned').length,
+  in_progress: boardItems.filter((i) => i.status === 'in_progress').length,
+  done: boardItems.filter((i) => i.status === 'done').length,
 };
 
 const areas = Array.from(new Set(activeItems.map((i) => i.area)));
+
+const roadmapJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: title,
+  description,
+  inLanguage: lang,
+  numberOfItems: activeItems.length,
+  itemListElement: activeItems.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'CreativeWork',
+      identifier: item.id,
+      name: item.title[lang],
+      description: item.description[lang],
+      keywords: [item.area, (item as any).repo, item.status].filter(Boolean).join(', '),
+    },
+  })),
+};
 
 function buildMermaidGraph() {
   const lines: string[] = [
@@ -85,7 +118,7 @@ function buildMermaidGraph() {
 
   const placed: { id: string; isVersion: boolean }[] = [];
 
-  for (const ms of milestones) {
+  for (const ms of activeMilestones) {
     const msItems = activeItems.filter((it) => it.milestone === ms.id);
     if (msItems.length === 0) continue;
     const id = ms.id.replace(/[^a-zA-Z0-9_]/g, '_');
@@ -123,7 +156,7 @@ function prUrl(repo: string, num: number) {
 }
 ---
 
-<BaseLayout title={title} description={description} lang={lang}>
+<BaseLayout title={title} description={description} lang={lang} jsonLd={roadmapJsonLd}>
   <div class="px-3 sm:px-4 py-10 sm:py-12">
     <div class="max-w-6xl mx-auto space-y-6">
 
@@ -257,7 +290,7 @@ function prUrl(repo: string, num: number) {
             class="roadmap-status-chip h-7 px-2.5 rounded-md bg-[#009080]/20 text-[#009080] text-xs font-mono font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <span>{lang === 'ru' ? 'Все' : 'All'}</span>
-            <span class="opacity-70">{activeItems.length}</span>
+            <span class="opacity-70">{boardItems.length}</span>
           </button>
           {statusOrder.map((st) => (
             <button
@@ -279,7 +312,7 @@ function prUrl(repo: string, num: number) {
         class="card-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x-2 divide-[oklch(1_0_0/10%)] light:divide-slate-300/70"
       >
         {statusOrder.map((st) => {
-          const stItems = activeItems.filter((i) => i.status === st);
+          const stItems = boardItems.filter((i) => i.status === st);
           return (
             <div class="flex flex-col min-w-0">
               <div class="flex items-center justify-between px-4 py-3 bg-[oklch(0.17_0_0)] light:bg-slate-50/80 border-b border-[oklch(1_0_0/8%)] light:border-slate-200">
@@ -389,15 +422,35 @@ function prUrl(repo: string, num: number) {
 
       <!-- VIEW 2: Milestones (Clean Table with Expandable Details) -->
       <div id="roadmap-panel-milestones" class="hidden space-y-6">
-        {milestones.map((ms) => {
+        {orderedMilestones.map((ms, index) => {
           const msItems = activeItems.filter((i) => i.milestone === ms.id);
           if (msItems.length === 0) return null;
           const doneCount = msItems.filter((i) => i.status === 'done').length;
           const pct = Math.round((doneCount / msItems.length) * 100);
           const msTag = (ms as any).version;
+          const isCompleted = completedMilestoneIds.has(ms.id);
 
           return (
-            <section class="roadmap-milestone-section space-y-2.5">
+            <>
+              {index === activeMilestones.length && completedMilestones.length > 0 && (
+                <div
+                  data-completed-header
+                  class="pt-4 border-t border-[oklch(1_0_0/8%)] light:border-slate-200 space-y-1"
+                >
+                  <h2 class="text-base sm:text-lg font-bold text-white light:text-slate-900 tracking-tight">
+                    {lang === 'ru' ? 'Завершённые этапы' : 'Completed milestones'}
+                  </h2>
+                  <p class="text-xs text-[oklch(0.6_0_0)] light:text-slate-500">
+                    {lang === 'ru'
+                      ? 'История релизов, скрытая из доски и графа.'
+                      : 'Release history, hidden from the board and graph.'}
+                  </p>
+                </div>
+              )}
+              <section
+                class={`roadmap-milestone-section space-y-2.5 ${isCompleted ? 'opacity-80' : ''}`.trim()}
+                data-completed={isCompleted ? 'true' : 'false'}
+              >
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
                 <div class="flex flex-wrap items-center gap-2.5">
                   {msTag && (
@@ -520,7 +573,8 @@ function prUrl(repo: string, num: number) {
                   );
                 })}
               </div>
-            </section>
+              </section>
+            </>
           );
         })}
       </div>
@@ -725,6 +779,14 @@ function prUrl(repo: string, num: number) {
           const anyVisible = sec.querySelector('[data-roadmap-card]:not(.hidden)');
           sec.classList.toggle('hidden', !anyVisible);
         });
+
+        const completedHeader = document.querySelector('[data-completed-header]');
+        if (completedHeader) {
+          const anyCompletedVisible = Array.from(
+            document.querySelectorAll('.roadmap-milestone-section[data-completed="true"]')
+          ).some((sec) => !sec.classList.contains('hidden'));
+          completedHeader.classList.toggle('hidden', !anyCompletedVisible);
+        }
 
         if (resetBtn) {
           const hasFilter = (activeView === 'milestones' && activeStatus !== 'all') || activeArea !== 'all' || q !== '';
