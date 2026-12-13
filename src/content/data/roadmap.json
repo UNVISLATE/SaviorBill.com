@@ -13,8 +13,8 @@
         "en": "v0.2.5 — Lifecycle & Fixes"
       },
       "summary": {
-        "ru": "Управление жизненным циклом услуг (вошло в v0.2.5-rc.1), исправления ServicePatch/TLS/GET-callback/HA и постоянный проход по багам к стабильному релизу.",
-        "en": "Service lifecycle features (shipped in v0.2.5-rc.1), ServicePatch/TLS/GET-callback/HA fixes, and an ongoing bug-hunt toward the stable release."
+        "ru": "Линия v0.2.5 закрыта: жизненный цикл услуг и исправления вошли в v0.2.5-rc.1; стабильный релиз этой линии не выпускался.",
+        "en": "The v0.2.5 line is closed: service lifecycle features and fixes shipped in v0.2.5-rc.1; no stable release of this line was published."
       }
     },
     {
@@ -49,8 +49,20 @@
         "en": "v0.4.0 — SB Cloud & Marketplace"
       },
       "summary": {
-        "ru": "SB Cloud, маркетплейс плагинов и Lua-интеграций, установка в один клик и сопутствующие улучшения.",
-        "en": "SB Cloud, plugin and Lua integration marketplace, one-click installs and related improvements."
+        "ru": "SB Cloud, маркетплейс плагинов и Lua-интеграций, установка в один клик, переход на Apache-2.0 и сопутствующие улучшения.",
+        "en": "SB Cloud, plugin and Lua integration marketplace, one-click installs, the Apache-2.0 transition and related improvements."
+      }
+    },
+    {
+      "id": "v0.5.x",
+      "version": "v0.5.x",
+      "title": {
+        "ru": "v0.5.x — локализация и SEO",
+        "en": "v0.5.x — Localization & SEO"
+      },
+      "summary": {
+        "ru": "Локализация ядра и Admin UI, SEO-индексация сайта и развитие после Cloud-релиза.",
+        "en": "Core and Admin UI localization, site SEO/indexing, and development after the Cloud release."
       }
     },
     {
@@ -285,7 +297,7 @@
     {
       "id": "bugfix-pass",
       "milestone": "v0.2.5",
-      "status": "in_progress",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -434,7 +446,7 @@
     },
     {
       "id": "apache-license-switch",
-      "milestone": "planned",
+      "milestone": "v0.4.0",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -449,7 +461,7 @@
     },
     {
       "id": "i18n",
-      "milestone": "planned",
+      "milestone": "v0.5.x",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -458,8 +470,22 @@
         "en": "Core and Admin UI localization (i18n)"
       },
       "description": {
-        "ru": "Вынос пользовательских строк в каталоги переводов, переключение языка интерфейса, писем и API-ошибок. Затрагивает ядро, Admin UI и клиентские шаблоны; делается после стабилизации v0.2.5.",
-        "en": "Move user-facing strings into translation catalogs and add a language switch for the interface, emails and API errors. Touches the core, Admin UI and client templates; planned after v0.2.5 stabilizes."
+        "ru": "Вынос пользовательских строк в каталоги переводов, переключение языка интерфейса, писем и API-ошибок. Затрагивает ядро, Admin UI и клиентские шаблоны; запланировано в линии v0.5.x.",
+        "en": "Move user-facing strings into translation catalogs and add a language switch for the interface, emails and API errors. Touches the core, Admin UI and client templates; planned for the v0.5.x line."
+      }
+    },
+    {
+      "id": "seo-indexing",
+      "milestone": "v0.5.x",
+      "status": "planned",
+      "area": "Global",
+      "title": {
+        "ru": "SEO и индексация сайта",
+        "en": "SEO and site indexing"
+      },
+      "description": {
+        "ru": "Техническое и контентное SEO: метаданные и canonical, Open Graph, sitemap/robots, структурированные данные, перелинковка документации, хаба и блога, скорость и доступность страниц. Цель — предсказуемая индексация поисковиками и понятная выдача для ИИ-ассистентов.",
+        "en": "Technical and content SEO: metadata and canonical URLs, Open Graph, sitemap/robots, structured data, internal linking across docs, Hub and blog, page speed and accessibility. Goal: predictable search indexing and clear results for AI assistants."
       }
     },
     {
