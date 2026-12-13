@@ -30,6 +30,18 @@
       "type": "text/html",
       "url": "https://saviorbill.com/releases/",
       "description": "Release notes, tags, and linked GHCR container images for SaviorBill, SBPersonalAccountClient, and sbuiSDK."
+    },
+    {
+      "identifier": "urn:air:saviorbill.com:roadmap",
+      "displayName": "SaviorBill Roadmap",
+      "type": "text/html",
+      "url": "https://saviorbill.com/roadmap/",
+      "description": "Development milestones, task statuses, dependencies, and completed releases for SaviorBill, SBPersonalAccountClient, and sbuiSDK.",
+      "representativeQueries": [
+        "saviorbill roadmap",
+        "what is planned for saviorbill",
+        "saviorbill release status"
+      ]
     }
   ]
 }

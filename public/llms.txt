@@ -10,6 +10,10 @@
 - [sbuiSDK Components](https://saviorbill.com/docs/sbuisdk-components/): Server-Driven UI components for customer storefronts
 - [Extensions Hub](https://saviorbill.com/hub/): Ready-to-use Lua extensions for Marzban, YooKassa, CryptoBot
 
+## Roadmap
+- [Roadmap (RU)](https://saviorbill.com/roadmap/): Development milestones, task statuses, dependencies, and completed releases
+- [Roadmap (EN)](https://saviorbill.com/en/roadmap/): Development milestones, task statuses, dependencies, and completed releases
+
 ## Optional
 - [Releases & Container Builds](https://saviorbill.com/releases/): GitHub releases, changelogs, and GHCR container tags for all ecosystem repositories
 - [Blog](https://saviorbill.com/blog/): Tutorials and architecture articles
