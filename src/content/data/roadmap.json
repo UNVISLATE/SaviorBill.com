@@ -61,8 +61,8 @@
         "en": "v0.5.x — Localization & SEO"
       },
       "summary": {
-        "ru": "Локализация ядра и Admin UI, SEO-индексация сайта и развитие после Cloud-релиза.",
-        "en": "Core and Admin UI localization, site SEO/indexing, and development after the Cloud release."
+        "ru": "Локализация ядра и Admin UI, SEO витрины и товаров, развитие после Cloud-релиза.",
+        "en": "Core and Admin UI localization, storefront and product SEO, and development after the Cloud release."
       }
     },
     {
@@ -463,14 +463,14 @@
       "id": "seo-indexing",
       "milestone": "v0.5.x",
       "status": "planned",
-      "area": "Global",
+      "area": "SaviorBill",
       "title": {
-        "ru": "SEO и индексация сайта",
-        "en": "SEO and site indexing"
+        "ru": "SEO витрины и управление SEO товаров",
+        "en": "Storefront and product SEO management"
       },
       "description": {
-        "ru": "Техническое и контентное SEO: метаданные и canonical, Open Graph, sitemap/robots, структурированные данные, перелинковка документации, хаба и блога, скорость и доступность страниц. Цель — предсказуемая индексация поисковиками и понятная выдача для ИИ-ассистентов.",
-        "en": "Technical and content SEO: metadata and canonical URLs, Open Graph, sitemap/robots, structured data, internal linking across docs, Hub and blog, page speed and accessibility. Goal: predictable search indexing and clear results for AI assistants."
+        "ru": "SEO самого магазина, а не сайта SaviorBill.com: управляемые SEO-поля товаров и категорий (заголовки, описания, slug, canonical, Open Graph), микроразметка Product/Offer/BreadcrumbList, индексируемые страницы каталога и карточек, sitemap/robots витрины и управление этими полями в админке. Возможен отдельный публичный клиент на Astro с полностью открытыми витринами и более закрытым личным кабинетом SBPersonalAccountClient; решение по клиенту ещё не принято.",
+        "en": "SEO of the shop itself, not the SaviorBill.com website: editable SEO fields for products and categories (titles, descriptions, slugs, canonical URLs, Open Graph), Product/Offer/BreadcrumbList structured data, indexable catalog and product pages, storefront sitemap/robots, and admin controls for these fields. A separate public Astro client with fully open storefronts and a more closed SBPersonalAccountClient account area is possible; the client decision is not final."
       }
     },
     {
