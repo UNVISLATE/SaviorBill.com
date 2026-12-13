@@ -401,21 +401,6 @@
       }
     },
     {
-      "id": "v030-release",
-      "milestone": "v0.3.0",
-      "status": "in_progress",
-      "area": "SaviorBill",
-      "repo": "SaviorBill",
-      "title": {
-        "ru": "Релиз v0.3.0",
-        "en": "v0.3.0 release"
-      },
-      "description": {
-        "ru": "Финальная сборка и публикация GitHub Release v0.3.0: единый тег ядра и совместимой витрины, проверка release-образов и заметок.",
-        "en": "Final build and GitHub Release v0.3.0: a single tag for the core and compatible storefront, release images and notes verified."
-      }
-    },
-    {
       "id": "cloud-marketplace",
       "milestone": "v0.4.0",
       "status": "in_progress",
