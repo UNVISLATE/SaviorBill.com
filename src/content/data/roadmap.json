@@ -13,8 +13,8 @@
         "en": "v0.2.5 — Lifecycle & Fixes"
       },
       "summary": {
-        "ru": "Линия v0.2.5 закрыта: жизненный цикл услуг и исправления вошли в v0.2.5-rc.1; стабильный релиз этой линии не выпускался.",
-        "en": "The v0.2.5 line is closed: service lifecycle features and fixes shipped in v0.2.5-rc.1; no stable release of this line was published."
+        "ru": "Линия v0.2.5 закрыта: жизненный цикл услуг и исправления вошли в v0.2.5-rc.1 в стабильный вошли на v0.3.0.",
+        "en": "The v0.2.5 line is closed: service lifecycle features and fixes shipped in v0.2.5-rc.1 and are now part of the stable v0.3.0 release."
       }
     },
     {
@@ -37,8 +37,8 @@
         "en": "v0.3.x — Feature Releases"
       },
       "summary": {
-        "ru": "Функциональные доработки после стабильного v0.3.0 без привязки к конкретному патчу: режим вайтлиста email, отзыв реферального бонуса при возврате и другие.",
-        "en": "Feature work after stable v0.3.0, not tied to a specific patch release: email domain whitelist, referral bonus clawback on refund, and more."
+        "ru": "Функциональные доработки после стабильного v0.3.0 без привязки к конкретному патчу.",
+        "en": "Feature work after stable v0.3.0, not tied to a specific patch release."
       }
     },
     {
@@ -54,15 +54,15 @@
       }
     },
     {
-      "id": "v0.5.x",
-      "version": "v0.5.x",
+      "id": "v0.5.0",
+      "version": "v0.5.0",
       "title": {
-        "ru": "v0.5.x — локализация и SEO",
-        "en": "v0.5.x — Localization & SEO"
+        "ru": "v0.5.0 — локализация и SEO",
+        "en": "v0.5.0 — Localization & SEO"
       },
       "summary": {
-        "ru": "Локализация ядра и Admin UI, SEO витрины и товаров, развитие после Cloud-релиза.",
-        "en": "Core and Admin UI localization, storefront and product SEO, and development after the Cloud release."
+        "ru": "Локализация ядра и Admin UI, SEO витрины и товаров, и другие улучшения.",
+        "en": "Core and Admin UI localization, storefront and product SEO and more."
       }
     },
     {
@@ -295,7 +295,7 @@
       }
     },
     {
-      "id": "bugfix-pass",
+      "id": "v025-bugfixes",
       "milestone": "v0.2.5",
       "status": "done",
       "area": "SaviorBill",
@@ -446,7 +446,7 @@
     },
     {
       "id": "i18n",
-      "milestone": "v0.5.x",
+      "milestone": "v0.5.0",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -455,13 +455,13 @@
         "en": "Core and Admin UI localization (i18n)"
       },
       "description": {
-        "ru": "Вынос пользовательских строк в каталоги переводов, переключение языка интерфейса, писем и API-ошибок. Затрагивает ядро, Admin UI и клиентские шаблоны; запланировано в линии v0.5.x.",
-        "en": "Move user-facing strings into translation catalogs and add a language switch for the interface, emails and API errors. Touches the core, Admin UI and client templates; planned for the v0.5.x line."
+        "ru": "Вынос пользовательских строк в каталоги переводов, переключение языка интерфейса, писем и API-ошибок. Затрагивает ядро, Admin UI и клиентские шаблоны.",
+        "en": "Move user-facing strings into translation catalogs and add a language switch for the interface, emails and API errors. Touches the core, Admin UI and client templates."
       }
     },
     {
       "id": "seo-indexing",
-      "milestone": "v0.5.x",
+      "milestone": "v0.5.0",
       "status": "planned",
       "area": "SaviorBill",
       "title": {
@@ -469,8 +469,8 @@
         "en": "Storefront and product SEO management"
       },
       "description": {
-        "ru": "SEO самого магазина, а не сайта SaviorBill.com: управляемые SEO-поля товаров и категорий (заголовки, описания, slug, canonical, Open Graph), микроразметка Product/Offer/BreadcrumbList, индексируемые страницы каталога и карточек, sitemap/robots витрины и управление этими полями в админке. Возможен отдельный публичный клиент на Astro с полностью открытыми витринами и более закрытым личным кабинетом SBPersonalAccountClient; решение по клиенту ещё не принято.",
-        "en": "SEO of the shop itself, not the SaviorBill.com website: editable SEO fields for products and categories (titles, descriptions, slugs, canonical URLs, Open Graph), Product/Offer/BreadcrumbList structured data, indexable catalog and product pages, storefront sitemap/robots, and admin controls for these fields. A separate public Astro client with fully open storefronts and a more closed SBPersonalAccountClient account area is possible; the client decision is not final."
+        "ru": "управляемые SEO-поля товаров и категорий (заголовки, описания, slug, canonical, Open Graph), микроразметка Product/Offer/BreadcrumbList, индексируемые страницы каталога и карточек, sitemap/robots витрины и управление этими полями в админке. Возможен отдельный публичный клиент на Astro или подобном стеке с полностью открытыми витринами и SBPersonalAccountClient станет более закрытым; решение по клиенту ещё не принято.",
+        "en": "editable SEO fields for products and categories (titles, descriptions, slugs, canonical URLs, Open Graph), Product/Offer/BreadcrumbList structured data, indexable catalog and product pages, storefront sitemap/robots, and admin controls for these fields. A separate public Astro or similar client with fully open storefronts is possible, while SBPersonalAccountClient becomes more closed; the client decision is still pending."
       }
     },
     {
