@@ -21,12 +21,36 @@
       "id": "v0.3.0",
       "version": "v0.3.0",
       "title": {
-        "ru": "SB Cloud и Маркетплейс",
-        "en": "SB Cloud & Marketplace"
+        "ru": "v0.3.0 — ядро и стабилизация",
+        "en": "v0.3.0 — Core & Stabilization"
       },
       "summary": {
-        "ru": "SB Cloud, маркетплейс и сопутствующие улучшения, включая режим вайтлиста email.",
-        "en": "SB Cloud, marketplace and related improvements, including email whitelist mode."
+        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Функциональные доработки — в v0.3.x, Cloud — в v0.4.0.",
+        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. Feature work lands in v0.3.x; Cloud moves to v0.4.0."
+      }
+    },
+    {
+      "id": "v0.3.x",
+      "version": "v0.3.x",
+      "title": {
+        "ru": "v0.3.x — функциональные релизы",
+        "en": "v0.3.x — Feature Releases"
+      },
+      "summary": {
+        "ru": "Функциональные доработки после стабильного v0.3.0 без привязки к конкретному патчу: режим вайтлиста email, отзыв реферального бонуса при возврате и другие.",
+        "en": "Feature work after stable v0.3.0, not tied to a specific patch release: email domain whitelist, referral bonus clawback on refund, and more."
+      }
+    },
+    {
+      "id": "v0.4.0",
+      "version": "v0.4.0",
+      "title": {
+        "ru": "v0.4.0 — SB Cloud и Маркетплейс",
+        "en": "v0.4.0 — SB Cloud & Marketplace"
+      },
+      "summary": {
+        "ru": "SB Cloud, маркетплейс плагинов и Lua-интеграций, установка в один клик и сопутствующие улучшения.",
+        "en": "SB Cloud, plugin and Lua integration marketplace, one-click installs and related improvements."
       }
     },
     {
@@ -101,8 +125,8 @@
     },
     {
       "id": "referral-clawback",
-      "milestone": "v0.2.5",
-      "status": "in_progress",
+      "milestone": "v0.3.x",
+      "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -274,8 +298,114 @@
       }
     },
     {
-      "id": "cloud-marketplace",
+      "id": "v030-payment-lifecycle",
       "milestone": "v0.3.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Платёжный жизненный цикл: check, REVIEW и возвраты",
+        "en": "Payment lifecycle: check, REVIEW and refunds"
+      },
+      "description": {
+        "ru": "Автоматические перепроверки платежей, перевод спорных check в REVIEW, отмена неоплаченных счетов, ручной возврат на внутренний баланс и корректная обработка refunded/refunding без ложного handled_*.",
+        "en": "Automatic payment rechecks, routing ambiguous checks to REVIEW, cancelling unpaid invoices, manual refunds to internal balance, and correct refunded/refunding handling without falsely marking tasks as handled."
+      }
+    },
+    {
+      "id": "v030-operations-realtime",
+      "milestone": "v0.3.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Очередь операций и realtime-каналы",
+        "en": "Operations queue and realtime channels"
+      },
+      "description": {
+        "ru": "Единая очередь операций в админке: провайдер, даты, доступные действия и handled_at/by/action; обновления через общий WS-канал operations и task-каналы tasks:media/tasks:lua.",
+        "en": "Unified admin operations queue: provider, dates, available actions and handled_at/by/action; updates over the shared operations WS channel and tasks:media/tasks:lua task channels."
+      }
+    },
+    {
+      "id": "v030-migrations",
+      "milestone": "v0.3.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "breaking": true,
+      "title": {
+        "ru": "Миграции 0.3 и обновление с 0.2.x",
+        "en": "0.3 migrations and upgrades from 0.2.x"
+      },
+      "description": {
+        "ru": "Выпущенные ревизии 0001–0007 сохранены, пост-релизная схема схлопнута в 0008–0009. Проверены fresh install, обновление с v0.2.4 и v0.2.5-rc.1, downgrade/upgrade; legacy-данные архивируются, а не теряются.",
+        "en": "Released revisions 0001–0007 are preserved; the post-release schema is squashed into 0008–0009. Fresh install, upgrades from v0.2.4 and v0.2.5-rc.1, and downgrade/upgrade are covered; legacy data is archived rather than dropped."
+      }
+    },
+    {
+      "id": "v030-python314",
+      "milestone": "v0.3.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Python 3.14 и обновлённый рантайм",
+        "en": "Python 3.14 and updated runtime"
+      },
+      "description": {
+        "ru": "Billing, mediaworker и Python-зависимости переведены на Python 3.14; обновлён async-стек и проверены unit/integration-прогоны.",
+        "en": "Billing, mediaworker and Python dependencies moved to Python 3.14; the async stack is updated and unit/integration suites pass."
+      }
+    },
+    {
+      "id": "v030-settings-seed",
+      "milestone": "v0.3.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Синхронизация новых настроек при обновлении",
+        "en": "Settings sync on upgrade"
+      },
+      "description": {
+        "ru": "Версионированный seed-каталог: при обновлении новые SettingDef досинхронизируются в существующую БД, не перезаписывая админские значения. billing.pay_recheck.* доступны в /settings/billing.",
+        "en": "Versioned settings seed: on upgrade, new SettingDefs are synced into the existing database without overwriting admin values. billing.pay_recheck.* is available in /settings/billing."
+      }
+    },
+    {
+      "id": "v030-client-compat",
+      "milestone": "v0.3.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Совместимость с SBPersonalAccountClient",
+        "en": "SBPersonalAccountClient compatibility"
+      },
+      "description": {
+        "ru": "Публичный каталог отдаёт клиентский manifest, /user/me — has_pass; витрина читает новый контракт, поддерживает step-up при смене email, статусы review/refunding и freeze/unfreeze.",
+        "en": "The public catalog exposes the client manifest and /user/me exposes has_pass; the storefront consumes the new contract, supports email-change step-up, review/refunding statuses and freeze/unfreeze."
+      }
+    },
+    {
+      "id": "v030-release",
+      "milestone": "v0.3.0",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Релиз v0.3.0",
+        "en": "v0.3.0 release"
+      },
+      "description": {
+        "ru": "Финальная сборка и публикация GitHub Release v0.3.0: единый тег ядра и совместимой витрины, проверка release-образов и заметок.",
+        "en": "Final build and GitHub Release v0.3.0: a single tag for the core and compatible storefront, release images and notes verified."
+      }
+    },
+    {
+      "id": "cloud-marketplace",
+      "milestone": "v0.4.0",
       "status": "in_progress",
       "area": "Cloud",
       "title": {
@@ -334,7 +464,7 @@
     },
     {
       "id": "email-domain-whitelist",
-      "milestone": "v0.3.0",
+      "milestone": "v0.3.x",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
