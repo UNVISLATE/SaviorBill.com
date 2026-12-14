@@ -30,6 +30,18 @@
       }
     },
     {
+      "id": "v0.3.1",
+      "version": "v0.3.1",
+      "title": {
+        "ru": "v0.3.1 — стабильность под нагрузкой",
+        "en": "v0.3.1 — Load Stability"
+      },
+      "summary": {
+        "ru": "Разбор стресс-теста: убрать самоблокировку пула БД в покупке и снизить стоимость логина/регистрации под нагрузкой.",
+        "en": "Stress-test follow-up: remove the DB pool self-deadlock in purchases and reduce login/registration cost under load."
+      }
+    },
+    {
       "id": "v0.3.x",
       "version": "v0.3.x",
       "title": {
@@ -398,6 +410,36 @@
       "description": {
         "ru": "Публичный каталог отдаёт клиентский manifest, /user/me — has_pass; витрина читает новый контракт, поддерживает step-up при смене email, статусы review/refunding и freeze/unfreeze.",
         "en": "The public catalog exposes the client manifest and /user/me exposes has_pass; the storefront consumes the new contract, supports email-change step-up, review/refunding statuses and freeze/unfreeze."
+      }
+    },
+    {
+      "id": "v031-purchase-pool",
+      "milestone": "v0.3.1",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Покупка: убрать самоблокировку пула БД",
+        "en": "Purchase: remove the DB pool self-deadlock"
+      },
+      "description": {
+        "ru": "Разделить транзакцию покупки и вызов Lua, вынести архив TaskLog из горячего пути, добавить персональный канал ответа Lua и idempotency key. Цель — убрать 30-секундные таймауты и 99% ошибок в mixed@1000.",
+        "en": "Split the purchase transaction from the Lua call, move the TaskLog archive out of the hot path, add a per-call Lua response channel and an idempotency key. Goal: remove 30-second timeouts and the 99% error rate in mixed@1000."
+      }
+    },
+    {
+      "id": "v031-argon2-concurrency",
+      "milestone": "v0.3.1",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Argon2: пресеты и auto-concurrency",
+        "en": "Argon2: presets and auto-concurrency"
+      },
+      "description": {
+        "ru": "Отдельный env для concurrency (auto по cgroup/affinity), ручные пресеты weak/owasp/medium/heavy/extreme/custom и дефолт medium. Цель — разгрузить login/register и mixed@100 без сброса паролей.",
+        "en": "Separate env for concurrency (auto via cgroup/affinity), manual presets weak/owasp/medium/heavy/extreme/custom and a medium default. Goal: relieve login/register and mixed@100 without resetting passwords."
       }
     },
     {
