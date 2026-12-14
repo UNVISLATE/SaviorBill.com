@@ -25,8 +25,8 @@
         "en": "v0.3.0 — Core & Stabilization"
       },
       "summary": {
-        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Функциональные доработки — в v0.3.x, Cloud — в v0.4.0.",
-        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. Feature work lands in v0.3.x; Cloud moves to v0.4.0."
+        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Дальнейшие функциональные релизы — v0.3.1–v0.3.3, Cloud — в v0.4.0.",
+        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. Feature releases follow in v0.3.1–v0.3.3; Cloud moves to v0.4.0."
       }
     },
     {
@@ -42,15 +42,39 @@
       }
     },
     {
+      "id": "v0.3.2",
+      "version": "v0.3.2",
+      "title": {
+        "ru": "v0.3.2 — денежный lifecycle",
+        "en": "v0.3.2 — Money Lifecycle"
+      },
+      "summary": {
+        "ru": "Денежный lifecycle вне транзакции, политика компенсации provider-paid заказов и отзыв реферального бонуса: operation outbox, стабильный operation id и 202/pending для renew/upgrade/actions/refund/recheck.",
+        "en": "Money lifecycle outside the DB transaction, provider-paid compensation policy and referral bonus clawback: operation outbox, stable operation id and 202/pending for renew/upgrade/actions/refund/recheck."
+      }
+    },
+    {
+      "id": "v0.3.3",
+      "version": "v0.3.3",
+      "title": {
+        "ru": "v0.3.3 — уведомления и доступ",
+        "en": "v0.3.3 — Notifications & Access"
+      },
+      "summary": {
+        "ru": "Подсистема уведомлений, закрытие каталога и карточек товаров за авторизацией и режим вайтлиста для доменов email.",
+        "en": "Notifications subsystem, authenticated-only catalog and product pages, and email domain whitelist mode."
+      }
+    },
+    {
       "id": "v0.3.x",
       "version": "v0.3.x",
       "title": {
-        "ru": "v0.3.x — функциональные релизы",
-        "en": "v0.3.x — Feature Releases"
+        "ru": "v0.3.x — без привязки к патчу",
+        "en": "v0.3.x — Unassigned 0.3 Work"
       },
       "summary": {
-        "ru": "Функциональные доработки после стабильного v0.3.0 без привязки к конкретному патчу.",
-        "en": "Feature work after stable v0.3.0, not tied to a specific patch release."
+        "ru": "Только задачи линии 0.3, которые ещё не распределены по конкретным версиям. Всё, что уже известно для v0.3.1, v0.3.2 или v0.3.3, находится в своих milestones.",
+        "en": "Only 0.3-line work not yet assigned to a specific version. Everything already known for v0.3.1, v0.3.2 or v0.3.3 belongs to its own milestone."
       }
     },
     {
@@ -145,21 +169,6 @@
       "description": {
         "ru": "Все HTTPS-вызовы LuaWorker проверяют цепочку сертификата и hostname до отправки HTTP-запроса. Добавлены LUA_HTTP_CAFILE, явный LUA_HTTP_TLS_VERIFY=0 для dev, fail-closed при ошибке CA и offline TLS-тесты (trusted/wrong SAN/unknown CA/missing CA/opt-out).",
         "en": "All LuaWorker HTTPS calls verify the certificate chain and hostname before sending the HTTP request. Added LUA_HTTP_CAFILE, an explicit LUA_HTTP_TLS_VERIFY=0 dev opt-out, fail-closed CA errors, and offline TLS tests (trusted/wrong SAN/unknown CA/missing CA/opt-out)."
-      }
-    },
-    {
-      "id": "referral-clawback",
-      "milestone": "v0.3.x",
-      "status": "planned",
-      "area": "SaviorBill",
-      "repo": "SaviorBill",
-      "title": {
-        "ru": "Отзыв реферального бонуса при возврате",
-        "en": "Referral bonus clawback on refund"
-      },
-      "description": {
-        "ru": "При возврате платежа отзывать ранее начисленный реферальный бонус с баланса реферера: не уводить баланс в минус, фиксировать shortfall и писать аудит. Нужны тесты на частичный возврат, уже потраченный бонус и повторный refund.",
-        "en": "When a payment is refunded, claw back the referral bonus credited to the referrer: never push the balance below zero, record any shortfall and write an audit entry. Tests cover partial refunds, already-spent bonuses and repeated refunds."
       }
     },
     {
@@ -488,8 +497,8 @@
       }
     },
     {
-      "id": "v03x-money-lifecycle-out-of-tx",
-      "milestone": "v0.3.x",
+      "id": "v032-money-lifecycle-out-of-tx",
+      "milestone": "v0.3.2",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -498,13 +507,28 @@
         "en": "Money lifecycle outside the DB transaction"
       },
       "description": {
-        "ru": "Перевести svc_auto_renew, балансовые и провайдерные renew/upgrade, пользовательские действия и refund/recheck на operation outbox, стабильный operation id и 202/pending. Кандидат в v0.3.2 после стабилизации v0.3.1.",
-        "en": "Move svc_auto_renew, balance and provider renew/upgrade, user actions and refund/recheck to an operation outbox with a stable operation id and 202/pending. Candidate for v0.3.2 after v0.3.1 stabilizes."
+        "ru": "Перевести svc_auto_renew, балансовые и провайдерные renew/upgrade, пользовательские действия и refund/recheck на operation outbox, стабильный operation id и 202/pending. Запланировано на v0.3.2 после стабилизации v0.3.1.",
+        "en": "Move svc_auto_renew, balance and provider renew/upgrade, user actions and refund/recheck to an operation outbox with a stable operation id and 202/pending. Planned for v0.3.2 after v0.3.1 stabilizes."
       }
     },
     {
-      "id": "v03x-referral-bonus-clawback",
-      "milestone": "v0.3.x",
+      "id": "v032-provider-paid-compensation",
+      "milestone": "v0.3.2",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Политика компенсации provider-paid заказов",
+        "en": "Provider-paid compensation policy"
+      },
+      "description": {
+        "ru": "Определить и реализовать единую политику для оплаченных провайдером заказов при ошибке или отмене доставки: возврат через review/refund либо внутренний store-credit, без повторного списания и с записью в аудит. Связать с денежным lifecycle и refund/recheck.",
+        "en": "Define and implement a consistent policy for provider-paid orders when delivery fails or is cancelled: review/refund or internal store-credit, without double charging and with an audit trail. Tie it to the money lifecycle and refund/recheck work."
+      }
+    },
+    {
+      "id": "v032-referral-bonus-clawback",
+      "milestone": "v0.3.2",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -513,8 +537,8 @@
         "en": "Claw back referral bonus on refund"
       },
       "description": {
-        "ru": "При возврате или отмене заказа, по которому был начислен реферальный бонус, отзывать бонус с баланса пригласившего с учётом уже потраченных средств и shortfall, идемпотентно и с записью в аудит. Нужен учёт начислений по заказу; кандидат в v0.3.2.",
-        "en": "When an order that earned a referral bonus is refunded or cancelled, claw back the bonus from the referrer's balance, accounting for already spent funds and shortfall, idempotently and with an audit record. Requires per-order accrual tracking; candidate for v0.3.2."
+        "ru": "При возврате или отмене заказа, по которому был начислен реферальный бонус, отзывать бонус с баланса пригласившего с учётом уже потраченных средств и shortfall, идемпотентно и с записью в аудит. Нужен учёт начислений по заказу; запланировано на v0.3.2.",
+        "en": "When an order that earned a referral bonus is refunded or cancelled, claw back the bonus from the referrer's balance, accounting for already spent funds and shortfall, idempotently and with an audit record. Requires per-order accrual tracking; planned for v0.3.2."
       }
     },
     {
@@ -591,8 +615,38 @@
       }
     },
     {
-      "id": "email-domain-whitelist",
-      "milestone": "v0.3.x",
+      "id": "v033-notifications",
+      "milestone": "v0.3.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Подсистема уведомлений",
+        "en": "Notifications subsystem"
+      },
+      "description": {
+        "ru": "Полноценная подсистема уведомлений: вкладка и настройки в админке, создание и настройка уведомлений, выбор момента отправки/push-триггеров, хранение в БД с ограниченным сроком, персональные уведомления и отправка группам пользователей по заданным параметрам, запланированные текстовые уведомления (например, ежедневные), а также системные уведомления об оплате и других событиях как отдельный тип.",
+        "en": "Full notifications subsystem: a tab and settings in the admin panel, creating and configuring notifications, choosing when notifications are pushed, database retention for a limited period, personal notifications and group targeting by user parameters, scheduled text notifications (for example, daily), and system notifications for payments and other events as a separate notification type."
+      }
+    },
+    {
+      "id": "v033-auth-only-catalog",
+      "milestone": "v0.3.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Закрыть каталог и товары от неавторизованных",
+        "en": "Require authentication for catalog and products"
+      },
+      "description": {
+        "ru": "Скрыть каталог, карточки товаров и их просмотр от неавторизованных пользователей. Предварительно запланировано на v0.3.3; детали реализации ещё обсуждаются — возможно, закрытие удастся реализовать через RBAC/права доступа, но нужно отдельно проработать витрину, публичные страницы и клиентский UI.",
+        "en": "Hide the catalog, product pages and browsing from unauthenticated users. Provisionally planned for v0.3.3; implementation details are still under discussion — access may be enforced through RBAC, but the storefront, public pages and client UI need separate design."
+      }
+    },
+    {
+      "id": "v033-email-domain-whitelist",
+      "milestone": "v0.3.3",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
