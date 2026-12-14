@@ -37,8 +37,8 @@
         "en": "v0.3.1 — Load Stability"
       },
       "summary": {
-        "ru": "Разбор стресс-теста: убрать самоблокировку пула БД в покупке и снизить стоимость логина/регистрации под нагрузкой.",
-        "en": "Stress-test follow-up: remove the DB pool self-deadlock in purchases and reduce login/registration cost under load."
+        "ru": "Разбор стресс-теста: убрать самоблокировку пула БД, перевести выдачу услуг на очередь с 201 + polling и снизить стоимость логина/регистрации под нагрузкой.",
+        "en": "Stress-test follow-up: remove the DB pool self-deadlock, move service delivery to a queue with 201 + polling, and reduce login/registration cost under load."
       }
     },
     {
@@ -425,6 +425,21 @@
       "description": {
         "ru": "Разделить транзакцию покупки и вызов Lua, вынести архив TaskLog из горячего пути, добавить персональный канал ответа Lua и idempotency key. Цель — убрать 30-секундные таймауты и 99% ошибок в mixed@1000.",
         "en": "Split the purchase transaction from the Lua call, move the TaskLog archive out of the hot path, add a per-call Lua response channel and an idempotency key. Goal: remove 30-second timeouts and the 99% error rate in mixed@1000."
+      }
+    },
+    {
+      "id": "v031-async-delivery",
+      "milestone": "v0.3.1",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Асинхронная выдача услуг: 201 + polling",
+        "en": "Async service delivery: 201 + polling"
+      },
+      "description": {
+        "ru": "Создание услуги возвращает 201 с заказом в pending и ставит доставку в billing:tasks:ready через outbox; клиент опрашивает статус. Провайдерный callback быстро подтверждает оплату и ставит доставку в очередь. Idempotency key, короткие транзакции и отсутствие удержания БД во время Lua, включая воркер.",
+        "en": "Service creation returns 201 with the order in pending and enqueues delivery to billing:tasks:ready via the outbox; the client polls the status. Provider callbacks acknowledge payment quickly and enqueue delivery. Idempotency key, short transactions, and no DB connection held during Lua, including in the worker."
       }
     },
     {
