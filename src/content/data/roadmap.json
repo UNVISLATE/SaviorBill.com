@@ -37,8 +37,8 @@
         "en": "v0.3.1 — Load Stability"
       },
       "summary": {
-        "ru": "Разбор стресс-теста: убрать самоблокировку пула БД, перевести выдачу услуг на очередь с 201 + polling и снизить стоимость логина/регистрации под нагрузкой.",
-        "en": "Stress-test follow-up: remove the DB pool self-deadlock, move service delivery to a queue with 201 + polling, and reduce login/registration cost under load."
+        "ru": "Разбор стресс-теста: убрать самоблокировку пула БД, перевести выдачу услуг на очередь с 201 + polling, снизить стоимость логина/регистрации под нагрузкой и добавить account-level SSE при сохранении polling.",
+        "en": "Stress-test follow-up: remove the DB pool self-deadlock, move service delivery to a queue with 201 + polling, reduce login/registration cost under load, and add account-level SSE while keeping polling."
       }
     },
     {
@@ -470,6 +470,21 @@
       "description": {
         "ru": "Отдельный env для concurrency (auto по cgroup/affinity), ручные пресеты weak/owasp/medium/heavy/extreme/custom и дефолт medium. Цель — разгрузить login/register и mixed@100 без сброса паролей.",
         "en": "Separate env for concurrency (auto via cgroup/affinity), manual presets weak/owasp/medium/heavy/extreme/custom and a medium default. Goal: relieve login/register and mixed@100 without resetting passwords."
+      }
+    },
+    {
+      "id": "v031-account-sse",
+      "milestone": "v0.3.1",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Account-level SSE для realtime-статусов",
+        "en": "Account-level SSE for realtime statuses"
+      },
+      "description": {
+        "ru": "Авторизованный поток /api/v1/user/events/stream: сервер определяет канал аккаунта по токену/cookie и публикует order.created, order.updated и payment.updated в Valkey Pub/Sub после commit. Heartbeat, лимиты соединений, перепроверка сессии и истечение токена; клиент сохраняет polling fallback и увеличивает интервал до 30 с при активном SSE.",
+        "en": "Authorized /api/v1/user/events/stream: the server derives the account channel from the token/cookie and publishes order.created, order.updated and payment.updated to Valkey Pub/Sub after commit. Heartbeat, connection limits, session revalidation and token expiry; the client keeps polling as a fallback and backs off to 30 s while SSE is connected."
       }
     },
     {
