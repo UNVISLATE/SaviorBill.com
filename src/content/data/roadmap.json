@@ -488,6 +488,21 @@
       }
     },
     {
+      "id": "v03x-referral-bonus-clawback",
+      "milestone": "v0.3.x",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Отзыв реферального бонуса при возврате",
+        "en": "Claw back referral bonus on refund"
+      },
+      "description": {
+        "ru": "При возврате или отмене заказа, по которому был начислен реферальный бонус, отзывать бонус с баланса пригласившего с учётом уже потраченных средств и shortfall, идемпотентно и с записью в аудит. Нужен учёт начислений по заказу; кандидат в v0.3.2.",
+        "en": "When an order that earned a referral bonus is refunded or cancelled, claw back the bonus from the referrer's balance, accounting for already spent funds and shortfall, idempotently and with an audit record. Requires per-order accrual tracking; candidate for v0.3.2."
+      }
+    },
+    {
       "id": "cloud-marketplace",
       "milestone": "v0.4.0",
       "status": "in_progress",
