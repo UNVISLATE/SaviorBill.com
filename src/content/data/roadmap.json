@@ -438,8 +438,23 @@
         "en": "Async service delivery: 201 + polling"
       },
       "description": {
-        "ru": "Создание услуги возвращает 201 с заказом в pending и ставит доставку в billing:tasks:ready через outbox; клиент опрашивает статус. Провайдерный callback быстро подтверждает оплату и ставит доставку в очередь. Idempotency key, короткие транзакции и отсутствие удержания БД во время Lua, включая воркер.",
-        "en": "Service creation returns 201 with the order in pending and enqueues delivery to billing:tasks:ready via the outbox; the client polls the status. Provider callbacks acknowledge payment quickly and enqueue delivery. Idempotency key, short transactions, and no DB connection held during Lua, including in the worker."
+        "ru": "Создание услуги возвращает 201 с заказом в pending и ставит доставку в billing:tasks:ready через outbox; клиент опрашивает статус. Провайдерный callback быстро подтверждает оплату и ставит доставку в очередь. Idempotency key, короткие транзакции, lease/reclaim задач и отсутствие удержания БД во время Lua, включая воркер.",
+        "en": "Service creation returns 201 with the order in pending and enqueues delivery to billing:tasks:ready via the outbox; the client polls the status. Provider callbacks acknowledge payment quickly and enqueue delivery. Idempotency key, short transactions, task lease/reclaim, and no DB connection held during Lua, including in the worker."
+      }
+    },
+    {
+      "id": "v031-lua-out-of-tx",
+      "milestone": "v0.3.1",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Lua вне транзакции: poll, expire, reconfigure",
+        "en": "Lua outside the transaction: poll, expire, reconfigure"
+      },
+      "description": {
+        "ru": "Вынести неденежные worker-пути svc_provision_poll, svc_expire и svc_apply_config на общий цикл prepare → Lua без открытой БД → apply с повторной проверкой статуса. Денежные renew/upgrade/auto-renew остаются на v0.3.2.",
+        "en": "Move the non-money worker paths svc_provision_poll, svc_expire and svc_apply_config to the shared prepare → Lua without an open DB connection → apply cycle with status re-checks. Money lifecycle renew/upgrade/auto-renew stays in v0.3.2."
       }
     },
     {
@@ -455,6 +470,21 @@
       "description": {
         "ru": "Отдельный env для concurrency (auto по cgroup/affinity), ручные пресеты weak/owasp/medium/heavy/extreme/custom и дефолт medium. Цель — разгрузить login/register и mixed@100 без сброса паролей.",
         "en": "Separate env for concurrency (auto via cgroup/affinity), manual presets weak/owasp/medium/heavy/extreme/custom and a medium default. Goal: relieve login/register and mixed@100 without resetting passwords."
+      }
+    },
+    {
+      "id": "v03x-money-lifecycle-out-of-tx",
+      "milestone": "v0.3.x",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Денежный lifecycle вне транзакции",
+        "en": "Money lifecycle outside the DB transaction"
+      },
+      "description": {
+        "ru": "Перевести svc_auto_renew, балансовые и провайдерные renew/upgrade, пользовательские действия и refund/recheck на operation outbox, стабильный operation id и 202/pending. Кандидат в v0.3.2 после стабилизации v0.3.1.",
+        "en": "Move svc_auto_renew, balance and provider renew/upgrade, user actions and refund/recheck to an operation outbox with a stable operation id and 202/pending. Candidate for v0.3.2 after v0.3.1 stabilizes."
       }
     },
     {
