@@ -25,91 +25,68 @@
         "en": "v0.3.0 — Core & Stabilization"
       },
       "summary": {
-        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Дальнейшие функциональные релизы — v0.3.1–v0.3.3, Cloud — в v0.4.0.",
-        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. Feature releases follow in v0.3.1–v0.3.3; Cloud moves to v0.4.0."
-      }
-    },
-    {
-      "id": "v0.3.1",
-      "version": "v0.3.1",
-      "title": {
-        "ru": "v0.3.1 — стабильность под нагрузкой",
-        "en": "v0.3.1 — Load Stability"
-      },
-      "summary": {
-        "ru": "Разбор стресс-теста: убрать самоблокировку пула БД, перевести выдачу услуг на очередь с 201 + polling, снизить стоимость логина/регистрации под нагрузкой и добавить account-level SSE при сохранении polling.",
-        "en": "Stress-test follow-up: remove the DB pool self-deadlock, move service delivery to a queue with 201 + polling, reduce login/registration cost under load, and add account-level SSE while keeping polling."
-      }
-    },
-    {
-      "id": "v0.3.2",
-      "version": "v0.3.2",
-      "title": {
-        "ru": "v0.3.2 — денежный lifecycle",
-        "en": "v0.3.2 — Money Lifecycle"
-      },
-      "summary": {
-        "ru": "Денежный lifecycle вне транзакции, политика компенсации provider-paid заказов и отзыв реферального бонуса: operation outbox, стабильный operation id и 202/pending для renew/upgrade/actions/refund/recheck.",
-        "en": "Money lifecycle outside the DB transaction, provider-paid compensation policy and referral bonus clawback: operation outbox, stable operation id and 202/pending for renew/upgrade/actions/refund/recheck."
-      }
-    },
-    {
-      "id": "v0.3.3",
-      "version": "v0.3.3",
-      "title": {
-        "ru": "v0.3.3 — уведомления и доступ",
-        "en": "v0.3.3 — Notifications & Access"
-      },
-      "summary": {
-        "ru": "Подсистема уведомлений, закрытие каталога и карточек товаров за авторизацией и режим вайтлиста для доменов email.",
-        "en": "Notifications subsystem, authenticated-only catalog and product pages, and email domain whitelist mode."
-      }
-    },
-    {
-      "id": "v0.3.x",
-      "version": "v0.3.x",
-      "title": {
-        "ru": "v0.3.x — без привязки к патчу",
-        "en": "v0.3.x — Unassigned 0.3 Work"
-      },
-      "summary": {
-        "ru": "Только задачи линии 0.3, которые ещё не распределены по конкретным версиям. Всё, что уже известно для v0.3.1, v0.3.2 или v0.3.3, находится в своих milestones.",
-        "en": "Only 0.3-line work not yet assigned to a specific version. Everything already known for v0.3.1, v0.3.2 or v0.3.3 belongs to its own milestone."
+        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Следующие релизы — v0.4.0 (стабильность и единый async-контур), v0.4.1–v0.4.2; Cloud — в v0.5.0.",
+        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. Next releases are v0.4.0 (stability and unified async operations), v0.4.1–v0.4.2; Cloud moves to v0.5.0."
       }
     },
     {
       "id": "v0.4.0",
       "version": "v0.4.0",
       "title": {
-        "ru": "v0.4.0 — SB Cloud и Маркетплейс",
-        "en": "v0.4.0 — SB Cloud & Marketplace"
+        "ru": "v0.4.0 — стабильность и единый async-контур",
+        "en": "v0.4.0 — Stability & Async Operations"
       },
       "summary": {
-        "ru": "SB Cloud, маркетплейс плагинов и Lua-интеграций, установка в один клик, переход на Apache-2.0 и сопутствующие улучшения.",
-        "en": "SB Cloud, plugin and Lua integration marketplace, one-click installs, the Apache-2.0 transition and related improvements."
+        "ru": "Критические исправления полного аудита и стресс-тестов плюс единый асинхронный контур: создание платежей и услуг возвращает 201 pending, действия — 202 с операцией, результат приходит через REST и SSE/polling; Lua и провайдеры больше не ждут в HTTP-запросе.",
+        "en": "Full-audit and stress-test critical fixes plus a unified asynchronous flow: payment and service creation return 201 pending, actions return 202 with an operation, and results arrive via REST and SSE/polling; Lua and providers are no longer awaited inside HTTP requests."
+      }
+    },
+    {
+      "id": "v0.4.1",
+      "version": "v0.4.1",
+      "title": {
+        "ru": "v0.4.1 — денежные follow-up и доводка",
+        "en": "v0.4.1 — Money Follow-ups & Hardening"
+      },
+      "summary": {
+        "ru": "Реферальный clawback, stock overlay для key-страниц каталога, очистка и ёмкость LuaWorker, расширенный stress-harness.",
+        "en": "Referral clawback, key-page catalog stock overlay, LuaWorker cleanup and capacity, and an expanded stress harness."
+      }
+    },
+    {
+      "id": "v0.4.2",
+      "version": "v0.4.2",
+      "title": {
+        "ru": "v0.4.2 — уведомления и доступ",
+        "en": "v0.4.2 — Notifications & Access"
+      },
+      "summary": {
+        "ru": "Подсистема уведомлений и асинхронная отправка email, закрытие каталога и товаров за авторизацией, режим вайтлиста email-доменов.",
+        "en": "Notifications subsystem with async email delivery, authenticated-only catalog and product pages, and email domain whitelist mode."
       }
     },
     {
       "id": "v0.5.0",
       "version": "v0.5.0",
       "title": {
-        "ru": "v0.5.0 — локализация и SEO",
-        "en": "v0.5.0 — Localization & SEO"
+        "ru": "v0.5.0 — SB Cloud и Маркетплейс",
+        "en": "v0.5.0 — SB Cloud & Marketplace"
       },
       "summary": {
-        "ru": "Локализация ядра и Admin UI, SEO витрины и товаров, и другие улучшения.",
-        "en": "Core and Admin UI localization, storefront and product SEO and more."
+        "ru": "SB Cloud и маркетплейс расширений, объединение Hub, переход ядра на Apache-2.0 и распространение плагинов/Lua-модулей без общего диска.",
+        "en": "SB Cloud and extension marketplace, Hub unification, Apache-2.0 core transition and plugin/Lua module distribution without shared storage."
       }
     },
     {
-      "id": "planned",
+      "id": "v0.6.0",
+      "version": "v0.6.0",
       "title": {
-        "ru": "В планах",
-        "en": "Planned"
+        "ru": "v0.6.0 — локализация и SEO",
+        "en": "v0.6.0 — Localization & SEO"
       },
       "summary": {
-        "ru": "Запланированные задачи без привязки к конкретной версии.",
-        "en": "Planned initiatives not tied to a specific release tag yet."
+        "ru": "Локализация ядра и Admin UI, SEO-управление витриной и товарами.",
+        "en": "Core and Admin UI localization, storefront and product SEO management."
       }
     },
     {
@@ -175,7 +152,9 @@
       "id": "auto-renew-balance",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -191,7 +170,9 @@
       "id": "early-renew",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -207,7 +188,9 @@
       "id": "service-custom-actions",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -223,7 +206,9 @@
       "id": "lifecycle-stop-freeze-provisioning",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -239,7 +224,9 @@
       "id": "lifecycle-upgrade",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -255,7 +242,9 @@
       "id": "luaworker-result-forwarding",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -271,7 +260,9 @@
       "id": "stepup-2fa-fallback",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -287,7 +278,9 @@
       "id": "providers-ui",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -303,7 +296,9 @@
       "id": "admin-ui-lifecycle-fixes",
       "milestone": "v0.2.5",
       "status": "done",
-      "links": { "release": "v0.2.5-rc.1" },
+      "links": {
+        "release": "v0.2.5-rc.1"
+      },
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -422,98 +417,39 @@
       }
     },
     {
-      "id": "v031-purchase-pool",
-      "milestone": "v0.3.1",
+      "id": "v040-stability-audit",
+      "milestone": "v0.4.0",
       "status": "in_progress",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
-        "ru": "Покупка: убрать самоблокировку пула БД",
-        "en": "Purchase: remove the DB pool self-deadlock"
+        "ru": "Стабильность и исправления полного аудита",
+        "en": "Stability and full-audit fixes"
       },
       "description": {
-        "ru": "Разделить транзакцию покупки и вызов Lua, вынести архив TaskLog из горячего пути, добавить персональный канал ответа Lua и idempotency key. Цель — убрать 30-секундные таймауты и 99% ошибок в mixed@1000.",
-        "en": "Split the purchase transaction from the Lua call, move the TaskLog archive out of the hot path, add a per-call Lua response channel and an idempotency key. Goal: remove 30-second timeouts and the 99% error rate in mixed@1000."
+        "ru": "Стресс-оптимизации (пул БД, асинхронная выдача услуг 201+polling, Lua poll/expire/reconfigure вне транзакции, Argon2, account SSE) и критические исправления аудита: финансовые гонки платежей и продлений, целостность Lua-артефактов, доступ/2FA/JWT, надёжность фоновых consumer'ов, scheduler, deploy, документация и тесты.",
+        "en": "Stress optimizations (DB pool, async service delivery 201+polling, Lua poll/expire/reconfigure outside transactions, Argon2, account SSE) plus critical audit fixes: payment/renewal financial races, Lua artifact integrity, access/2FA/JWT, background consumer reliability, scheduler, deploy, documentation and tests."
       }
     },
     {
-      "id": "v031-async-delivery",
-      "milestone": "v0.3.1",
-      "status": "in_progress",
-      "area": "SaviorBill",
-      "repo": "SaviorBill",
-      "title": {
-        "ru": "Асинхронная выдача услуг: 201 + polling",
-        "en": "Async service delivery: 201 + polling"
-      },
-      "description": {
-        "ru": "Создание услуги возвращает 201 с заказом в pending и ставит доставку в billing:tasks:ready через outbox; клиент опрашивает статус. Провайдерный callback быстро подтверждает оплату и ставит доставку в очередь. Idempotency key, короткие транзакции, lease/reclaim задач и отсутствие удержания БД во время Lua, включая воркер.",
-        "en": "Service creation returns 201 with the order in pending and enqueues delivery to billing:tasks:ready via the outbox; the client polls the status. Provider callbacks acknowledge payment quickly and enqueue delivery. Idempotency key, short transactions, task lease/reclaim, and no DB connection held during Lua, including in the worker."
-      }
-    },
-    {
-      "id": "v031-lua-out-of-tx",
-      "milestone": "v0.3.1",
-      "status": "in_progress",
-      "area": "SaviorBill",
-      "repo": "SaviorBill",
-      "title": {
-        "ru": "Lua вне транзакции: poll, expire, reconfigure",
-        "en": "Lua outside the transaction: poll, expire, reconfigure"
-      },
-      "description": {
-        "ru": "Вынести неденежные worker-пути svc_provision_poll, svc_expire и svc_apply_config на общий цикл prepare → Lua без открытой БД → apply с повторной проверкой статуса. Денежные renew/upgrade/auto-renew остаются на v0.3.2.",
-        "en": "Move the non-money worker paths svc_provision_poll, svc_expire and svc_apply_config to the shared prepare → Lua without an open DB connection → apply cycle with status re-checks. Money lifecycle renew/upgrade/auto-renew stays in v0.3.2."
-      }
-    },
-    {
-      "id": "v031-argon2-concurrency",
-      "milestone": "v0.3.1",
-      "status": "in_progress",
-      "area": "SaviorBill",
-      "repo": "SaviorBill",
-      "title": {
-        "ru": "Argon2: пресеты и auto-concurrency",
-        "en": "Argon2: presets and auto-concurrency"
-      },
-      "description": {
-        "ru": "Отдельный env для concurrency (auto по cgroup/affinity), ручные пресеты weak/owasp/medium/heavy/extreme/custom и дефолт medium. Цель — разгрузить login/register и mixed@100 без сброса паролей.",
-        "en": "Separate env for concurrency (auto via cgroup/affinity), manual presets weak/owasp/medium/heavy/extreme/custom and a medium default. Goal: relieve login/register and mixed@100 without resetting passwords."
-      }
-    },
-    {
-      "id": "v031-account-sse",
-      "milestone": "v0.3.1",
-      "status": "in_progress",
-      "area": "SaviorBill",
-      "repo": "SaviorBill",
-      "title": {
-        "ru": "Account-level SSE для realtime-статусов",
-        "en": "Account-level SSE for realtime statuses"
-      },
-      "description": {
-        "ru": "Авторизованный поток /api/v1/user/events/stream: сервер определяет канал аккаунта по токену/cookie и публикует order.created, order.updated и payment.updated в Valkey Pub/Sub после commit. Heartbeat, лимиты соединений, перепроверка сессии и истечение токена; клиент сохраняет polling fallback и увеличивает интервал до 30 с при активном SSE.",
-        "en": "Authorized /api/v1/user/events/stream: the server derives the account channel from the token/cookie and publishes order.created, order.updated and payment.updated to Valkey Pub/Sub after commit. Heartbeat, connection limits, session revalidation and token expiry; the client keeps polling as a fallback and backs off to 30 s while SSE is connected."
-      }
-    },
-    {
-      "id": "v032-money-lifecycle-out-of-tx",
-      "milestone": "v0.3.2",
+      "id": "v040-async-operations",
+      "milestone": "v0.4.0",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
+      "breaking": true,
       "title": {
-        "ru": "Денежный lifecycle вне транзакции",
-        "en": "Money lifecycle outside the DB transaction"
+        "ru": "Единый асинхронный контур операций",
+        "en": "Unified async operations"
       },
       "description": {
-        "ru": "Перевести svc_auto_renew, балансовые и провайдерные renew/upgrade, пользовательские действия и refund/recheck на operation outbox, стабильный operation id и 202/pending. Запланировано на v0.3.2 после стабилизации v0.3.1.",
-        "en": "Move svc_auto_renew, balance and provider renew/upgrade, user actions and refund/recheck to an operation outbox with a stable operation id and 202/pending. Planned for v0.3.2 after v0.3.1 stabilizes."
+        "ru": "Создание платежей, услуг и промо-выдачи — 201 pending + Location; действия renew/upgrade/action/refund/recheck и админские операции — 202 + operation id; исполнение Lua и провайдеров вне HTTP-запроса через operation outbox, результат через GET и SSE/polling. Затрагивает payment create/callback/settle, renew/upgrade, actions, refund/recheck, trigger event-outbox и клиентов.",
+        "en": "Payment, service and promo creation return 201 pending + Location; renew/upgrade/action/refund/recheck and admin operations return 202 with an operation id; Lua and provider calls run outside HTTP via operation outbox, with results over GET and SSE/polling. Covers payment create/callback/settle, renew/upgrade, actions, refund/recheck, trigger event-outbox and clients."
       }
     },
     {
-      "id": "v032-provider-paid-compensation",
-      "milestone": "v0.3.2",
+      "id": "v040-provider-paid-compensation",
+      "milestone": "v0.4.0",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -522,13 +458,13 @@
         "en": "Provider-paid compensation policy"
       },
       "description": {
-        "ru": "Определить и реализовать единую политику для оплаченных провайдером заказов при ошибке или отмене доставки: возврат через review/refund либо внутренний store-credit, без повторного списания и с записью в аудит. Связать с денежным lifecycle и refund/recheck.",
-        "en": "Define and implement a consistent policy for provider-paid orders when delivery fails or is cancelled: review/refund or internal store-credit, without double charging and with an audit trail. Tie it to the money lifecycle and refund/recheck work."
+        "ru": "Единая политика для оплаченных провайдером заказов при сбое или отмене выдачи: review/refund или внутренний store-credit, без двойных списаний и возвратов, с аудитом и привязкой к асинхронным операциям платежа.",
+        "en": "Consistent policy for provider-paid orders when delivery fails or is cancelled: review/refund or internal store-credit, without double charges or refunds, with audit and integration into async payment operations."
       }
     },
     {
-      "id": "v032-referral-bonus-clawback",
-      "milestone": "v0.3.2",
+      "id": "v041-referral-bonus-clawback",
+      "milestone": "v0.4.1",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -537,86 +473,58 @@
         "en": "Claw back referral bonus on refund"
       },
       "description": {
-        "ru": "При возврате или отмене заказа, по которому был начислен реферальный бонус, отзывать бонус с баланса пригласившего с учётом уже потраченных средств и shortfall, идемпотентно и с записью в аудит. Нужен учёт начислений по заказу; запланировано на v0.3.2.",
-        "en": "When an order that earned a referral bonus is refunded or cancelled, claw back the bonus from the referrer's balance, accounting for already spent funds and shortfall, idempotently and with an audit record. Requires per-order accrual tracking; planned for v0.3.2."
+        "ru": "При возврате или отмене заказа, по которому был начислен реферальный бонус, отзывать бонус с баланса пригласившего с учётом уже потраченных средств и shortfall, идемпотентно и с записью в аудит. Нужен учёт начислений по заказу.",
+        "en": "When an order that earned a referral bonus is refunded or cancelled, claw back the bonus from the referrer's balance, accounting for already spent funds and shortfall, idempotently and with an audit record. Requires per-order accrual tracking."
       }
     },
     {
-      "id": "cloud-marketplace",
-      "milestone": "v0.4.0",
-      "status": "in_progress",
-      "area": "Cloud",
-      "title": {
-        "ru": "Маркетплейс скриптов и модулей для SaviorBill",
-        "en": "Marketplace for SaviorBill scripts and modules"
-      },
-      "description": {
-        "ru": "Облачная платформа SaviorBill Cloud в виде отдельной вкладки Cloud прямо в админ-панели: регистрация и вход в аккаунт, покупка платных или моментальная загрузка бесплатных скриптов и модулей с установкой в ваш инстанс сразу из интерфейса; на данном этапе — только решения от разработчика (Andrey UNVI).",
-        "en": "SaviorBill Cloud platform built as a dedicated Cloud tab right inside the admin panel: sign up and log in, purchase paid extensions or immediately download free scripts and modules with direct installation into your local instance; initially featuring modules created by the developer (Andrey UNVI)."
-      }
-    },
-    {
-      "id": "hub-cloud-merge",
-      "milestone": "planned",
-      "status": "planned",
-      "area": "Cloud",
-      "dependsOn": ["cloud-marketplace"],
-      "title": {
-        "ru": "Объединение Хаба с Cloud Маркетплейсом",
-        "en": "Unify Hub with Cloud Marketplace"
-      },
-      "description": {
-        "ru": "Единая витрина бесплатных и коммерческих расширений с установкой в один клик прямо из панели управления и просмотром на сайте (включая внешний личный кабинет).",
-        "en": "Unified catalog of free and commercial extensions with one-click installation from Admin UI and web previews (including the external client portal)."
-      }
-    },
-    {
-      "id": "apache-license-switch",
-      "milestone": "v0.4.0",
+      "id": "v041-key-stock-cache",
+      "milestone": "v0.4.1",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
-        "ru": "Смена лицензии SaviorBill на Apache-2.0",
-        "en": "Switch SaviorBill License to Apache-2.0"
+        "ru": "Каталог key-страниц: stock overlay и инвалидация",
+        "en": "Key catalog pages: stock overlay and invalidation"
       },
       "description": {
-        "ru": "Перевод ядра (SaviorBill) на лицензию Apache-2.0.",
-        "en": "Transitioning core (SaviorBill) to Apache-2.0."
+        "ru": "Не кэшировать готовый JSON key-страниц со stale out_of_stock; пересчитывать остаток по актуальному stock или инвалидировать entity/page-кэш при reserve_for_order и release_for_order, добавлении, изменении и удалении ключей и вложений.",
+        "en": "Do not cache key-product page JSON with stale out_of_stock; recompute stock or invalidate entity/page caches on reserve_for_order/release_for_order and key or attachment changes."
       }
     },
     {
-      "id": "i18n",
-      "milestone": "v0.5.0",
+      "id": "v041-luaworker-capacity",
+      "milestone": "v0.4.1",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
-        "ru": "Локализация ядра и Admin UI (i18n)",
-        "en": "Core and Admin UI localization (i18n)"
+        "ru": "LuaWorker: очистка и ёмкость",
+        "en": "LuaWorker cleanup and capacity"
       },
       "description": {
-        "ru": "Вынос пользовательских строк в каталоги переводов, переключение языка интерфейса, писем и API-ошибок. Затрагивает ядро, Admin UI и клиентские шаблоны.",
-        "en": "Move user-facing strings into translation catalogs and add a language switch for the interface, emails and API errors. Touches the core, Admin UI and client templates."
+        "ru": "После стабилизации rolling-upgrade убрать lua:results из горячего пути и оставить совместимость/retention; проверить переиспользование Lua state, лимиты памяти, времени и логов, закрытие Valkey-соединений кэша, memory caps контейнеров и расчёт пула БД/PgBouncer.",
+        "en": "After rolling-upgrade stabilization, remove lua:results from the hot path while keeping compatibility/retention; verify Lua state reuse, memory/time/log limits, cache Valkey connection cleanup, container memory caps and DB pool/PgBouncer sizing."
       }
     },
     {
-      "id": "seo-indexing",
-      "milestone": "v0.5.0",
+      "id": "v041-stress-harness",
+      "milestone": "v0.4.1",
       "status": "planned",
       "area": "SaviorBill",
+      "repo": "SaviorBill",
       "title": {
-        "ru": "SEO витрины и управление SEO товаров",
-        "en": "Storefront and product SEO management"
+        "ru": "Расширенный stress-harness",
+        "en": "Expanded stress harness"
       },
       "description": {
-        "ru": "управляемые SEO-поля товаров и категорий (заголовки, описания, slug, canonical, Open Graph), микроразметка Product/Offer/BreadcrumbList, индексируемые страницы каталога и карточек, sitemap/robots витрины и управление этими полями в админке. Возможен отдельный публичный клиент на Astro или подобном стеке с полностью открытыми витринами и SBPersonalAccountClient станет более закрытым; решение по клиенту ещё не принято.",
-        "en": "editable SEO fields for products and categories (titles, descriptions, slugs, canonical URLs, Open Graph), Product/Offer/BreadcrumbList structured data, indexable catalog and product pages, storefront sitemap/robots, and admin controls for these fields. A separate public Astro or similar client with fully open storefronts is possible, while SBPersonalAccountClient becomes more closed; the client decision is still pending."
+        "ru": "Реалистичный сценарий каталога без лишних / и catalogs на каждом journey, детерминированный mixed, per-request и per-container метрики, HTTP/2 HTTPS замер и smoke-check отдельно от HTTP/1.1, фиксация seed version и корректного окна агрегации CPU в summary/report.",
+        "en": "Realistic catalog scenario without extra / and catalogs calls per journey, deterministic mixed load, per-request and per-container metrics, HTTP/2 HTTPS measurement and smoke check separate from HTTP/1.1, and seed version plus correct CPU aggregation window in summary/report."
       }
     },
     {
       "id": "v033-notifications",
-      "milestone": "v0.3.3",
+      "milestone": "v0.4.2",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
@@ -625,38 +533,128 @@
         "en": "Notifications subsystem"
       },
       "description": {
-        "ru": "Полноценная подсистема уведомлений: вкладка и настройки в админке, создание и настройка уведомлений, выбор момента отправки/push-триггеров, хранение в БД с ограниченным сроком, персональные уведомления и отправка группам пользователей по заданным параметрам, запланированные текстовые уведомления (например, ежедневные), а также системные уведомления об оплате и других событиях как отдельный тип.",
-        "en": "Full notifications subsystem: a tab and settings in the admin panel, creating and configuring notifications, choosing when notifications are pushed, database retention for a limited period, personal notifications and group targeting by user parameters, scheduled text notifications (for example, daily), and system notifications for payments and other events as a separate notification type."
+        "ru": "Полноценная подсистема уведомлений: вкладка и настройки в админке, создание и конфигурация уведомлений, выбор событий для push, хранение в БД с ограниченным сроком, личные уведомления и таргетинг по группам/параметрам пользователей, отложенные текстовые уведомления и системные уведомления по платежам и событиям. Сюда же входит асинхронная отправка email и кодов через mail/notification outbox.",
+        "en": "Full notifications subsystem: admin tab and settings, creating and configuring notifications, choosing push events, limited DB retention, personal notifications and group targeting by user parameters, scheduled text notifications and system notifications for payments and events. Also moves email/code delivery to an async mail/notification outbox."
       }
     },
     {
       "id": "v033-auth-only-catalog",
-      "milestone": "v0.3.3",
+      "milestone": "v0.4.2",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
-        "ru": "Закрыть каталог и товары от неавторизованных",
+        "ru": "Каталог и товары только для авторизованных",
         "en": "Require authentication for catalog and products"
       },
       "description": {
-        "ru": "Скрыть каталог, карточки товаров и их просмотр от неавторизованных пользователей. Предварительно запланировано на v0.3.3; детали реализации ещё обсуждаются — возможно, закрытие удастся реализовать через RBAC/права доступа, но нужно отдельно проработать витрину, публичные страницы и клиентский UI.",
-        "en": "Hide the catalog, product pages and browsing from unauthenticated users. Provisionally planned for v0.3.3; implementation details are still under discussion — access may be enforced through RBAC, but the storefront, public pages and client UI need separate design."
+        "ru": "Скрыть каталог, карточки товаров и их просмотр от неавторизованных пользователей. Запланировано на v0.4.2; детали реализации ещё обсуждаются — возможно, закрытие удастся реализовать через RBAC/права доступа, но нужно отдельно проработать витрину, публичные страницы и клиентский UI.",
+        "en": "Hide the catalog, product pages and browsing from unauthenticated users. Planned for v0.4.2; implementation details are still under discussion — access may be enforced through RBAC, but the storefront, public pages and client UI need separate design."
       }
     },
     {
       "id": "v033-email-domain-whitelist",
-      "milestone": "v0.3.3",
+      "milestone": "v0.4.2",
       "status": "planned",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
-        "ru": "Режим вайтлиста для доменов email",
+        "ru": "Режим вайтлиста email-доменов",
         "en": "Email domain whitelist mode"
       },
       "description": {
-        "ru": "Сейчас есть только блокировка доменов (blacklist). Добавить режим вайтлиста: разрешать регистрацию, смену email и гостевые заказы только с указанных доменов, со своим списком и управлением из админки. Проверять все пути создания аккаунта и решить exact-domain vs suffix.",
-        "en": "Currently only domain blocking (blacklist) exists. Add a whitelist mode: allow registration, email changes and guest checkout only from listed domains, with its own list managed in the admin panel. Cover all account-creation paths and decide exact-domain vs suffix matching."
+        "ru": "Сейчас есть только блокировка доменов (blacklist). Добавить режим вайтлиста: разрешать регистрацию, смену email и гостевой чекаут только с доменов из списка, с управлением списком в админке. Покрыть все пути создания аккаунта и решить exact-domain vs suffix.",
+        "en": "Currently only domain blocking (blacklist) exists. Add a whitelist mode: allow registration, email changes and guest checkout only from listed domains, with admin management. Cover all account-creation paths and decide exact-domain vs suffix matching."
+      }
+    },
+    {
+      "id": "cloud-marketplace",
+      "milestone": "v0.5.0",
+      "status": "in_progress",
+      "area": "Cloud",
+      "title": {
+        "ru": "Маркетплейс скриптов и модулей для SaviorBill",
+        "en": "Marketplace for SaviorBill scripts and modules"
+      },
+      "description": {
+        "ru": "SaviorBill Cloud как отдельная вкладка Cloud в админке: регистрация и вход, покупка платных расширений или скачивание бесплатных скриптов и модулей с установкой в локальный инстанс; первые модули от UNVI.",
+        "en": "SaviorBill Cloud as a dedicated Cloud tab inside the admin panel: sign up and sign in, purchase paid extensions or download free scripts and modules with direct installation into the local instance; initially modules by UNVI."
+      }
+    },
+    {
+      "id": "hub-cloud-merge",
+      "milestone": "v0.5.0",
+      "status": "planned",
+      "area": "Cloud",
+      "dependsOn": [
+        "cloud-marketplace"
+      ],
+      "title": {
+        "ru": "Объединение Hub с Cloud Marketplace",
+        "en": "Unify Hub with Cloud Marketplace"
+      },
+      "description": {
+        "ru": "Единый каталог бесплатных и коммерческих расширений с установкой в один клик из Admin UI и веб-превью, включая внешний клиентский портал.",
+        "en": "Unified catalog of free and commercial extensions with one-click installation from Admin UI and web previews, including the external client portal."
+      }
+    },
+    {
+      "id": "apache-license-switch",
+      "milestone": "v0.5.0",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Переход лицензии SaviorBill на Apache-2.0",
+        "en": "Switch SaviorBill License to Apache-2.0"
+      },
+      "description": {
+        "ru": "Перевести ядро SaviorBill на лицензию Apache-2.0.",
+        "en": "Transitioning the SaviorBill core to Apache-2.0."
+      }
+    },
+    {
+      "id": "v050-plugin-runtime-bundles",
+      "milestone": "v0.5.0",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Плагины и Lua-модули без общего диска",
+        "en": "Plugins and Lua modules without shared storage"
+      },
+      "description": {
+        "ru": "Динамические plugin-бандлы из БД/S3 с проверкой sha256 и reload по Valkey Pub/Sub; пайплайн сборки и доставки нативных Lua .so с allowlist и ABI-контролем.",
+        "en": "Dynamic plugin bundles from DB/S3 with sha256 verification and reload via Valkey Pub/Sub; packaging and delivery pipeline for native Lua .so modules with allowlist and ABI control."
+      }
+    },
+    {
+      "id": "i18n",
+      "milestone": "v0.6.0",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Локализация ядра и Admin UI (i18n)",
+        "en": "Core and Admin UI localization (i18n)"
+      },
+      "description": {
+        "ru": "Вынести пользовательские строки в каталоги переводов и добавить переключатель языка для интерфейса, писем и ошибок API. Затрагивает ядро, Admin UI и шаблоны клиента.",
+        "en": "Move user-facing strings into translation catalogs and add a language switch for the interface, emails and API errors. Touches the core, Admin UI and client templates."
+      }
+    },
+    {
+      "id": "seo-indexing",
+      "milestone": "v0.6.0",
+      "status": "planned",
+      "area": "SaviorBill",
+      "title": {
+        "ru": "SEO витрины и товаров",
+        "en": "Storefront and product SEO management"
+      },
+      "description": {
+        "ru": "Редактируемые SEO-поля товаров и категорий (заголовки, описания, slug, canonical, Open Graph), структурированные данные Product/Offer/BreadcrumbList, индексируемые страницы, sitemap/robots и управление из админки. Возможен отдельный открытый Astro-клиент или более закрытый SBPersonalAccountClient; решение по клиенту ещё обсуждается.",
+        "en": "Editable SEO fields for products and categories (titles, descriptions, slugs, canonical URLs, Open Graph), Product/Offer/BreadcrumbList structured data, indexable pages, sitemap/robots and admin controls. A separate open Astro client or a more closed SBPersonalAccountClient is possible; the client decision is still pending."
       }
     },
     {
@@ -680,7 +678,9 @@
       "status": "research",
       "area": "SaviorBill",
       "repo": "SaviorBill",
-      "dependsOn": ["payment-callback-get"],
+      "dependsOn": [
+        "payment-callback-get"
+      ],
       "title": {
         "ru": "HTTP-ответ callback из Lua",
         "en": "Lua-defined callback response"
