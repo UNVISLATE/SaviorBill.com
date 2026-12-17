@@ -25,8 +25,8 @@
         "en": "v0.3.0 — Core & Stabilization"
       },
       "summary": {
-        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Следующие релизы — v0.4.0 (стабильность и единый async-контур), v0.4.1–v0.4.2; Cloud — в v0.5.0.",
-        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. Next releases are v0.4.0 (stability and unified async operations), v0.4.1–v0.4.2; Cloud moves to v0.5.0."
+        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Релиз закрыт и вошёл в историю; дальнейшие версии — v0.4.1–v0.4.2, Cloud — в v0.5.0.",
+        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. This release is closed; later versions are v0.4.1–v0.4.2, with Cloud moving to v0.5.0."
       }
     },
     {
@@ -37,8 +37,8 @@
         "en": "v0.4.0 — Stability & Async Operations"
       },
       "summary": {
-        "ru": "Критические исправления полного аудита и стресс-тестов плюс единый асинхронный контур: создание платежей и услуг возвращает 201 pending, действия — 202 с операцией, результат приходит через REST и SSE/polling; Lua и провайдеры больше не ждут в HTTP-запросе.",
-        "en": "Full-audit and stress-test critical fixes plus a unified asynchronous flow: payment and service creation return 201 pending, actions return 202 with an operation, and results arrive via REST and SSE/polling; Lua and providers are no longer awaited inside HTTP requests."
+        "ru": "Критические исправления полного аудита и стресс-тестов плюс единый асинхронный контур: создание платежей и услуг возвращает 201 pending, действия — 202 с операцией, результат приходит через REST и SSE/polling; Lua и провайдеры больше не ждут в HTTP-запросе. Также вошли глобальные slug-маршруты каталога, асинхронные операции в Admin UI и runtime-наблюдаемость.",
+        "en": "Full-audit and stress-test critical fixes plus a unified asynchronous flow: payment and service creation return 201 pending, actions return 202 with an operation, and results arrive via REST and SSE/polling; Lua and providers are no longer awaited inside HTTP requests. Global storefront slugs, Admin UI async operations and runtime observability are included as well."
       }
     },
     {
@@ -419,7 +419,7 @@
     {
       "id": "v040-stability-audit",
       "milestone": "v0.4.0",
-      "status": "in_progress",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -434,7 +434,7 @@
     {
       "id": "v040-async-operations",
       "milestone": "v0.4.0",
-      "status": "planned",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "breaking": true,
@@ -450,7 +450,7 @@
     {
       "id": "v040-provider-paid-compensation",
       "milestone": "v0.4.0",
-      "status": "planned",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -458,8 +458,54 @@
         "en": "Provider-paid compensation policy"
       },
       "description": {
-        "ru": "Единая политика для оплаченных провайдером заказов при сбое или отмене выдачи: review/refund или внутренний store-credit, без двойных списаний и возвратов, с аудитом и привязкой к асинхронным операциям платежа.",
-        "en": "Consistent policy for provider-paid orders when delivery fails or is cancelled: review/refund or internal store-credit, without double charges or refunds, with audit and integration into async payment operations."
+        "ru": "Единая политика для оплаченных провайдером заказов при сбое или отмене выдачи: provider-paid переводится в review с admin-задачей delivery_review/delivery_refund_required, renew/upgrade — в review, missing-service — по политике balance/review/refund с refund_fallback; без двойных списаний и возвратов, с аудитом и привязкой к асинхронным операциям платежа.",
+        "en": "Consistent policy for provider-paid orders when delivery fails or is cancelled: provider-paid orders move to review with an admin task (delivery_review/delivery_refund_required), renew/upgrade to review, and missing-service follows the balance/review/refund policy with refund_fallback; no double charges or refunds, with audit and integration into async payment operations."
+      }
+    },
+    {
+      "id": "v040-storefront-slugs",
+      "milestone": "v0.4.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "breaking": true,
+      "title": {
+        "ru": "Глобальные slug-маршруты и API каталога",
+        "en": "Global storefront slugs and catalog API"
+      },
+      "description": {
+        "ru": "Единый реестр storefront_slugs с триггерами и миграцией 0013 (0013_storefront_slugs), проверка конфликтов slug между каталогами и товарами с ручным разрешением коллизий, 409 в админском API. Публичный каталог: GET /catalog/services/by-slug/{slug}, include_children для вложенных каталогов, корневые товары с catalog_id = null и поиск q по slug. Клиент переведён на плоские slug-маршруты.",
+        "en": "A single storefront_slugs registry with triggers and migration 0013 (0013_storefront_slugs), cross-table slug conflict checks with manual collision resolution, and 409 in the admin API. Public catalog adds GET /catalog/services/by-slug/{slug}, include_children for nested catalogs, root products with catalog_id = null, and q search by slug. The client now uses flat slug routes."
+      }
+    },
+    {
+      "id": "v040-adminui-async-operations",
+      "milestone": "v0.4.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Admin UI: асинхронные операции и 202-polling",
+        "en": "Admin UI: async operations and 202 polling"
+      },
+      "description": {
+        "ru": "Страница «Асинхронные операции» (/operations/jobs) с адаптивным polling активных операций, обновлённые экраны заказов, платежей и очереди операций под контракт 202 + operation_id, пункт навигации и хук use-async-operation.",
+        "en": "An Async Operations page (/operations/jobs) with adaptive polling of active operations, updated orders, purchases and operations queue pages for the 202 + operation_id contract, navigation entry and the use-async-operation hook."
+      }
+    },
+    {
+      "id": "v040-observability",
+      "milestone": "v0.4.0",
+      "status": "done",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Наблюдаемость и runtime-метрики",
+        "en": "Observability and runtime metrics"
+      },
+      "description": {
+        "ru": "RuntimeMetricsCollector и Prometheus-метрики пула БД, очередей и стримов, Argon2 и фоновых consumer'ов; документация docs/telemetry.md.",
+        "en": "RuntimeMetricsCollector and Prometheus metrics for the DB pool, queues and streams, Argon2 and background consumers; documented in docs/telemetry.md."
       }
     },
     {
@@ -488,8 +534,8 @@
         "en": "Key catalog pages: stock overlay and invalidation"
       },
       "description": {
-        "ru": "Не кэшировать готовый JSON key-страниц со stale out_of_stock; пересчитывать остаток по актуальному stock или инвалидировать entity/page-кэш при reserve_for_order и release_for_order, добавлении, изменении и удалении ключей и вложений.",
-        "en": "Do not cache key-product page JSON with stale out_of_stock; recompute stock or invalidate entity/page caches on reserve_for_order/release_for_order and key or attachment changes."
+        "ru": "Entity/detail-кэш каталога всё ещё может отдавать stale out_of_stock для key-товаров: готовый JSON страниц уже не кэшируется для key-услуг, а entity-кэш инвалидируется при выдаче последнего ключа и админских изменениях. Инвалидировать или пересчитывать остаток при reserve_for_order и release_for_order, добавлении, изменении и удалении ключей и вложений, проверить статистику кэша.",
+        "en": "The catalog entity/detail cache can still serve stale out_of_stock for key products: full page JSON is already skipped for key services, and the entity cache is invalidated when the last key is issued or admin changes keys. Invalidate or recompute stock on reserve_for_order/release_for_order and key or attachment changes, and verify cache stats."
       }
     },
     {
@@ -503,8 +549,8 @@
         "en": "LuaWorker cleanup and capacity"
       },
       "description": {
-        "ru": "После стабилизации rolling-upgrade убрать lua:results из горячего пути и оставить совместимость/retention; проверить переиспользование Lua state, лимиты памяти, времени и логов, закрытие Valkey-соединений кэша, memory caps контейнеров и расчёт пула БД/PgBouncer.",
-        "en": "After rolling-upgrade stabilization, remove lua:results from the hot path while keeping compatibility/retention; verify Lua state reuse, memory/time/log limits, cache Valkey connection cleanup, container memory caps and DB pool/PgBouncer sizing."
+        "ru": "После стабилизации rolling-upgrade убрать lua:results из горячего пути XADD (оставить совместимость/retention); проверить переиспользование Lua state, лимиты памяти, времени и логов (базовые sandbox-лимиты и проверка артефактов уже есть в v0.4.0), закрытие Valkey-соединений кэша, memory caps контейнеров и расчёт пула БД/PgBouncer.",
+        "en": "After rolling-upgrade stabilization, remove lua:results from the hot XADD path while keeping compatibility/retention; verify Lua state reuse, memory/time/log limits (basic sandbox limits and artifact integrity checks are already in v0.4.0), cache Valkey connection cleanup, container memory caps and DB pool/PgBouncer sizing."
       }
     },
     {
@@ -518,12 +564,12 @@
         "en": "Expanded stress harness"
       },
       "description": {
-        "ru": "Реалистичный сценарий каталога без лишних / и catalogs на каждом journey, детерминированный mixed, per-request и per-container метрики, HTTP/2 HTTPS замер и smoke-check отдельно от HTTP/1.1, фиксация seed version и корректного окна агрегации CPU в summary/report.",
-        "en": "Realistic catalog scenario without extra / and catalogs calls per journey, deterministic mixed load, per-request and per-container metrics, HTTP/2 HTTPS measurement and smoke check separate from HTTP/1.1, and seed version plus correct CPU aggregation window in summary/report."
+        "ru": "Часть уже сделана: фиксация seed version в matrix.json, корректное окно агрегации CPU (measured_at..ended_at), проверка контракта 201/202 + operation_id в loadgen, метрики accepted/active и kill-проверки операций. Остаётся: реалистичный сценарий каталога без лишних / и catalogs на каждом journey, детерминированный mixed, per-request и per-container метрики в отчёте, HTTP/2 HTTPS замер и smoke-check отдельно от HTTP/1.1, вывод seed version в summary/report и сценарий активной выдачи без искажающего polling.",
+        "en": "Partially done: seed version is recorded in matrix.json, CPU aggregation uses the measured_at..ended_at window, loadgen checks the 201/202 + operation_id contract, accepted/active metrics and kill operation checks exist. Remaining: realistic catalog scenario without extra / and catalogs calls per journey, deterministic mixed load, per-request and per-container report metrics, HTTP/2 HTTPS measurement and a separate smoke check, seed version in summary/report and an active-delivery scenario without polling distortion."
       }
     },
     {
-      "id": "v033-notifications",
+      "id": "v042-notifications",
       "milestone": "v0.4.2",
       "status": "planned",
       "area": "SaviorBill",
@@ -533,12 +579,12 @@
         "en": "Notifications subsystem"
       },
       "description": {
-        "ru": "Полноценная подсистема уведомлений: вкладка и настройки в админке, создание и конфигурация уведомлений, выбор событий для push, хранение в БД с ограниченным сроком, личные уведомления и таргетинг по группам/параметрам пользователей, отложенные текстовые уведомления и системные уведомления по платежам и событиям. Сюда же входит асинхронная отправка email и кодов через mail/notification outbox.",
-        "en": "Full notifications subsystem: admin tab and settings, creating and configuring notifications, choosing push events, limited DB retention, personal notifications and group targeting by user parameters, scheduled text notifications and system notifications for payments and events. Also moves email/code delivery to an async mail/notification outbox."
+        "ru": "Полноценная подсистема уведомлений: вкладка и настройки в админке, создание и конфигурация уведомлений, выбор событий для push, хранение в БД с ограниченным сроком, личные уведомления и таргетинг по группам/параметрам пользователей, отложенные текстовые уведомления и системные уведомления по платежам и событиям. Сюда же входит асинхронная отправка email и кодов через mail/notification outbox. Фундамент для событий (trigger event-outbox и account SSE) уже есть в v0.4.0.",
+        "en": "Full notifications subsystem: admin tab and settings, creating and configuring notifications, choosing push events, limited DB retention, personal notifications and group targeting by user parameters, scheduled text notifications and system notifications for payments and events. Also moves email/code delivery to an async mail/notification outbox. The event foundation (trigger event-outbox and account SSE) is already in v0.4.0."
       }
     },
     {
-      "id": "v033-auth-only-catalog",
+      "id": "v042-auth-only-catalog",
       "milestone": "v0.4.2",
       "status": "planned",
       "area": "SaviorBill",
@@ -553,7 +599,7 @@
       }
     },
     {
-      "id": "v033-email-domain-whitelist",
+      "id": "v042-email-domain-whitelist",
       "milestone": "v0.4.2",
       "status": "planned",
       "area": "SaviorBill",
@@ -624,8 +670,8 @@
         "en": "Plugins and Lua modules without shared storage"
       },
       "description": {
-        "ru": "Динамические plugin-бандлы из БД/S3 с проверкой sha256 и reload по Valkey Pub/Sub; пайплайн сборки и доставки нативных Lua .so с allowlist и ABI-контролем.",
-        "en": "Dynamic plugin bundles from DB/S3 with sha256 verification and reload via Valkey Pub/Sub; packaging and delivery pipeline for native Lua .so modules with allowlist and ABI control."
+        "ru": "Часть фундамента уже есть: Core Plugins Engine с изолированными схемами plugin_{slug}, синхронизация admin UI в S3 и DB/HTTP pull Lua-артефактов. Остаётся: динамические plugin-бандлы из БД/S3 с проверкой sha256 и reload по Valkey Pub/Sub; пайплайн сборки и доставки нативных Lua .so с allowlist и ABI-контролем.",
+        "en": "The foundation is partially in place: the Core Plugins Engine with isolated plugin_{slug} schemas, admin UI sync to S3 and DB/HTTP pull for Lua artifacts. Remaining: dynamic plugin bundles from DB/S3 with sha256 verification and reload via Valkey Pub/Sub; packaging and delivery pipeline for native Lua .so modules with allowlist and ABI control."
       }
     },
     {
@@ -653,8 +699,8 @@
         "en": "Storefront and product SEO management"
       },
       "description": {
-        "ru": "Редактируемые SEO-поля товаров и категорий (заголовки, описания, slug, canonical, Open Graph), структурированные данные Product/Offer/BreadcrumbList, индексируемые страницы, sitemap/robots и управление из админки. Возможен отдельный открытый Astro-клиент или более закрытый SBPersonalAccountClient; решение по клиенту ещё обсуждается.",
-        "en": "Editable SEO fields for products and categories (titles, descriptions, slugs, canonical URLs, Open Graph), Product/Offer/BreadcrumbList structured data, indexable pages, sitemap/robots and admin controls. A separate open Astro client or a more closed SBPersonalAccountClient is possible; the client decision is still pending."
+        "ru": "Редактируемые SEO-поля товаров и категорий (заголовки, описания, canonical, Open Graph), структурированные данные Product/Offer/BreadcrumbList, индексируемые страницы, sitemap/robots и управление из админки. Глобально уникальные slug, плоские маршруты и хлебные крошки уже готовы в v0.4.0. Возможен отдельный открытый Astro-клиент или более закрытый SBPersonalAccountClient; решение по клиенту ещё обсуждается.",
+        "en": "Editable SEO fields for products and categories (titles, descriptions, canonical URLs, Open Graph), Product/Offer/BreadcrumbList structured data, indexable pages, sitemap/robots and admin controls. Globally unique slugs, flat routes and breadcrumbs are already available in v0.4.0. A separate open Astro client or a more closed SBPersonalAccountClient is possible; the client decision is still pending."
       }
     },
     {
@@ -686,8 +732,8 @@
         "en": "Lua-defined callback response"
       },
       "description": {
-        "ru": "По умолчанию callback отвечает JSON Payment. Для провайдеров, которым нужен свой ack (например, text/plain success), разрешить Lua возвращать private.response = { status, content_type, body, headers? } только для action=callback. Нужны allowlist content-type/headers, лимит тела, защита от CRLF/header-инъекций, no-store и обратная совместимость. Альтернатива — статический callback_response в настройках провайдера; заодно можно задавать допустимые HTTP-методы на уровне провайдера.",
-        "en": "Callbacks currently return JSON Payment by default. For providers that require a custom acknowledgement (e.g. text/plain success), allow Lua to return private.response = { status, content_type, body, headers? } for action=callback only. Requires content-type/header allowlists, a body size limit, CRLF/header-injection protection, no-store and backward compatibility. A static callback_response provider setting is an alternative; per-provider allowed HTTP methods can be added at the same time."
+        "ru": "По умолчанию callback отвечает JSON Payment. В v0.4.0 Lua callback уже выполняется вне DB-транзакции, но кастомного ответа пока нет. Для провайдеров, которым нужен свой ack (например, text/plain success), разрешить Lua возвращать private.response = { status, content_type, body, headers? } только для action=callback. Нужны allowlist content-type/headers, лимит тела, защита от CRLF/header-инъекций, no-store и обратная совместимость. Альтернатива — статический callback_response в настройках провайдера; заодно можно задавать допустимые HTTP-методы на уровне провайдера.",
+        "en": "Callbacks currently return JSON Payment by default. In v0.4.0 Lua callback already runs outside the DB transaction, but custom responses are not implemented yet. For providers that require a custom acknowledgement (e.g. text/plain success), allow Lua to return private.response = { status, content_type, body, headers? } for action=callback only. Requires content-type/header allowlists, a body size limit, CRLF/header-injection protection, no-store and backward compatibility. A static callback_response provider setting is an alternative; per-provider allowed HTTP methods can be added at the same time."
       }
     },
     {

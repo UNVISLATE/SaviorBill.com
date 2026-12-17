@@ -185,21 +185,21 @@ function prUrl(repo: string, num: number) {
       <!-- Controls Bar -->
       <div class="card-surface p-3.5 rounded-2xl space-y-3 relative z-30">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <!-- View Switcher (Board is default) -->
+          <!-- View Switcher (Milestones is default) -->
           <div class="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              data-roadmap-view="board"
+              data-roadmap-view="milestones"
               class="roadmap-view-btn h-8 px-3 rounded-lg bg-[#009080] text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              {lang === 'ru' ? 'Доска' : 'Board'}
+              {lang === 'ru' ? 'По этапам' : 'Milestones'}
             </button>
             <button
               type="button"
-              data-roadmap-view="milestones"
+              data-roadmap-view="board"
               class="roadmap-view-btn h-8 px-3 rounded-lg bg-[oklch(0.22_0_0)] light:bg-slate-100 text-[oklch(0.78_0_0)] light:text-slate-700 hover:text-white text-xs font-semibold transition-colors cursor-pointer"
             >
-              {lang === 'ru' ? 'По этапам' : 'Milestones'}
+              {lang === 'ru' ? 'Доска' : 'Board'}
             </button>
             <button
               type="button"
@@ -283,7 +283,7 @@ function prUrl(repo: string, num: number) {
         </div>
 
         <!-- Status Filter Chips (visible only in Milestones table view) -->
-        <div id="roadmap-status-bar" class="hidden flex-wrap items-center gap-1.5 pt-2 border-t border-[oklch(1_0_0/6%)] light:border-slate-200">
+        <div id="roadmap-status-bar" class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[oklch(1_0_0/6%)] light:border-slate-200">
           <button
             type="button"
             data-roadmap-status="all"
@@ -306,10 +306,10 @@ function prUrl(repo: string, num: number) {
         </div>
       </div>
 
-      <!-- VIEW 1 (DEFAULT): Unified 4-Column Status Table (uniform 92px rows + inline single-open accordion) -->
+      <!-- VIEW 1: Unified 4-Column Status Table (uniform 92px rows + inline single-open accordion) -->
       <div
         id="roadmap-panel-board"
-        class="card-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x-2 divide-[oklch(1_0_0/10%)] light:divide-slate-300/70"
+        class="hidden card-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x-2 divide-[oklch(1_0_0/10%)] light:divide-slate-300/70"
       >
         {statusOrder.map((st) => {
           const stItems = boardItems.filter((i) => i.status === st);
@@ -420,8 +420,8 @@ function prUrl(repo: string, num: number) {
         })}
       </div>
 
-      <!-- VIEW 2: Milestones (Clean Table with Expandable Details) -->
-      <div id="roadmap-panel-milestones" class="hidden space-y-6">
+      <!-- VIEW 2 (DEFAULT): Milestones (Clean Table with Expandable Details) -->
+      <div id="roadmap-panel-milestones" class="space-y-6">
         {orderedMilestones.map((ms, index) => {
           const msItems = activeItems.filter((i) => i.milestone === ms.id);
           if (msItems.length === 0) return null;
@@ -726,7 +726,7 @@ function prUrl(repo: string, num: number) {
       bindAnimatedAccordion('[data-board-details]');
       bindAnimatedAccordion('[data-milestone-details]');
 
-      let activeView = 'board';
+      let activeView = 'milestones';
       let activeStatus = 'all';
       let activeArea = 'all';
       const defaultAreaText = areaLabel?.textContent || '';
@@ -811,7 +811,7 @@ function prUrl(repo: string, num: number) {
 
       viewBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          activeView = btn.getAttribute('data-roadmap-view') || 'board';
+          activeView = btn.getAttribute('data-roadmap-view') || 'milestones';
           viewBtns.forEach((b) => {
             const active = b === btn;
             b.classList.toggle('bg-[#009080]', active);
