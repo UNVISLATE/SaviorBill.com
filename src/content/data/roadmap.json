@@ -690,24 +690,6 @@
       }
     },
     {
-      "id": "v050-referral-cashback-plugin",
-      "milestone": "v0.5.0",
-      "status": "planned",
-      "area": "Cloud",
-      "dependsOn": [
-        "cloud-marketplace",
-        "v050-plugin-runtime-bundles"
-      ],
-      "title": {
-        "ru": "Платный плагин Referral & Cashback",
-        "en": "Paid Referral & Cashback plugin"
-      },
-      "description": {
-        "ru": "После SB Cloud/Marketplace вынести реферальную программу из ядра в платный плагин: реферальные коды и ссылки, учёт начислений по заказам, кэшбэк и бонусы, отзыв при возврате/отмене (включая shortfall-политики, частичные возвраты/chargeback), админка и клиентская страница. Зависит от cloud-marketplace и plugin-runtime; ядру нужно дать плагинам надёжные события денег/заказов и безопасный API работы с балансами/учётом под lock_account. Текущую реферальную логику ядра при выходе плагина отключить/мигрировать, чтобы не было двойных начислений.",
-        "en": "After SB Cloud/Marketplace, move the referral program out of the core into a paid plugin: referral codes and links, per-order accrual ledger, cashback and bonuses, clawback on refund/cancel (including shortfall policies and partial refunds/chargebacks), admin UI and client page. Depends on cloud-marketplace and plugin-runtime; the core must give plugins reliable money/order events and a safe balance/ledger API under lock_account. Disable or migrate the existing core referral logic when the plugin ships to avoid double accruals."
-      }
-    },
-    {
       "id": "apache-license-switch",
       "milestone": "v0.5.0",
       "status": "planned",
