@@ -519,8 +519,8 @@
         "en": "Claw back referral bonus on refund"
       },
       "description": {
-        "ru": "При возврате или отмене заказа, по которому был начислен реферальный бонус, отзывать бонус с баланса пригласившего с учётом уже потраченных средств и shortfall, идемпотентно и с записью в аудит. Нужен учёт начислений по заказу.",
-        "en": "When an order that earned a referral bonus is refunded or cancelled, claw back the bonus from the referrer's balance, accounting for already spent funds and shortfall, idempotently and with an audit record. Requires per-order accrual tracking."
+        "ru": "При возврате или отмене заказа, по которому был начислен реферальный бонус, отзывать бонус с баланса пригласившего с учётом уже потраченных средств, идемпотентно и с записью в аудит. Нужен учёт начислений по заказу. Поведение при нехватке средств выбирается в админке: ничего не делать, списать доступное с фиксацией shortfall, удерживать shortfall из будущих реферальных начислений или списать остаток с основного баланса.",
+        "en": "When an order that earned a referral bonus is refunded or cancelled, claw back the bonus from the referrer's balance accounting for already spent funds, idempotently and with an audit record. Requires per-order accrual tracking. The shortfall policy is selected in the admin UI: do nothing, write off available funds and record shortfall, withhold shortfall from future referral bonuses, or charge the remainder to the main balance."
       }
     },
     {
@@ -534,8 +534,8 @@
         "en": "Key catalog pages: stock snapshot, overlay and low stock"
       },
       "description": {
-        "ru": "Карточки каталога кэшируются без динамического out_of_stock, а статус наличия накладывается при ответе из отдельного Valkey-снимка cache:stock:{service_id}:{pool} (число доступных ключей без активного резерва). TTL снимка ограничен базовым TTL и ближайшим reserved_until, чтобы истечение резерва само вело к пересчёту. Снимок сбрасывается после commit при reserve_for_order, release_for_order, выдаче ключа, добавлении/импорте/удалении ключей и админских изменениях; при промахе остаток считается одним запросом на недостающие пулы. Порог service.keys_low_threshold используется для публичного статуса in_stock | low_stock | out_of_stock («Мало») в витрине; готовые JSON-страницы с key-товарами не кэшируются, если замеры не потребуют кэш вариантов по комбинации статусов.",
-        "en": "Catalog cards are cached without dynamic out_of_stock, and availability is overlaid at response time from a separate Valkey snapshot cache:stock:{service_id}:{pool} (available keys excluding active reservations). Snapshot TTL is capped by the base TTL and the nearest reserved_until so an expiring reservation triggers recomputation. The snapshot is invalidated after commit on reserve_for_order, release_for_order, key issuance, key add/import/delete and admin changes; on a miss, counts are recomputed with one query for the missing pools. service.keys_low_threshold drives the public in_stock | low_stock | out_of_stock status («Low stock») in the storefront; ready JSON pages containing key products stay uncached unless benchmarks require a status-combination page cache."
+        "ru": "Карточки каталога кэшируются без динамического out_of_stock, а статус наличия накладывается при ответе из отдельного Valkey-снимка cache:stock:{service_id}:{pool} (число доступных ключей без активного резерва). TTL снимка ограничен базовым TTL и ближайшим reserved_until, чтобы истечение резерва само вело к пересчёту. Снимок сбрасывается после commit при reserve_for_order, release_for_order, выдаче ключа, добавлении/импорте/удалении ключей и админских изменениях; при промахе остаток считается одним запросом на недостающие пулы. Порог service.keys_low_threshold глобальный; публичный статус in_stock | low_stock | out_of_stock («Мало») показывается всегда без отдельной настройки, точное число ключей клиенту не отдаётся. Готовые JSON-страницы с key-товарами не кэшируются, если замеры не потребуют кэш вариантов по комбинации статусов.",
+        "en": "Catalog cards are cached without dynamic out_of_stock, and availability is overlaid at response time from a separate Valkey snapshot cache:stock:{service_id}:{pool} (available keys excluding active reservations). Snapshot TTL is capped by the base TTL and the nearest reserved_until so an expiring reservation triggers recomputation. The snapshot is invalidated after commit on reserve_for_order, release_for_order, key issuance, key add/import/delete and admin changes; on a miss, counts are recomputed with one query for the missing pools. service.keys_low_threshold is global; the public in_stock | low_stock | out_of_stock status («Low stock») is always shown without a separate setting, and the exact key count is not exposed to clients. Ready JSON pages containing key products stay uncached unless benchmarks require a status-combination page cache."
       }
     },
     {
@@ -564,8 +564,8 @@
         "en": "LuaWorker cleanup, timeout, logs and memory diagnostics"
       },
       "description": {
-        "ru": "Убрать lua:results полностью (XADD, LUA_RESP_STREAM/MAXLEN, resp_stream в LuaBus, env/compose/docs/тесты) — легаси-совместимость не поддерживаем. Логи не ограничивать, а починить видимость: сохранять и при ошибке, связывать cid с задачей/операцией и показывать в админке. Устранить рассинхрон таймаута: передавать в задаче подписанный дедлайн и прерывать выполнение в воркере по wall-clock/таймаутам HTTP и cache, чтобы задача не продолжалась после ухода billing. Проверить переиспользование Lua state (сейчас новые sandbox/load/cache на каждую задачу), закрывать/переиспользовать Valkey-соединение cache. При превышении мягкого порога памяти скрипта писать предупреждение и сохранять диагностический дамп, привязанный к скрипту, с возможностью скачать на странице скрипта. Лимиты памяти контейнеров не добавлять; расчёт пула БД/PgBouncer отложить.",
-        "en": "Remove lua:results completely (XADD, LUA_RESP_STREAM/MAXLEN, resp_stream in LuaBus, env/compose/docs/tests); legacy compatibility is not required. Do not cap logs; fix visibility instead: persist them on failures too, tie cid to the task/operation and show them in the admin UI. Fix the timeout mismatch: pass a signed deadline in the task and abort execution inside the worker via wall-clock/HTTP/cache timeouts so work stops after the caller times out. Verify Lua state reuse (currently every task creates a new sandbox, load and cache object) and close or reuse the cache Valkey connection. When a script exceeds a soft memory threshold, log a warning and save a diagnostic dump linked to the script with a download action on the script page. Do not add container memory limits; DB pool/PgBouncer sizing is deferred."
+        "ru": "Убрать lua:results полностью (XADD, LUA_RESP_STREAM/MAXLEN, resp_stream в LuaBus, env/compose/docs/тесты) — легаси-совместимость не поддерживаем. Логи не ограничивать, а починить видимость: сохранять и при ошибке, связывать cid с задачей/операцией и показывать в админке. Устранить рассинхрон таймаута: передавать в задаче подписанный дедлайн и прерывать выполнение в воркере по wall-clock/таймаутам HTTP и cache, чтобы задача не продолжалась после ухода billing. Проверить переиспользование Lua state (сейчас новые sandbox/load/cache на каждую задачу), закрывать/переиспользовать Valkey-соединение cache. При превышении мягкого порога памяти скрипта писать предупреждение и сохранять диагностический дамп с профилем выполнения, привязанный к скрипту, с возможностью скачать на странице скрипта; retention N дней. Лимиты памяти контейнеров не добавлять; расчёт пула БД/PgBouncer отложить.",
+        "en": "Remove lua:results completely (XADD, LUA_RESP_STREAM/MAXLEN, resp_stream in LuaBus, env/compose/docs/tests); legacy compatibility is not required. Do not cap logs; fix visibility instead: persist them on failures too, tie cid to the task/operation and show them in the admin UI. Fix the timeout mismatch: pass a signed deadline in the task and abort execution inside the worker via wall-clock/HTTP/cache timeouts so work stops after the caller times out. Verify Lua state reuse (currently every task creates a new sandbox, load and cache object) and close or reuse the cache Valkey connection. When a script exceeds a soft memory threshold, log a warning and save an execution-profile diagnostic dump linked to the script with a download action on the script page; retention is N days. Do not add container memory limits; DB pool/PgBouncer sizing is deferred."
       }
     },
     {
@@ -581,21 +581,6 @@
       "description": {
         "ru": "Часть уже сделана: фиксация seed version в matrix.json, корректное окно агрегации CPU (measured_at..ended_at), проверка контракта 201/202 + operation_id в loadgen, метрики accepted/active и kill-проверки операций. Остаётся: реалистичный сценарий каталога без лишних / и catalogs на каждом journey, детерминированный mixed, per-request и per-container метрики в отчёте, HTTP/2 HTTPS замер и smoke-check отдельно от HTTP/1.1, вывод seed version в summary/report и сценарий активной выдачи без искажающего polling.",
         "en": "Partially done: seed version is recorded in matrix.json, CPU aggregation uses the measured_at..ended_at window, loadgen checks the 201/202 + operation_id contract, accepted/active metrics and kill operation checks exist. Remaining: realistic catalog scenario without extra / and catalogs calls per journey, deterministic mixed load, per-request and per-container report metrics, HTTP/2 HTTPS measurement and a separate smoke check, seed version in summary/report and an active-delivery scenario without polling distortion."
-      }
-    },
-    {
-      "id": "v041-active-delivery-performance",
-      "milestone": "v0.4.1",
-      "status": "planned",
-      "area": "SaviorBill",
-      "repo": "SaviorBill",
-      "title": {
-        "ru": "Активная выдача при нагрузке",
-        "en": "Active delivery under load"
-      },
-      "description": {
-        "ru": "После честного замера без polling-шторма определить профиль event loop billing и принять решение: горизонтальные реплики billing (с пересчётом пула БД/PgBouncer) и/или оптимизация trigger-outbox/consumer и снижение polling через SSE. Отдельный billing-consumer не возвращать без архитектурного решения.",
-        "en": "After an honest measurement without a polling storm, profile the billing event loop and decide on horizontal billing replicas (with DB pool/PgBouncer sizing) and/or trigger-outbox/consumer optimization plus switching polling to SSE. Do not bring back a separate billing-consumer without an architectural decision."
       }
     },
     {
@@ -639,8 +624,8 @@
         "en": "get.saviorbill.com installer: LuaWorker replica count"
       },
       "description": {
-        "ru": "Синхронизировать дубликаты установщика (GetSaviorBill/setup.sh, GetSaviorBill/index.html, SaviorBill/deploy/setup.sh): при установке/обновлении спрашивать или выбирать число инстансов luaworker (по умолчанию 2), сохранять LUA_WORKERS в .env и применять через deploy.replicas/override при up -d и обновлении; показать значение в меню/документации. Memory limits по умолчанию не навязывать.",
-        "en": "Sync the installer copies (GetSaviorBill/setup.sh, GetSaviorBill/index.html, SaviorBill/deploy/setup.sh): prompt or select the number of luaworker instances on install/update (default 2), persist LUA_WORKERS in .env and apply it via deploy.replicas/override on up -d and updates; show the value in the menu/docs. Do not impose default memory limits."
+        "ru": "Синхронизировать дубликаты установщика (GetSaviorBill/setup.sh, GetSaviorBill/index.html, SaviorBill/deploy/setup.sh): при установке и обновлении спрашивать число инстансов luaworker (по умолчанию — сохранённое значение LUA_WORKERS из .env, при первой установке 2), сохранять LUA_WORKERS в .env и применять через deploy.replicas/override при up -d и обновлении. Memory limits по умолчанию не навязывать.",
+        "en": "Sync the installer copies (GetSaviorBill/setup.sh, GetSaviorBill/index.html, SaviorBill/deploy/setup.sh): on install and update, prompt for the number of luaworker instances (default: the saved LUA_WORKERS value from .env, or 2 on first install), persist LUA_WORKERS in .env and apply it via deploy.replicas/override on up -d and updates. Do not impose default memory limits."
       }
     },
     {
