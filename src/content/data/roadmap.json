@@ -530,12 +530,27 @@
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
-        "ru": "Каталог key-страниц: stock overlay и инвалидация",
-        "en": "Key catalog pages: stock overlay and invalidation"
+        "ru": "Каталог key-страниц: stock-снимок, overlay и «мало»",
+        "en": "Key catalog pages: stock snapshot, overlay and low stock"
       },
       "description": {
-        "ru": "Entity/detail-кэш каталога всё ещё может отдавать stale out_of_stock для key-товаров: готовый JSON страниц уже не кэшируется для key-услуг, а entity-кэш инвалидируется при выдаче последнего ключа и админских изменениях. Инвалидировать или пересчитывать остаток при reserve_for_order и release_for_order, добавлении, изменении и удалении ключей и вложений, проверить статистику кэша.",
-        "en": "The catalog entity/detail cache can still serve stale out_of_stock for key products: full page JSON is already skipped for key services, and the entity cache is invalidated when the last key is issued or admin changes keys. Invalidate or recompute stock on reserve_for_order/release_for_order and key or attachment changes, and verify cache stats."
+        "ru": "Карточки каталога кэшируются без динамического out_of_stock, а статус наличия накладывается при ответе из отдельного Valkey-снимка cache:stock:{service_id}:{pool} (число доступных ключей без активного резерва). TTL снимка ограничен базовым TTL и ближайшим reserved_until, чтобы истечение резерва само вело к пересчёту. Снимок сбрасывается после commit при reserve_for_order, release_for_order, выдаче ключа, добавлении/импорте/удалении ключей и админских изменениях; при промахе остаток считается одним запросом на недостающие пулы. Порог service.keys_low_threshold используется для публичного статуса in_stock | low_stock | out_of_stock («Мало») в витрине; готовые JSON-страницы с key-товарами не кэшируются, если замеры не потребуют кэш вариантов по комбинации статусов.",
+        "en": "Catalog cards are cached without dynamic out_of_stock, and availability is overlaid at response time from a separate Valkey snapshot cache:stock:{service_id}:{pool} (available keys excluding active reservations). Snapshot TTL is capped by the base TTL and the nearest reserved_until so an expiring reservation triggers recomputation. The snapshot is invalidated after commit on reserve_for_order, release_for_order, key issuance, key add/import/delete and admin changes; on a miss, counts are recomputed with one query for the missing pools. service.keys_low_threshold drives the public in_stock | low_stock | out_of_stock status («Low stock») in the storefront; ready JSON pages containing key products stay uncached unless benchmarks require a status-combination page cache."
+      }
+    },
+    {
+      "id": "v041-tier-key-pools",
+      "milestone": "v0.4.1",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Пул цифровых ключей на тариф (tiered key delivery)",
+        "en": "Per-tier digital key pools for tiered services"
+      },
+      "description": {
+        "ru": "Разрешить delivery=key для price_type=tiered (сейчас схема допускает key только для fixed, а админка при смене типа переключает на lua). Добавить в digi_keys поле pool_key/tier_code (nullable, у fixed — default-пул) и миграцию; KeyService.issue берёт пул из usvc.order_config.tier.code, reserve_for_order/release_for_order работают по тому же пулу. Админ API/UI импорта, списка, остатков и overview работают по пулам с выбором тарифа; триггеры остатков и публичный каталог отдают статус наличия по каждому тарифу. custom/configurable key-выдачу пока не включаем.",
+        "en": "Allow delivery=key for price_type=tiered (the schema currently allows key for fixed only, and the admin UI switches delivery to lua when the pricing type changes). Add pool_key/tier_code to digi_keys (nullable, fixed services use the default pool) with a migration; KeyService.issue selects the pool from usvc.order_config.tier.code, and reserve_for_order/release_for_order use the same pool. Admin APIs/UI for key import, listing, stock and overview work per pool with a tier selector; stock triggers and the public catalog expose availability per tier. custom/configurable key delivery stays out of scope for now."
       }
     },
     {
@@ -545,12 +560,12 @@
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
-        "ru": "LuaWorker: очистка и ёмкость",
-        "en": "LuaWorker cleanup and capacity"
+        "ru": "LuaWorker: чистка, таймаут, логи и диагностика памяти",
+        "en": "LuaWorker cleanup, timeout, logs and memory diagnostics"
       },
       "description": {
-        "ru": "После стабилизации rolling-upgrade убрать lua:results из горячего пути XADD (оставить совместимость/retention); проверить переиспользование Lua state, лимиты памяти, времени и логов (базовые sandbox-лимиты и проверка артефактов уже есть в v0.4.0), закрытие Valkey-соединений кэша, memory caps контейнеров и расчёт пула БД/PgBouncer.",
-        "en": "After rolling-upgrade stabilization, remove lua:results from the hot XADD path while keeping compatibility/retention; verify Lua state reuse, memory/time/log limits (basic sandbox limits and artifact integrity checks are already in v0.4.0), cache Valkey connection cleanup, container memory caps and DB pool/PgBouncer sizing."
+        "ru": "Убрать lua:results полностью (XADD, LUA_RESP_STREAM/MAXLEN, resp_stream в LuaBus, env/compose/docs/тесты) — легаси-совместимость не поддерживаем. Логи не ограничивать, а починить видимость: сохранять и при ошибке, связывать cid с задачей/операцией и показывать в админке. Устранить рассинхрон таймаута: передавать в задаче подписанный дедлайн и прерывать выполнение в воркере по wall-clock/таймаутам HTTP и cache, чтобы задача не продолжалась после ухода billing. Проверить переиспользование Lua state (сейчас новые sandbox/load/cache на каждую задачу), закрывать/переиспользовать Valkey-соединение cache. При превышении мягкого порога памяти скрипта писать предупреждение и сохранять диагностический дамп, привязанный к скрипту, с возможностью скачать на странице скрипта. Лимиты памяти контейнеров не добавлять; расчёт пула БД/PgBouncer отложить.",
+        "en": "Remove lua:results completely (XADD, LUA_RESP_STREAM/MAXLEN, resp_stream in LuaBus, env/compose/docs/tests); legacy compatibility is not required. Do not cap logs; fix visibility instead: persist them on failures too, tie cid to the task/operation and show them in the admin UI. Fix the timeout mismatch: pass a signed deadline in the task and abort execution inside the worker via wall-clock/HTTP/cache timeouts so work stops after the caller times out. Verify Lua state reuse (currently every task creates a new sandbox, load and cache object) and close or reuse the cache Valkey connection. When a script exceeds a soft memory threshold, log a warning and save a diagnostic dump linked to the script with a download action on the script page. Do not add container memory limits; DB pool/PgBouncer sizing is deferred."
       }
     },
     {
@@ -566,6 +581,66 @@
       "description": {
         "ru": "Часть уже сделана: фиксация seed version в matrix.json, корректное окно агрегации CPU (measured_at..ended_at), проверка контракта 201/202 + operation_id в loadgen, метрики accepted/active и kill-проверки операций. Остаётся: реалистичный сценарий каталога без лишних / и catalogs на каждом journey, детерминированный mixed, per-request и per-container метрики в отчёте, HTTP/2 HTTPS замер и smoke-check отдельно от HTTP/1.1, вывод seed version в summary/report и сценарий активной выдачи без искажающего polling.",
         "en": "Partially done: seed version is recorded in matrix.json, CPU aggregation uses the measured_at..ended_at window, loadgen checks the 201/202 + operation_id contract, accepted/active metrics and kill operation checks exist. Remaining: realistic catalog scenario without extra / and catalogs calls per journey, deterministic mixed load, per-request and per-container report metrics, HTTP/2 HTTPS measurement and a separate smoke check, seed version in summary/report and an active-delivery scenario without polling distortion."
+      }
+    },
+    {
+      "id": "v041-active-delivery-performance",
+      "milestone": "v0.4.1",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Активная выдача при нагрузке",
+        "en": "Active delivery under load"
+      },
+      "description": {
+        "ru": "После честного замера без polling-шторма определить профиль event loop billing и принять решение: горизонтальные реплики billing (с пересчётом пула БД/PgBouncer) и/или оптимизация trigger-outbox/consumer и снижение polling через SSE. Отдельный billing-consumer не возвращать без архитектурного решения.",
+        "en": "After an honest measurement without a polling storm, profile the billing event loop and decide on horizontal billing replicas (with DB pool/PgBouncer sizing) and/or trigger-outbox/consumer optimization plus switching polling to SSE. Do not bring back a separate billing-consumer without an architectural decision."
+      }
+    },
+    {
+      "id": "v041-manual-grant-options",
+      "milestone": "v0.4.1",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Ручная выдача услуг с опциями",
+        "en": "Manual service grant with order options"
+      },
+      "description": {
+        "ru": "GrantServiceDialog в админке отправляет только account_id/service_id/charge, хотя бекенд OrderGrant уже принимает tier_code, components, custom_amount, form и params; из-за этого tiered/custom/услуги с формой падают с 400. Загружать выбранную услугу, рендерить в диалоге выбор тарифа, компоненты, сумму и поля формы (legacy/манифест), показывать итоговую цену и отправлять все поля; покрыть тестами все типы прайсинга.",
+        "en": "The admin GrantServiceDialog sends only account_id/service_id/charge even though the OrderGrant backend already accepts tier_code, components, custom_amount, form and params; tiered, custom and form-based services therefore fail with 400. Load the selected service, render tier selection, components, custom amount and form fields (legacy/manifest) in the dialog, show the final price and submit all fields; cover all pricing types with tests."
+      }
+    },
+    {
+      "id": "v041-mediaworker-cpu-metrics",
+      "milestone": "v0.4.1",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "MediaWorker: CPU-метрики процессов ffmpeg",
+        "en": "MediaWorker: ffmpeg subprocess CPU metrics"
+      },
+      "description": {
+        "ru": "MetricsPusher сейчас каждый тик заново создаёт psutil.Process для дочерних процессов и вызывает cpu_percent() без базовой точки — первый вызов нового объекта всегда 0.0, поэтому CPU ffmpeg/ffprobe не учитывается, а общий CPU показывает только родителя. Считать дельту cpu_times() по стабильному снимку процессов (pid + create_time) за интервал, суммировать parent + descendants и чистить завершившиеся PID; добавить тест расчёта.",
+        "en": "MetricsPusher recreates psutil.Process objects for child processes on every tick and calls cpu_percent() without a baseline; the first call on a new object always returns 0.0, so ffmpeg/ffprobe CPU is missed and total CPU reflects the parent only. Compute cpu_times() deltas from a stable process snapshot (pid + create_time) over the interval, sum parent + descendants and drop exited PIDs; add a calculation test."
+      }
+    },
+    {
+      "id": "v041-installer-lua-workers",
+      "milestone": "v0.4.1",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "GetSaviorBill",
+      "title": {
+        "ru": "Установщик get.saviorbill.com: число LuaWorker-реплик",
+        "en": "get.saviorbill.com installer: LuaWorker replica count"
+      },
+      "description": {
+        "ru": "Синхронизировать дубликаты установщика (GetSaviorBill/setup.sh, GetSaviorBill/index.html, SaviorBill/deploy/setup.sh): при установке/обновлении спрашивать или выбирать число инстансов luaworker (по умолчанию 2), сохранять LUA_WORKERS в .env и применять через deploy.replicas/override при up -d и обновлении; показать значение в меню/документации. Memory limits по умолчанию не навязывать.",
+        "en": "Sync the installer copies (GetSaviorBill/setup.sh, GetSaviorBill/index.html, SaviorBill/deploy/setup.sh): prompt or select the number of luaworker instances on install/update (default 2), persist LUA_WORKERS in .env and apply it via deploy.replicas/override on up -d and updates; show the value in the menu/docs. Do not impose default memory limits."
       }
     },
     {
