@@ -509,21 +509,6 @@
       }
     },
     {
-      "id": "v041-referral-bonus-clawback",
-      "milestone": "v0.4.1",
-      "status": "planned",
-      "area": "SaviorBill",
-      "repo": "SaviorBill",
-      "title": {
-        "ru": "Отзыв реферального бонуса при возврате",
-        "en": "Claw back referral bonus on refund"
-      },
-      "description": {
-        "ru": "При возврате или отмене заказа, по которому был начислен реферальный бонус, отзывать бонус с баланса пригласившего с учётом уже потраченных средств, идемпотентно и с записью в аудит. Нужен учёт начислений по заказу. Поведение при нехватке средств выбирается в админке: ничего не делать, списать доступное с фиксацией shortfall, удерживать shortfall из будущих реферальных начислений или списать остаток с основного баланса.",
-        "en": "When an order that earned a referral bonus is refunded or cancelled, claw back the bonus from the referrer's balance accounting for already spent funds, idempotently and with an audit record. Requires per-order accrual tracking. The shortfall policy is selected in the admin UI: do nothing, write off available funds and record shortfall, withhold shortfall from future referral bonuses, or charge the remainder to the main balance."
-      }
-    },
-    {
       "id": "v041-key-stock-cache",
       "milestone": "v0.4.1",
       "status": "planned",
@@ -702,6 +687,24 @@
       "description": {
         "ru": "Единый каталог бесплатных и коммерческих расширений с установкой в один клик из Admin UI и веб-превью, включая внешний клиентский портал.",
         "en": "Unified catalog of free and commercial extensions with one-click installation from Admin UI and web previews, including the external client portal."
+      }
+    },
+    {
+      "id": "v050-referral-cashback-plugin",
+      "milestone": "v0.5.0",
+      "status": "planned",
+      "area": "Cloud",
+      "dependsOn": [
+        "cloud-marketplace",
+        "v050-plugin-runtime-bundles"
+      ],
+      "title": {
+        "ru": "Платный плагин Referral & Cashback",
+        "en": "Paid Referral & Cashback plugin"
+      },
+      "description": {
+        "ru": "После SB Cloud/Marketplace вынести реферальную программу из ядра в платный плагин: реферальные коды и ссылки, учёт начислений по заказам, кэшбэк и бонусы, отзыв при возврате/отмене (включая shortfall-политики, частичные возвраты/chargeback), админка и клиентская страница. Зависит от cloud-marketplace и plugin-runtime; ядру нужно дать плагинам надёжные события денег/заказов и безопасный API работы с балансами/учётом под lock_account. Текущую реферальную логику ядра при выходе плагина отключить/мигрировать, чтобы не было двойных начислений.",
+        "en": "After SB Cloud/Marketplace, move the referral program out of the core into a paid plugin: referral codes and links, per-order accrual ledger, cashback and bonuses, clawback on refund/cancel (including shortfall policies and partial refunds/chargebacks), admin UI and client page. Depends on cloud-marketplace and plugin-runtime; the core must give plugins reliable money/order events and a safe balance/ledger API under lock_account. Disable or migrate the existing core referral logic when the plugin ships to avoid double accruals."
       }
     },
     {
