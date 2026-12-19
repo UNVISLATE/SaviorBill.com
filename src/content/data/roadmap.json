@@ -25,8 +25,8 @@
         "en": "v0.3.0 — Core & Stabilization"
       },
       "summary": {
-        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Релиз закрыт и вошёл в историю; дальнейшие версии — v0.4.1–v0.4.2, Cloud — в v0.5.0.",
-        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. This release is closed; later versions are v0.4.1–v0.4.2, with Cloud moving to v0.5.0."
+        "ru": "Платёжный жизненный цикл, очередь операций, WS-каналы, миграции 0.3, Python 3.14 и синхронизация настроек. Релиз закрыт и вошёл в историю; дальнейшие версии — v0.4.1–v0.4.3, Cloud — в v0.5.0.",
+        "en": "Payment lifecycle, operations queue, WS channels, 0.3 migrations, Python 3.14 and settings synchronization. This release is closed; later versions are v0.4.1–v0.4.3, with Cloud moving to v0.5.0."
       }
     },
     {
@@ -49,8 +49,8 @@
         "en": "v0.4.1 — Money Follow-ups & Hardening"
       },
       "summary": {
-        "ru": "Реферальный clawback, stock overlay для key-страниц каталога, очистка и ёмкость LuaWorker, расширенный stress-harness.",
-        "en": "Referral clawback, key-page catalog stock overlay, LuaWorker cleanup and capacity, and an expanded stress harness."
+        "ru": "Исправления и доводка после v0.4.0: честный stock-кэш каталога и статус «Мало», пулы цифровых ключей по тарифам, чистка LuaWorker (логи, таймаут, диагностика памяти), ручная выдача с опциями, CPU-метрики MediaWorker, число LuaWorker в установщике и доработка stress-harness.",
+        "en": "Post-v0.4.0 fixes and hardening: accurate catalog stock cache and low-stock status, per-tier digital key pools, LuaWorker cleanup (logs, timeout, memory diagnostics), manual grant with order options, MediaWorker CPU metrics, installer LuaWorker replica count and stress-harness refinements."
       }
     },
     {
@@ -63,6 +63,18 @@
       "summary": {
         "ru": "Подсистема уведомлений и асинхронная отправка email, закрытие каталога и товаров за авторизацией, режим вайтлиста email-доменов.",
         "en": "Notifications subsystem with async email delivery, authenticated-only catalog and product pages, and email domain whitelist mode."
+      }
+    },
+    {
+      "id": "v0.4.3",
+      "version": "v0.4.3",
+      "title": {
+        "ru": "v0.4.3 — деплой в 1Panel",
+        "en": "v0.4.3 — 1Panel Deployment"
+      },
+      "summary": {
+        "ru": "Официальная интеграция с 1Panel: шаблон развёртывания полного стека, HTTPS через OpenResty 1Panel, обновления и бэкапы.",
+        "en": "Official 1Panel integration: full-stack deployment template, HTTPS via 1Panel OpenResty, updates and backups."
       }
     },
     {
@@ -656,6 +668,21 @@
       "description": {
         "ru": "Сейчас есть только блокировка доменов (blacklist). Добавить режим вайтлиста: разрешать регистрацию, смену email и гостевой чекаут только с доменов из списка, с управлением списком в админке. Покрыть все пути создания аккаунта и решить exact-domain vs suffix.",
         "en": "Currently only domain blocking (blacklist) exists. Add a whitelist mode: allow registration, email changes and guest checkout only from listed domains, with admin management. Cover all account-creation paths and decide exact-domain vs suffix matching."
+      }
+    },
+    {
+      "id": "v043-1panel-integration",
+      "milestone": "v0.4.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Интеграция с 1Panel",
+        "en": "1Panel integration"
+      },
+      "description": {
+        "ru": "Официальный чистый шаблон деплоя под 1Panel (без кода и плагинов форков): `deploy/1panel/` с compose полного стека, внутренним HTTP-gateway, `.env.example` и README. Установка через 1Panel «容器 → 编排», HTTPS и домены через сайты-реверс-прокси OpenResty (порты только на 127.0.0.1, корректные SSE/WebSocket, TRUSTED_PROXIES и CORS/PUBLIC_URL), обновление/откат через тег и «重建» с pull, сохранение и бэкап `data/` и `data-private/` (`secret.key`). Плюс инструкция/скрипт резервного копирования и восстановления БД и данных, совместимый с 1Panel.",
+        "en": "Official clean 1Panel deployment template (no fork code or plugins): `deploy/1panel/` with a full-stack compose file, an internal HTTP gateway, `.env.example` and README. Install via 1Panel Compose («编排»), HTTPS and domains via OpenResty reverse-proxy websites (ports bound to 127.0.0.1 only, working SSE/WebSocket, TRUSTED_PROXIES and CORS/PUBLIC_URL), updates/rollback via image tags and Compose rebuild with pull, and preserving/backing up `data/` and `data-private/` (`secret.key`). Includes a DB/data backup and restore guide or script compatible with 1Panel."
       }
     },
     {
