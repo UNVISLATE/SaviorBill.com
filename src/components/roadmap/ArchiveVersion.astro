@@ -1,0 +1,132 @@
+---
+import { getLocalePath } from '../../i18n/ui';
+import {
+  ROADMAP_STATUS_META,
+  findArchiveEntry,
+  getRoadmapModel,
+  issueUrl,
+  prUrl,
+} from '../../lib/roadmap';
+
+interface Props {
+  lang: 'ru' | 'en';
+  version: string;
+}
+
+const { lang, version } = Astro.props;
+const model = getRoadmapModel();
+const entry = findArchiveEntry(version, model);
+if (!entry) {
+  throw new Error(`Unknown roadmap archive version: ${version}`);
+}
+const meta = ROADMAP_STATUS_META.done;
+const archiveUrl = getLocalePath('/roadmap/archive', lang);
+const roadmapUrl = getLocalePath('/roadmap', lang);
+---
+
+<div class="space-y-5">
+  <nav class="flex flex-wrap items-center gap-1.5 text-xs font-mono text-[oklch(0.55_0_0)]">
+    <a href={roadmapUrl} class="hover:text-[#009080] transition-colors">
+      {lang === 'ru' ? 'Дорожная карта' : 'Roadmap'}
+    </a>
+    <span>/</span>
+    <a href={archiveUrl} class="hover:text-[#009080] transition-colors">
+      {lang === 'ru' ? 'Архив' : 'Archive'}
+    </a>
+    <span>/</span>
+    <span class="text-[#009080]">{entry.version}</span>
+  </nav>
+
+  <div class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="px-2.5 py-0.5 rounded-lg bg-[#009080]/15 text-[#009080] text-xs font-mono font-bold">
+        {entry.version}
+      </span>
+      <span class="text-xs font-mono text-[oklch(0.55_0_0)]">
+        {entry.items.length} {lang === 'ru' ? 'пунктов' : 'items'}
+      </span>
+    </div>
+    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white light:text-slate-900">
+      {entry.milestone.title[lang]}
+    </h1>
+    {entry.milestone.summary?.[lang] && (
+      <p class="text-sm text-[oklch(0.68_0_0)] light:text-slate-600 leading-relaxed max-w-3xl">
+        {entry.milestone.summary[lang]}
+      </p>
+    )}
+  </div>
+
+  <div class="card-surface rounded-2xl overflow-hidden divide-y divide-[oklch(1_0_0/5%)] light:divide-slate-200">
+    {entry.items.map((item) => {
+      const links = item.links || {};
+      return (
+        <article id={item.id} class="p-4 sm:p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="text-sm font-semibold text-white light:text-slate-900 leading-snug">
+              {item.title[lang]}
+            </h2>
+            <span class={`inline-flex items-center gap-1.5 shrink-0 text-[11px] font-mono ${meta.textClass}`}>
+              <span class={`size-1.5 rounded-full ${meta.dotClass}`}></span>
+              {meta[lang]}
+            </span>
+          </div>
+
+          <p class="text-xs text-[oklch(0.68_0_0)] light:text-slate-600 leading-relaxed max-w-4xl">
+            {item.description[lang]}
+          </p>
+
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
+            <span class="text-[oklch(0.6_0_0)]">
+              {item.area}{item.repo ? ` · ${item.repo}` : ''}
+            </span>
+            {links.issue && (
+              <a
+                href={issueUrl(links.issue.repo, links.issue.number, model.repos)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[oklch(0.78_0_0)] hover:text-[#009080]"
+              >
+                Issue #{links.issue.number} ↗
+              </a>
+            )}
+            {links.pr && (
+              <a
+                href={prUrl(links.pr.repo, links.pr.number, model.repos)}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[oklch(0.78_0_0)] hover:text-[#009080]"
+              >
+                PR #{links.pr.number} ↗
+              </a>
+            )}
+            {links.release && (
+              <a
+                href={getLocalePath(`/releases/saviorbill/${links.release}`, lang)}
+                class="text-emerald-400 hover:underline"
+              >
+                {links.release} →
+              </a>
+            )}
+            {links.doc && (
+              <a
+                href={getLocalePath(links.doc, lang)}
+                class="text-[#009080] hover:underline"
+              >
+                {lang === 'ru' ? 'Документация' : 'Docs'} →
+              </a>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs font-mono">
+    <a href={archiveUrl} class="text-[oklch(0.65_0_0)] hover:text-[#009080] transition-colors">
+      ← {lang === 'ru' ? 'Все завершённые версии' : 'All completed versions'}
+    </a>
+    <a href={roadmapUrl} class="text-[#009080] hover:underline">
+      {lang === 'ru' ? 'Текущий roadmap' : 'Current roadmap'} →
+    </a>
+  </div>
+</div>

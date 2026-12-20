@@ -1,0 +1,149 @@
+---
+import { getLocalePath } from '../../i18n/ui';
+import {
+  ROADMAP_STATUS_META,
+  getMilestoneItems,
+  getRoadmapModel,
+  issueUrl,
+  prUrl,
+} from '../../lib/roadmap';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const model = getRoadmapModel();
+---
+
+<div class="space-y-6">
+  {model.activeMilestones.map((ms) => {
+    const msItems = getMilestoneItems(model, ms.id);
+    if (msItems.length === 0) return null;
+    const doneCount = msItems.filter((item) => item.status === 'done').length;
+    const pct = Math.round((doneCount / msItems.length) * 100);
+    const msTag = ms.version;
+
+    return (
+      <section class="roadmap-milestone-section space-y-2.5" data-milestone={ms.id}>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            {msTag && (
+              <span class="px-2 py-0.5 rounded bg-[#009080]/15 text-[#009080] text-xs font-mono font-bold">
+                {msTag}
+              </span>
+            )}
+            <h2 class="text-base sm:text-lg font-bold text-white light:text-slate-900 tracking-tight">
+              {ms.title[lang]}
+            </h2>
+            {ms.eta?.[lang] && (
+              <span class="text-xs font-mono text-[oklch(0.55_0_0)]">
+                · {ms.eta[lang]}
+              </span>
+            )}
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="text-xs font-mono text-[oklch(0.6_0_0)]">
+              {doneCount}/{msItems.length} ({pct}%)
+            </span>
+            <div class="h-1.5 w-20 rounded-full bg-[oklch(0.22_0_0)] light:bg-slate-200 overflow-hidden">
+              <div class="h-full rounded-full bg-[#009080]" style={`width: ${pct}%`}></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-surface rounded-2xl overflow-hidden divide-y divide-[oklch(1_0_0/5%)] light:divide-slate-200">
+          {msItems.map((item) => {
+            const st = item.status;
+            const meta = ROADMAP_STATUS_META[st];
+            const links = item.links || {};
+
+            return (
+              <details
+                id={item.id}
+                data-milestone-details
+                data-status={st}
+                class="group scroll-mt-24"
+              >
+                <summary class="px-4 py-3 flex items-center justify-between gap-4 cursor-pointer list-none hover:bg-[oklch(1_0_0/2%)] light:hover:bg-slate-50 transition-colors">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class={`size-2 rounded-full shrink-0 ${meta.dotClass}`} title={meta[lang]}></span>
+                    <span class="text-sm font-medium text-white light:text-slate-900 group-hover:text-[#009080] transition-colors truncate">
+                      {item.title[lang]}
+                    </span>
+                    {item.breaking && (
+                      <span class="text-[11px] font-mono text-rose-400 shrink-0">Breaking</span>
+                    )}
+                  </div>
+
+                  <div class="flex items-center gap-3 shrink-0 text-xs font-mono">
+                    <span class="hidden sm:inline text-[oklch(0.6_0_0)]">{item.area}</span>
+                    {links.issue && (
+                      <span class="hidden md:inline text-[oklch(0.65_0_0)]">#{links.issue.number}</span>
+                    )}
+                    <svg class="size-3.5 text-[oklch(0.5_0_0)] group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </div>
+                </summary>
+
+                <div class="roadmap-acc-body grid grid-rows-[0fr] transition-[grid-template-rows] duration-200 ease-out">
+                  <div class="overflow-hidden">
+                    <div class="px-4 pb-3.5 pl-9 space-y-2.5 text-xs">
+                      <p class="text-[oklch(0.68_0_0)] light:text-slate-600 leading-relaxed max-w-3xl">
+                        {item.description[lang]}
+                      </p>
+                      <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px]">
+                        <span class={meta.textClass}>{meta[lang]}</span>
+                        <span class="text-[oklch(0.6_0_0)]">
+                          {item.area}{item.repo ? ` · ${item.repo}` : ''}
+                        </span>
+                        {links.issue && (
+                          <a
+                            href={issueUrl(links.issue.repo, links.issue.number, model.repos)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-[oklch(0.8_0_0)] hover:text-[#009080]"
+                          >
+                            Issue #{links.issue.number} ↗
+                          </a>
+                        )}
+                        {links.pr && (
+                          <a
+                            href={prUrl(links.pr.repo, links.pr.number, model.repos)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="text-[oklch(0.8_0_0)] hover:text-[#009080]"
+                          >
+                            PR #{links.pr.number} ↗
+                          </a>
+                        )}
+                        {links.release && (
+                          <a
+                            href={getLocalePath(`/releases/saviorbill/${links.release}`, lang)}
+                            class="text-emerald-400 hover:underline"
+                          >
+                            {links.release} →
+                          </a>
+                        )}
+                        {links.doc && (
+                          <a
+                            href={getLocalePath(links.doc, lang)}
+                            class="text-[#009080] hover:underline"
+                          >
+                            {lang === 'ru' ? 'Документация' : 'Docs'} →
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            );
+          })}
+        </div>
+      </section>
+    );
+  })}
+</div>

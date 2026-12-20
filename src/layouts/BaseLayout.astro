@@ -17,9 +17,10 @@ interface Props {
   jsonLd?: Record<string, any> | Array<Record<string, any>>;
   type?: 'website' | 'article';
   image?: string;
+  noindex?: boolean;
 }
 
-const { title, description, lang = 'ru', jsonLd, type = 'website', image } = Astro.props;
+const { title, description, lang = 'ru', jsonLd, type = 'website', image, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -32,9 +33,10 @@ const { title, description, lang = 'ru', jsonLd, type = 'website', image } = Ast
       title={title} 
       description={description} 
       lang={lang} 
-      type={type} 
+      type={type}
       jsonLd={jsonLd}
       image={image}
+      noindex={noindex}
     />
     <script is:inline>
       (function() {

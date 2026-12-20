@@ -1,0 +1,11 @@
+---
+import RoadmapBoardView from '../../../views/RoadmapBoardView.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }];
+}
+
+const { lang } = Astro.params as { lang: 'ru' | 'en' };
+---
+
+<RoadmapBoardView lang={lang} />

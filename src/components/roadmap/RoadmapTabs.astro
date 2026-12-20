@@ -1,0 +1,68 @@
+---
+import { getLocalePath } from '../../i18n/ui';
+import { getRoadmapModel } from '../../lib/roadmap';
+
+interface Props {
+  lang: 'ru' | 'en';
+  active: 'milestones' | 'board' | 'graph' | 'archive';
+}
+
+const { lang, active } = Astro.props;
+const model = getRoadmapModel();
+const archiveCount = model.archiveEntries.length;
+
+const tabs = [
+  {
+    key: 'milestones',
+    href: getLocalePath('/roadmap', lang),
+    label: lang === 'ru' ? 'По этапам' : 'Milestones',
+  },
+  {
+    key: 'board',
+    href: getLocalePath('/roadmap/board', lang),
+    label: lang === 'ru' ? 'Доска' : 'Board',
+  },
+  {
+    key: 'graph',
+    href: getLocalePath('/roadmap/graph', lang),
+    label: lang === 'ru' ? 'Граф' : 'Graph',
+  },
+  {
+    key: 'archive',
+    href: getLocalePath('/roadmap/archive', lang),
+    label: lang === 'ru' ? 'Архив' : 'Archive',
+    count: archiveCount,
+  },
+] as const;
+
+const activeClass =
+  'h-8 px-3 rounded-lg bg-[#009080] text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5';
+const inactiveClass =
+  'h-8 px-3 rounded-lg bg-[oklch(0.22_0_0)] light:bg-slate-100 text-[oklch(0.78_0_0)] light:text-slate-700 hover:text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5';
+---
+
+<div class="card-surface p-3.5 rounded-2xl space-y-3 relative z-30">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <nav
+      class="flex flex-wrap items-center gap-1.5"
+      aria-label={lang === 'ru' ? 'Разделы дорожной карты' : 'Roadmap views'}
+    >
+      {tabs.map((tab) => (
+        <a
+          href={tab.href}
+          aria-current={active === tab.key ? 'page' : undefined}
+          class={active === tab.key ? activeClass : inactiveClass}
+        >
+          <span>{tab.label}</span>
+          {'count' in tab && tab.count > 0 && (
+            <span class="text-[11px] font-mono opacity-70">{tab.count}</span>
+          )}
+        </a>
+      ))}
+    </nav>
+
+    <slot />
+  </div>
+
+  <slot name="secondary" />
+</div>

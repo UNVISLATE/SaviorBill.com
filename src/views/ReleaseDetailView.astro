@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import repositories from '../content/data/repositories.json';
 import releasesCache from '../generated/releases-cache.json';
 import { getLocalePath } from '../i18n/ui';
+import { findArchiveByReleaseTag } from '../lib/roadmap';
 
 interface Props {
   lang: 'ru' | 'en';
@@ -77,6 +78,7 @@ const renderedBody = release.body
 
 const prevRelease = currentIndex > 0 ? releases[currentIndex - 1] : null;
 const nextRelease = currentIndex < releases.length - 1 ? releases[currentIndex + 1] : null;
+const roadmapArchive = findArchiveByReleaseTag(release.tagName);
 
 const title = `${repoConfig.name} ${release.tagName}`;
 const description =
@@ -167,6 +169,29 @@ function formatBytes(bytes: number) {
           <p class="text-xs italic text-[oklch(0.55_0_0)]">
             {lang === 'ru' ? 'Описание релиза не указано.' : 'No release notes provided.'}
           </p>
+        )}
+
+        {roadmapArchive && (
+          <div class="pt-5 border-t border-[oklch(1_0_0/6%)]">
+            <a
+              href={getLocalePath(`/roadmap/archive/${roadmapArchive.version}`, lang)}
+              class="group rounded-xl bg-[oklch(0.16_0_0)] hover:bg-[oklch(0.22_0_0)] transition-colors p-3.5 flex items-center justify-between gap-3"
+            >
+              <span class="space-y-0.5">
+                <span class="block text-[11px] font-mono uppercase tracking-wider text-[oklch(0.55_0_0)]">
+                  {lang === 'ru' ? 'Дорожная карта' : 'Roadmap'}
+                </span>
+                <span class="block text-sm font-semibold text-white group-hover:text-[#009080] transition-colors">
+                  {lang === 'ru'
+                    ? `Задачи версии ${roadmapArchive.version} в архиве`
+                    : `Version ${roadmapArchive.version} work items in the archive`}
+                </span>
+              </span>
+              <span class="shrink-0 text-xs font-mono font-semibold text-[#009080]">
+                {lang === 'ru' ? 'Открыть' : 'Open'} →
+              </span>
+            </a>
+          </div>
         )}
 
         <!-- Linked Container Builds -->

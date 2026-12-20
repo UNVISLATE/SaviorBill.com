@@ -1,0 +1,64 @@
+<script is:inline>
+  (function () {
+    function bindAccordion(selector) {
+      document.querySelectorAll(selector).forEach(function (det) {
+        var summary = det.querySelector('summary');
+        if (!summary || summary.dataset.accBound) return;
+        summary.dataset.accBound = 'true';
+
+        function closeAnimated() {
+          var body = det.querySelector('.roadmap-acc-body');
+          if (!det.open) return;
+          if (!body) {
+            det.open = false;
+            return;
+          }
+          body.classList.remove('grid-rows-[1fr]');
+          body.classList.add('grid-rows-[0fr]');
+          setTimeout(function () {
+            if (body.classList.contains('grid-rows-[0fr]')) det.open = false;
+          }, 200);
+        }
+
+        function openAnimated() {
+          var body = det.querySelector('.roadmap-acc-body');
+          document.querySelectorAll(selector).forEach(function (other) {
+            if (other !== det && other.open) {
+              var otherBody = other.querySelector('.roadmap-acc-body');
+              if (otherBody) {
+                otherBody.classList.remove('grid-rows-[1fr]');
+                otherBody.classList.add('grid-rows-[0fr]');
+                setTimeout(function () {
+                  if (otherBody.classList.contains('grid-rows-[0fr]')) other.open = false;
+                }, 200);
+              } else {
+                other.open = false;
+              }
+            }
+          });
+          det.open = true;
+          if (body) {
+            requestAnimationFrame(function () {
+              body.classList.remove('grid-rows-[0fr]');
+              body.classList.add('grid-rows-[1fr]');
+            });
+          }
+        }
+
+        summary.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (det.open) closeAnimated();
+          else openAnimated();
+        });
+      });
+    }
+
+    function initRoadmapAccordion() {
+      bindAccordion('[data-board-details]');
+      bindAccordion('[data-milestone-details]');
+    }
+
+    initRoadmapAccordion();
+    document.addEventListener('astro:after-swap', initRoadmapAccordion);
+  })();
+</script>

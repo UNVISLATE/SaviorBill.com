@@ -1,0 +1,15 @@
+---
+import RoadmapArchiveVersionView from '../../../../views/RoadmapArchiveVersionView.astro';
+import { getRoadmapModel } from '../../../../lib/roadmap';
+
+export function getStaticPaths() {
+  const model = getRoadmapModel();
+  return model.archiveEntries.map((entry) => ({
+    params: { lang: 'en', version: entry.version },
+  }));
+}
+
+const { lang, version } = Astro.params as { lang: 'ru' | 'en'; version: string };
+---
+
+<RoadmapArchiveVersionView lang={lang} version={version} />

@@ -1,0 +1,54 @@
+---
+import { getLocalePath } from '../../i18n/ui';
+import { getRoadmapModel } from '../../lib/roadmap';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const model = getRoadmapModel();
+const entries = [...model.archiveEntries].reverse();
+---
+
+{entries.length === 0 ? (
+  <div class="card-surface rounded-2xl p-8 text-center text-sm text-[oklch(0.65_0_0)] light:text-slate-600">
+    {lang === 'ru' ? 'Завершённых версий пока нет.' : 'No completed releases yet.'}
+  </div>
+) : (
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {entries.map((entry) => {
+      const href = getLocalePath(`/roadmap/archive/${entry.version}`, lang);
+      return (
+        <a
+          href={href}
+          class="card-interactive rounded-2xl p-5 flex flex-col gap-3 group"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <span class="px-2.5 py-0.5 rounded-lg bg-[#009080]/15 text-[#009080] text-xs font-mono font-bold">
+              {entry.version}
+            </span>
+            <span class="text-xs font-mono text-[oklch(0.55_0_0)]">
+              {entry.items.length} {lang === 'ru' ? 'пунктов' : 'items'}
+            </span>
+          </div>
+
+          <div class="space-y-1.5">
+            <h2 class="text-base font-bold text-white light:text-slate-900 group-hover:text-[#009080] transition-colors">
+              {entry.milestone.title[lang]}
+            </h2>
+            {entry.milestone.summary?.[lang] && (
+              <p class="text-xs text-[oklch(0.65_0_0)] light:text-slate-600 leading-relaxed line-clamp-3">
+                {entry.milestone.summary[lang]}
+              </p>
+            )}
+          </div>
+
+          <span class="mt-auto pt-1 text-xs font-mono font-semibold text-[#009080]">
+            {lang === 'ru' ? 'Открыть версию →' : 'Open version →'}
+          </span>
+        </a>
+      );
+    })}
+  </div>
+)}

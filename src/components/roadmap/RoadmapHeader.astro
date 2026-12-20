@@ -1,0 +1,30 @@
+---
+interface Props {
+  lang: 'ru' | 'en';
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+---
+
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div class="space-y-1.5 max-w-2xl">
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight blog-index-title">
+      {title}
+    </h1>
+    <p class="text-xs sm:text-sm blog-index-desc leading-relaxed">
+      {description}
+    </p>
+  </div>
+
+  <a
+    href="https://github.com/UNVISLATE/SaviorBill/issues/new"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="h-9 px-4 rounded-xl bg-[#009080] hover:bg-[#0c5e53] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-sm self-start sm:self-auto shrink-0"
+  >
+    <span>{lang === 'ru' ? 'Предложить идею' : 'Suggest an idea'}</span>
+    <span class="font-mono">↗</span>
+  </a>
+</div>

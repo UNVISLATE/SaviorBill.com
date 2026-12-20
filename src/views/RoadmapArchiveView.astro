@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchiveIndex from '../components/roadmap/ArchiveIndex.astro';
+import RoadmapHeader from '../components/roadmap/RoadmapHeader.astro';
+import RoadmapTabs from '../components/roadmap/RoadmapTabs.astro';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const title = lang === 'ru' ? 'Архив дорожной карты' : 'Roadmap archive';
+const description =
+  lang === 'ru'
+    ? 'Завершённые версии SaviorBill: список этапов и выполненных задач.'
+    : 'Completed SaviorBill releases: milestone history and delivered work items.';
+---
+
+<BaseLayout title={title} description={description} lang={lang} noindex>
+  <div class="px-3 sm:px-4 py-10 sm:py-12">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <RoadmapHeader lang={lang} title={title} description={description} />
+      <RoadmapTabs lang={lang} active="archive" />
+      <ArchiveIndex lang={lang} />
+    </div>
+  </div>
+</BaseLayout>

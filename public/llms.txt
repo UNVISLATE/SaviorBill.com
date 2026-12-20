@@ -11,8 +11,8 @@
 - [Extensions Hub](https://saviorbill.com/hub/): Ready-to-use Lua extensions for Marzban, YooKassa, CryptoBot
 
 ## Roadmap
-- [Roadmap (RU)](https://saviorbill.com/roadmap/): Development milestones, task statuses, dependencies, and completed releases
-- [Roadmap (EN)](https://saviorbill.com/en/roadmap/): Development milestones, task statuses, dependencies, and completed releases
+- [Roadmap (RU)](https://saviorbill.com/roadmap/): Active development milestones and task statuses
+- [Roadmap (EN)](https://saviorbill.com/en/roadmap/): Active development milestones and task statuses
 
 ## Optional
 - [Releases & Container Builds](https://saviorbill.com/releases/): GitHub releases, changelogs, and GHCR container tags for all ecosystem repositories

@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RoadmapHeader from '../components/roadmap/RoadmapHeader.astro';
+import RoadmapTabs from '../components/roadmap/RoadmapTabs.astro';
+import {
+  ROADMAP_STATUS_META,
+  ROADMAP_STATUS_ORDER,
+  getMilestoneItems,
+  getRoadmapModel,
+} from '../lib/roadmap';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const model = getRoadmapModel();
+
+function buildMermaidGraph() {
+  const lines: string[] = [
+    '%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 70}}}%%',
+    'flowchart LR',
+    '  classDef milestone fill:#141417,stroke:#009080,stroke-width:1px,color:#e2e8f0',
+  ];
+
+  const statusStyle: Record<string, string> = {
+    done: 'border:1px solid rgb(16,185,129);background:rgb(13,59,54);color:rgb(236,253,245);',
+    in_progress: 'border:1px solid rgb(245,158,11);background:rgb(59,40,12);color:rgb(255,251,235);',
+    planned: 'border:1px solid rgb(56,189,248);background:rgb(22,36,54);color:rgb(240,249,255);',
+    research: 'border:1px solid rgb(168,85,247);background:rgb(43,27,61);color:rgb(250,245,255);',
+  };
+
+  const escapeHtml = (value: string) =>
+    value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  const placed: { id: string; isVersion: boolean }[] = [];
+
+  for (const ms of model.activeMilestones) {
+    const msItems = getMilestoneItems(model, ms.id);
+    if (msItems.length === 0) continue;
+    const id = ms.id.replace(/[^a-zA-Z0-9_]/g, '_');
+    const msTitle = escapeHtml(ms.version || ms.title[lang]);
+    const rows = msItems
+      .map((item) => {
+        const style = statusStyle[item.status] ?? statusStyle.planned;
+        return `<div style="text-align:left;margin:0 0 6px;padding:6px 9px;border-radius:6px;font-size:12px;line-height:1.35;${style}">${escapeHtml(item.title[lang])}</div>`;
+      })
+      .join('');
+    const label = `<div style="min-width:250px;text-align:center;"><div style="font-size:12px;font-weight:700;margin:0 0 8px;">${msTitle}</div>${rows}</div>`;
+    lines.push(`  ${id}["${label}"]:::milestone`);
+    placed.push({ id, isVersion: Boolean(ms.version) });
+  }
+
+  for (let i = 0; i < placed.length - 1; i++) {
+    const from = placed[i];
+    const to = placed[i + 1];
+    lines.push(`  ${from.id} ${from.isVersion && to.isVersion ? '-->' : '~~~'} ${to.id}`);
+  }
+
+  return lines.join('\n');
+}
+
+const mermaidGraph = buildMermaidGraph();
+const title = lang === 'ru' ? 'Дорожная карта: граф зависимостей' : 'Roadmap: dependency graph';
+const description =
+  lang === 'ru'
+    ? 'Граф зависимостей активных этапов и задач SaviorBill.'
+    : 'Dependency graph of active SaviorBill milestones and tasks.';
+---
+
+<BaseLayout title={title} description={description} lang={lang} noindex>
+  <div class="px-3 sm:px-4 py-10 sm:py-12">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <RoadmapHeader lang={lang} title={title} description={description} />
+      <RoadmapTabs lang={lang} active="graph" />
+
+      <div class="space-y-3">
+        <div class="mermaid-diagram-slot" data-mermaid-code={mermaidGraph} data-mermaid-fit="width"></div>
+
+        <div class="flex flex-wrap items-center justify-end gap-4 text-xs font-mono text-[oklch(0.65_0_0)] px-1">
+          {ROADMAP_STATUS_ORDER.map((st) => (
+            <span class="inline-flex items-center gap-1.5">
+              <span class={`size-2 rounded-full ${ROADMAP_STATUS_META[st].dotClass}`}></span>
+              <span>{ROADMAP_STATUS_META[st][lang]}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

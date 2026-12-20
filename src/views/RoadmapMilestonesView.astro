@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchiveCallout from '../components/roadmap/ArchiveCallout.astro';
+import MilestoneList from '../components/roadmap/MilestoneList.astro';
+import RoadmapAccordionScript from '../components/roadmap/RoadmapAccordionScript.astro';
+import RoadmapHeader from '../components/roadmap/RoadmapHeader.astro';
+import RoadmapTabs from '../components/roadmap/RoadmapTabs.astro';
+import { getRoadmapModel } from '../lib/roadmap';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const model = getRoadmapModel();
+
+const title = lang === 'ru' ? 'Дорожная карта' : 'Roadmap';
+const description =
+  lang === 'ru'
+    ? 'План развития SaviorBill: активные этапы, задачи, привязка к GitHub Issues и зависимости.'
+    : 'SaviorBill development plan: active milestones, tasks, linked GitHub issues, and dependencies.';
+
+const roadmapJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: title,
+  description,
+  inLanguage: lang,
+  numberOfItems: model.activeItems.length,
+  itemListElement: model.activeItems.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    item: {
+      '@type': 'CreativeWork',
+      identifier: item.id,
+      name: item.title[lang],
+      description: item.description[lang],
+      keywords: [item.area, item.repo, item.status].filter(Boolean).join(', '),
+    },
+  })),
+};
+---
+
+<BaseLayout title={title} description={description} lang={lang} jsonLd={roadmapJsonLd}>
+  <div class="px-3 sm:px-4 py-10 sm:py-12">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <RoadmapHeader lang={lang} title={title} description={description} />
+      <RoadmapTabs lang={lang} active="milestones" />
+      <MilestoneList lang={lang} />
+      <ArchiveCallout lang={lang} />
+    </div>
+  </div>
+</BaseLayout>
+
+<RoadmapAccordionScript />

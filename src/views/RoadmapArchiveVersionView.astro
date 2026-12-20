@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchiveVersion from '../components/roadmap/ArchiveVersion.astro';
+import RoadmapTabs from '../components/roadmap/RoadmapTabs.astro';
+import { findArchiveEntry, getRoadmapModel } from '../lib/roadmap';
+
+interface Props {
+  lang: 'ru' | 'en';
+  version: string;
+}
+
+const { lang, version } = Astro.props;
+const model = getRoadmapModel();
+const entry = findArchiveEntry(version, model);
+if (!entry) {
+  throw new Error(`Unknown roadmap archive version: ${version}`);
+}
+
+const title =
+  lang === 'ru'
+    ? `${entry.version} — архив дорожной карты`
+    : `${entry.version} — roadmap archive`;
+const description =
+  entry.milestone.summary?.[lang] ||
+  (lang === 'ru'
+    ? `Завершённая версия ${entry.version} в архиве дорожной карты SaviorBill.`
+    : `Completed ${entry.version} release in the SaviorBill roadmap archive.`);
+---
+
+<BaseLayout title={title} description={description} lang={lang} noindex>
+  <div class="px-3 sm:px-4 py-10 sm:py-12">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <RoadmapTabs lang={lang} active="archive" />
+      <ArchiveVersion lang={lang} version={version} />
+    </div>
+  </div>
+</BaseLayout>

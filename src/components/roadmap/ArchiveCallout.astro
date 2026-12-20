@@ -1,0 +1,44 @@
+---
+import { getLocalePath } from '../../i18n/ui';
+import { getRoadmapModel } from '../../lib/roadmap';
+
+interface Props {
+  lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const model = getRoadmapModel();
+const entries = [...model.archiveEntries].reverse();
+---
+
+{entries.length > 0 && (
+  <section class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="space-y-1">
+      <h2 class="text-sm sm:text-base font-bold text-white light:text-slate-900 tracking-tight">
+        {lang === 'ru' ? 'Завершённые версии' : 'Completed releases'}
+      </h2>
+      <p class="text-xs text-[oklch(0.6_0_0)] light:text-slate-500">
+        {lang === 'ru'
+          ? `В архиве дорожной карты: ${entries.length} завершённых этапа.`
+          : `${entries.length} completed milestones in the roadmap archive.`}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      {entries.slice(0, 3).map((entry) => (
+        <a
+          href={getLocalePath(`/roadmap/archive/${entry.version}`, lang)}
+          class="px-2.5 py-1 rounded-lg bg-[#009080]/15 text-[#009080] hover:bg-[#009080]/25 text-xs font-mono font-semibold transition-colors"
+        >
+          {entry.version}
+        </a>
+      ))}
+      <a
+        href={getLocalePath('/roadmap/archive', lang)}
+        class="px-3 py-1 rounded-lg bg-[oklch(0.24_0_0)] light:bg-slate-100 hover:bg-[#009080] text-[oklch(0.85_0_0)] light:text-slate-700 hover:text-white text-xs font-mono font-semibold transition-colors"
+      >
+        {lang === 'ru' ? 'Весь архив →' : 'Full archive →'}
+      </a>
+    </div>
+  </section>
+)}
