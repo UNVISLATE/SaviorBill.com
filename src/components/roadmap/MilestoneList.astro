@@ -33,6 +33,11 @@ const model = getRoadmapModel();
                 {msTag}
               </span>
             )}
+            {ms.additional && (
+              <span class="px-2 py-0.5 rounded border border-[#009080]/30 text-[#009080] text-[11px] font-mono font-semibold">
+                {lang === 'ru' ? 'Дополнительно' : 'Additional'}
+              </span>
+            )}
             <h2 class="text-base sm:text-lg font-bold text-white light:text-slate-900 tracking-tight">
               {ms.title[lang]}
             </h2>

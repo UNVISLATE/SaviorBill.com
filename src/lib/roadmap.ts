@@ -37,6 +37,7 @@ export interface RoadmapItem {
 export interface RoadmapMilestone {
   id: string;
   version?: string;
+  additional?: boolean;
   title: RoadmapText;
   summary?: RoadmapText;
   eta?: RoadmapText;
