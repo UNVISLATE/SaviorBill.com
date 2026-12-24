@@ -1,5 +1,9 @@
 -- Marzban VLESS Service Script for SaviorBill
--- Handles service lifecycle: create, renew, stop, delete, freeze
+-- Actions: create, renew, reconfigure, upgrade, freeze, unfreeze, start, stop, delete
+--
+-- Settings priority: ctx.service.settings overrides ctx.lua.settings.
+-- Required for live mode: marzban_domain, marzban_user, marzban_pass.
+-- Mock mode: mock_mode=true or marzban_domain="mock".
 
 local M = {}
 
@@ -13,12 +17,15 @@ local function get_settings(ctx)
 end
 
 local function panel_url(s)
-  return "https://" .. tostring(s.marzban_domain)
+  local domain = tostring(s.marzban_domain or "")
+  domain = domain:gsub("^https?://", ""):gsub("/+$", "")
+  return "https://" .. domain
 end
 
 local function duration_seconds(ctx)
   local usvc_dur = ((ctx.user or {}).service or {}).duration
-  local tier_dur = (((ctx.order or {}).tier or {}).duration_seconds)
+  local tier = (ctx.order or {}).tier
+  local tier_dur = type(tier) == "table" and tier.duration_seconds or nil
   local svc_dur = (ctx.service or {}).duration
   local set_dur = get_settings(ctx).duration
 
@@ -30,7 +37,10 @@ local function duration_seconds(ctx)
 end
 
 local function is_mock(s)
-  return s.mock_mode == true or s.mock_mode == "true" or s.marzban_domain == "mock" or s.marzban_domain == "mock-panel.example.com"
+  return s.mock_mode == true
+    or s.mock_mode == "true"
+    or s.marzban_domain == "mock"
+    or s.marzban_domain == "mock-panel.example.com"
 end
 
 local function calc_expire_ts(ctx)
@@ -38,10 +48,9 @@ local function calc_expire_ts(ctx)
   if ttl <= 0 then return 0 end
   local now = os.time()
   local base = now
-  local current_expires = ((ctx.user or {}).service or {}).expires_at
-  current_expires = tonumber(current_expires)
-  if current_expires and current_expires > now then
-    base = current_expires
+  local current = tonumber(((ctx.user or {}).service or {}).expires_at)
+  if current and current > now then
+    base = current
   end
   return base + ttl
 end
@@ -55,12 +64,12 @@ end
 local function gen_random_suffix(seed, len)
   math.randomseed((tonumber(seed) or 0) + os.time())
   local chars = "abcdefghijklmnopqrstuvwxyz0123456789"
-  local res = {}
+  local out = {}
   for _ = 1, len do
     local idx = math.random(1, #chars)
-    res[#res + 1] = string.sub(chars, idx, idx)
+    out[#out + 1] = string.sub(chars, idx, idx)
   end
-  return table.concat(res)
+  return table.concat(out)
 end
 
 local function resolve_username(ctx)
@@ -72,9 +81,19 @@ local function resolve_username(ctx)
   return string.format("sb_%s_%s", tostring(uid), gen_random_suffix(uid, 6))
 end
 
--- Marzban Admin Token Auth with Valkey Cache
+local function auth_headers(token)
+  return {
+    ["Authorization"] = "Bearer " .. tostring(token),
+    ["Content-Type"] = "application/json",
+  }
+end
+
+local function token_cache_key(s)
+  return "marzban_token:" .. tostring(s.marzban_domain) .. ":" .. tostring(s.marzban_user)
+end
+
 local function get_admin_token(s)
-  local cache_key = "marzban_token:" .. tostring(s.marzban_domain) .. ":" .. tostring(s.marzban_user)
+  local cache_key = token_cache_key(s)
   local cached = cache.get(cache_key)
   if cached and cached ~= "" then
     return cached
@@ -113,10 +132,7 @@ local function marzban_request(s, method, path, body_tbl)
   local req = {
     url = panel_url(s) .. path,
     method = method,
-    headers = {
-      ["Authorization"] = "Bearer " .. token,
-      ["Content-Type"] = "application/json",
-    },
+    headers = auth_headers(token),
     timeout = 15,
   }
   if body_tbl then
@@ -125,44 +141,41 @@ local function marzban_request(s, method, path, body_tbl)
 
   local resp = http(req)
   if resp.status == 401 then
-    cache.del("marzban_token:" .. tostring(s.marzban_domain) .. ":" .. tostring(s.marzban_user))
-    req.headers["Authorization"] = "Bearer " .. get_admin_token(s)
+    cache.del(token_cache_key(s))
+    req.headers = auth_headers(get_admin_token(s))
     resp = http(req)
   end
   return resp
 end
 
-local function build_user_payload(ctx, s, username)
-  local exp = calc_expire_ts(ctx)
-  local data_limit = data_limit_bytes(s)
-  local strategy = s.reset_strategy or "no_reset"
-
-  return {
-    username = username,
-    status = "active",
-    expire = (exp > 0) and exp or 0,
-    data_limit = data_limit,
-    data_limit_reset_strategy = strategy,
-    proxies = {
-      vless = {
-        flow = "xtls-rprx-vision",
-      },
-    },
-    inbounds = {
-      vless = {},
-    },
-  }, exp
+local function vless_inbounds(s, token)
+  local resp = http({
+    url = panel_url(s) .. "/api/inbounds",
+    method = "GET",
+    headers = auth_headers(token),
+    timeout = 15,
+  })
+  local tags = {}
+  if resp.ok and resp.status == 200 then
+    local data = json.decode(resp.body) or {}
+    for _, inbound in ipairs(data.vless or {}) do
+      if inbound.tag then
+        tags[#tags + 1] = inbound.tag
+      end
+    end
+  end
+  return tags
 end
 
-local function format_output(user_data, username, exp)
-  local sub_url = user_data.subscription_url or ""
-  if sub_url ~= "" and not sub_url:match("^https?://") then
-    sub_url = "https://" .. sub_url
+local function format_output(user_data, username, exp, base_url)
+  local sub = user_data.subscription_url or ""
+  if sub ~= "" and not sub:match("^https?://") then
+    sub = tostring(base_url or ""):gsub("/+$", "") .. "/" .. sub:gsub("^/+", "")
   end
-
   return {
     public = {
-      subscription_url = sub_url,
+      subscription_url = sub,
+      subscription = sub,
       username = username,
       node_type = "VLESS",
     },
@@ -176,13 +189,126 @@ local function format_output(user_data, username, exp)
   }
 end
 
+local function with_action_cache(ctx, fn)
+  local key = ctx.idempotency_key and ("marzban:action:" .. tostring(ctx.idempotency_key)) or nil
+  if key then
+    local cached = cache.get(key)
+    if cached and cached ~= "" then
+      local ok, saved = pcall(json.decode, cached)
+      if ok and type(saved) == "table" then
+        return saved
+      end
+    end
+  end
+  local result = fn()
+  if key and result then
+    pcall(function() cache.set(key, json.encode(result), 86400) end)
+  end
+  return result
+end
+
+local function do_create(ctx)
+  local s = get_settings(ctx)
+  local username = resolve_username(ctx)
+  local token = get_admin_token(s)
+  local exp = calc_expire_ts(ctx)
+  local inbounds = vless_inbounds(s, token)
+
+  local payload = {
+    username = username,
+    status = "active",
+    expire = (exp > 0) and exp or 0,
+    data_limit = data_limit_bytes(s),
+    data_limit_reset_strategy = s.reset_strategy or "no_reset",
+    proxies = { vless = { flow = "" } },
+    inbounds = { vless = inbounds },
+    note = "SaviorBill: " .. tostring((ctx.user or {}).login or ""),
+  }
+
+  local resp = marzban_request(s, "POST", "/api/user", payload)
+  if resp.status == 409 then
+    -- The user may already exist after a partially successful attempt.
+    local existing = marzban_request(s, "GET", "/api/user/" .. http.urlencode(username))
+    if existing.ok and existing.status == 200 then
+      local data = json.decode(existing.body) or {}
+      return format_output(data, username, exp, panel_url(s))
+    end
+  end
+  if not resp.ok or (resp.status ~= 200 and resp.status ~= 201) then
+    error("Marzban user creation error (" .. tostring(resp.status) .. "): " .. tostring(resp.body))
+  end
+
+  local user_data = json.decode(resp.body) or {}
+  local out = format_output(user_data, username, exp, panel_url(s))
+  log.info("marzban user created", username)
+  return out
+end
+
+local function do_update(ctx)
+  local s = get_settings(ctx)
+  local username = resolve_username(ctx)
+  local exp = calc_expire_ts(ctx)
+  local token = get_admin_token(s)
+  local payload = {
+    status = "active",
+    expire = (exp > 0) and exp or 0,
+    data_limit = data_limit_bytes(s),
+    data_limit_reset_strategy = s.reset_strategy or "no_reset",
+    proxies = { vless = { flow = "" } },
+    inbounds = { vless = vless_inbounds(s, token) },
+  }
+  local resp = marzban_request(s, "PUT", "/api/user/" .. http.urlencode(username), payload)
+  if not resp.ok or resp.status ~= 200 then
+    error("Marzban update error (" .. tostring(resp.status) .. "): " .. tostring(resp.body))
+  end
+  local user_data = json.decode(resp.body) or {}
+  return format_output(user_data, username, exp, panel_url(s))
+end
+
+local function do_set_status(ctx, new_state, enabled)
+  local s = get_settings(ctx)
+  local username = resolve_username(ctx)
+  local resp = marzban_request(s, "PUT", "/api/user/" .. http.urlencode(username), {
+    status = enabled and "active" or "disabled",
+  })
+  if not resp.ok or resp.status ~= 200 then
+    error("Marzban status update error (" .. tostring(resp.status) .. "): " .. tostring(resp.body))
+  end
+  local out = {
+    public = { username = username },
+    private = { username = username, marzban_status = enabled and "active" or "disabled" },
+    state = new_state,
+  }
+  if enabled then
+    local current = tonumber(((ctx.user or {}).service or {}).expires_at)
+    if current and current > 0 then
+      out.expires_at = current
+    end
+  end
+  return out
+end
+
+local function do_delete(ctx)
+  local s = get_settings(ctx)
+  local username = resolve_username(ctx)
+  local resp = marzban_request(s, "DELETE", "/api/user/" .. http.urlencode(username))
+  if resp.status == 404 or (resp.ok and (resp.status == 200 or resp.status == 204)) then
+    return {
+      public = {},
+      private = { username = username, marzban_status = "removed", deleted = true },
+      state = "stopped",
+    }
+  end
+  error("Marzban delete error (" .. tostring(resp.status) .. "): " .. tostring(resp.body))
+end
+
 function M.handle(ctx)
   local act = ctx.action or "create"
   local s = get_settings(ctx)
   local username = resolve_username(ctx)
 
   if is_mock(s) then
-    if act == "create" or act == "renew" then
+    if act == "create" or act == "renew" or act == "reconfigure" or act == "upgrade" then
       local exp = calc_expire_ts(ctx)
       local domain = (s.marzban_domain and s.marzban_domain ~= "" and s.marzban_domain ~= "mock")
         and tostring(s.marzban_domain):gsub("^https?://", ""):gsub("/+$", "")
@@ -191,6 +317,7 @@ function M.handle(ctx)
       return {
         public = {
           subscription_url = sub_url,
+          subscription = sub_url,
           username = username,
           node_type = "VLESS",
         },
@@ -203,68 +330,47 @@ function M.handle(ctx)
         state = "active",
         expires_at = (exp and exp > 0) and exp or nil,
       }
-    elseif act == "stop" or act == "freeze" then
+    elseif act == "freeze" then
       return {
         public = { username = username },
         private = { username = username, marzban_status = "disabled", is_mock = true },
-        state = "suspended",
+        state = "frozen",
       }
-    elseif act == "delete" then
+    elseif act == "unfreeze" or act == "start" then
+      local current = tonumber(((ctx.user or {}).service or {}).expires_at)
+      return {
+        public = { username = username },
+        private = { username = username, marzban_status = "active", is_mock = true },
+        state = "active",
+        expires_at = (current and current > 0) and current or nil,
+      }
+    elseif act == "stop" or act == "delete" then
       return {
         public = {},
-        private = { username = username, deleted = true, is_mock = true },
-        state = "terminated",
+        private = { username = username, marzban_status = act == "delete" and "removed" or "disabled", is_mock = true },
+        state = "stopped",
       }
-    else
-      error("Unsupported service action: " .. tostring(act))
     end
-  end
-
-  assert(s.marzban_domain and s.marzban_user and s.marzban_pass, "Missing required Marzban panel credentials")
-
-  if act == "create" then
-    local payload, exp = build_user_payload(ctx, s, username)
-    local resp = marzban_request(s, "POST", "/api/user", payload)
-    if not resp.ok or (resp.status ~= 200 and resp.status ~= 201) then
-      error("Marzban user creation error (" .. tostring(resp.status) .. "): " .. tostring(resp.body))
-    end
-    local user_data = json.decode(resp.body) or {}
-    return format_output(user_data, username, exp)
-
-  elseif act == "renew" then
-    local exp = calc_expire_ts(ctx)
-    local payload = {
-      status = "active",
-      expire = (exp > 0) and exp or 0,
-    }
-    local resp = marzban_request(s, "PUT", "/api/user/" .. username, payload)
-    if not resp.ok or resp.status ~= 200 then
-      error("Marzban renew error (" .. tostring(resp.status) .. "): " .. tostring(resp.body))
-    end
-    local user_data = json.decode(resp.body) or {}
-    return format_output(user_data, username, exp)
-
-  elseif act == "stop" or act == "freeze" then
-    local resp = marzban_request(s, "PUT", "/api/user/" .. username, { status = "disabled" })
-    if not resp.ok or resp.status ~= 200 then
-      error("Marzban suspend error: " .. tostring(resp.body))
-    end
-    return {
-      public = { username = username },
-      private = { username = username, marzban_status = "disabled" },
-      state = "suspended",
-    }
-
-  elseif act == "delete" then
-    local resp = marzban_request(s, "DELETE", "/api/user/" .. username)
-    return {
-      public = {},
-      private = { username = username, deleted = true },
-      state = "terminated",
-    }
-  else
     error("Unsupported service action: " .. tostring(act))
   end
+
+  assert(s.marzban_domain and s.marzban_user and s.marzban_pass,
+    "Missing required Marzban panel credentials (marzban_domain/marzban_user/marzban_pass)")
+
+  if act == "create" then
+    return with_action_cache(ctx, function() return do_create(ctx) end)
+  elseif act == "renew" or act == "reconfigure" or act == "upgrade" then
+    return with_action_cache(ctx, function() return do_update(ctx) end)
+  elseif act == "freeze" then
+    return with_action_cache(ctx, function() return do_set_status(ctx, "frozen", false) end)
+  elseif act == "unfreeze" or act == "start" then
+    return with_action_cache(ctx, function() return do_set_status(ctx, "active", true) end)
+  elseif act == "stop" then
+    return with_action_cache(ctx, function() return do_set_status(ctx, "stopped", false) end)
+  elseif act == "delete" then
+    return with_action_cache(ctx, function() return do_delete(ctx) end)
+  end
+  error("Unsupported service action: " .. tostring(act))
 end
 
 return M

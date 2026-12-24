@@ -5,7 +5,7 @@
   "category": "VPN",
   "author": "Andrey UNVI",
   "verified": true,
-  "version": "0.0.2-beta",
+  "version": "0.0.3-beta",
   "status": "not-stable",
   "description": "Автоматическая выдача и продление VLESS-подписок через REST API панели Marzban.",
   "banner": {
@@ -19,7 +19,7 @@
       "rotate": -12
     }
   },
-  "actions": ["create", "renew", "stop", "delete", "freeze"],
+  "actions": ["create", "renew", "freeze", "unfreeze", "stop", "delete"],
   "settings_form": [
     {
       "id": "mock_mode",

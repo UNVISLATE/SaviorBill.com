@@ -5,7 +5,7 @@
   "category": "Payments",
   "author": "Andrey UNVI",
   "verified": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Интеграция с API ЮKassa v3",
   "banner": {
     "pattern": "pulse",

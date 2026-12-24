@@ -7,10 +7,10 @@
 ---
 
 ### Поддерживаемые действия:
-- `create` — создание платежа в ЮKassa со сценарием `redirect`. Поддерживает детерминированные ключи идемпотентности (`sb_yk_pay_<id>`) и опциональную фискализацию чеков по 54-ФЗ.
-- `callback` — обработка входящего вебхука ЮKassa (`payment.succeeded`, `payment.canceled`). В целях безопасности статус всегда перепроверяется прямым server-to-server запросом к API.
+- `create` — создание платежа в ЮKassa со сценарием `redirect`. Использует стабильный `ctx.idempotency_key` как `Idempotence-Key` и поддерживает опциональную фискализацию чеков по 54-ФЗ.
+- `callback` — обработка входящего вебхука ЮKassa (`payment.succeeded`, `payment.canceled`). Тело уже разобрано в `ctx.request.body`; в целях безопасности статус и фактически оплаченные сумма/валюта всегда перепроверяются прямым server-to-server запросом к API.
 - `check` — фоновая проверка статуса зависших или незавершенных платежей по расписанию биллинга.
-- `refund` — оформление полного возврата средств через API возвратов ЮKassa с детерминированным `Idempotence-Key`.
+- `refund` — оформление полного возврата средств через API возвратов ЮKassa с идемпотентным `Idempotence-Key` из `ctx.idempotency_key`.
 
 ---
 
@@ -28,7 +28,7 @@
 ### Настройка вебхуков в личном кабинете ЮKassa:
 1. Откройте **Личный кабинет ЮKassa → Интеграция → HTTP-уведомления**.
 2. Укажите URL обработчика:  
-   `https://billing.example.com/api/v1/payments/callback/yookassa-payment`
+   `https://billing.example.com/api/v1/callback/payment/yookassa-payment`
 3. Отметьте события:
    - `payment.succeeded`
    - `payment.canceled`
