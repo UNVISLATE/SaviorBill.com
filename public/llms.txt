@@ -3,16 +3,22 @@
 > Self-hosted billing platform with Lua 5.4 extensions, modern Admin UI, and automated client onboarding.
 
 ## Documentation
+- [Documentation Home](https://saviorbill.com/docs/): Entry point and platform overview
 - [Quickstart & Installation](https://saviorbill.com/docs/quickstart/): Fast installation and Docker deployment
-- [Lua API Reference](https://saviorbill.com/docs/lua-api/): Lua 5.4 sandbox context, crypto, and Redis cache methods
-- [Manifest Schema](https://saviorbill.com/docs/lua-manifest/): Extension manifest JSON schema and fields
-- [Lua Contracts](https://saviorbill.com/docs/lua-contracts/): Payment gateways, service provisioners, and event triggers
+- [Environment Variables (.env)](https://saviorbill.com/docs/env/): Full .env reference, required/optional values and safe defaults
+- [Lua API Reference](https://saviorbill.com/docs/lua-api/): Lua 5.4 sandbox context, HTTP, crypto, cache, billing hooks and limits
+- [Manifest Schema](https://saviorbill.com/docs/lua-manifest/): Extension manifest JSON schema, forms, SDUI and custom actions
+- [Lua Contracts](https://saviorbill.com/docs/lua-contracts/): Services, payment gateways, OAuth/OIDC, triggers, email transport and FX rates
 - [sbuiSDK Components](https://saviorbill.com/docs/sbuisdk-components/): Server-Driven UI components for customer storefronts
 - [Extensions Hub](https://saviorbill.com/hub/): Ready-to-use Lua extensions for Marzban, YooKassa, CryptoBot
 
 ## Roadmap
 - [Roadmap (RU)](https://saviorbill.com/roadmap/): Active development milestones and task statuses
 - [Roadmap (EN)](https://saviorbill.com/en/roadmap/): Active development milestones and task statuses
+
+## Benchmarks
+- [Billing Panel Stress Test (RU)](https://saviorbill.com/blog/stress-test-billing-panels/): SaviorBill v0.4.1 vs Paymenter 1.6.1, SHM 3.10 and FOSSBilling 0.8.9 on 2 vCPU / 4 GB — 40 runs, results, methodology and open data
+- [Billing Panel Stress Test (EN)](https://saviorbill.com/en/blog/stress-test-billing-panels/): SaviorBill v0.4.1 vs Paymenter 1.6.1, SHM 3.10 and FOSSBilling 0.8.9 on 2 vCPU / 4 GB — 40 runs, results, methodology and open data
 
 ## Optional
 - [Releases & Container Builds](https://saviorbill.com/releases/): GitHub releases, changelogs, and GHCR container tags for all ecosystem repositories
