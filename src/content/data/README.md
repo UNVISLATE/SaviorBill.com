@@ -12,6 +12,9 @@ Hand-written content and configuration for the website. Edit these files directl
 
 Each doc in `src/content/docs/<lang>/*.md` declares `section` (an `id` from `docs-sections.json`) and `order` inside that section.
 
+- `index.md` in each language renders the `/docs` landing page (and `/en/docs` for English). It is intentionally excluded from the sidebar, prev/next navigation and search results.
+- `env.md` is the full `.env` reference and lives in the `configuration` section right after `getting-started`.
+
 - `sort: "manual"` (default) uses `order`, then slug. This keeps the same reading order in every language.
 - `sort: "title"` sorts by the localized title; the order is intentionally language-specific.
 - `sort: "date"` sorts by the doc `date` field, newest first.

@@ -1,29 +1,42 @@
 ---
 title: 'Server-Driven UI (sbuiSDK) Components'
-description: 'Complete reference for declarative sbuiSDK rendering components: layout primitives, typography, form controls, vector Liquid QR, CopyField widgets, DatePicker, and modal dialogs.'
+description: 'Server-Driven UI component reference: layout primitives, typography, QR codes, copy fields, markdown, datepicker, forms, buttons, dialogs, interpolation and custom actions.'
 section: 'sbuisdk'
 order: 40
 ---
 
 ## What is Server-Driven UI in SaviorBill?
 
-In conventional billing platforms, modifying checkout form fields, adding resource sliders, or rolling out custom provisioning screens requires rebuilding and redeploying frontend bundles.
+**Server-Driven UI (sbuiSDK)** lets you describe storefront screens and delivered service cards with declarative JSON manifests — without rebuilding or redeploying the frontend.
 
-**Server-Driven UI (sbuiSDK)** eliminates this overhead:
-1. **Declarative Schemas:** service delivery scripts and payment plugins return clean component trees as JSON manifests;
-2. **Zero Frontend Code:** the customer portal (`SBPersonalAccountClient`) compiles JSON manifests into native, accessible React components on the fly;
-3. **Unified Aesthetic:** components adhere to the platform's Stealth Dark design system (`#09090b` with signature cyan accent `#009080`).
+- `manifest.layout` — checkout form/storefront screen layout (complements `client_order_form`);
+- `manifest.view_layout` — delivered service card in the customer portal (`SBPersonalAccountClient`), opened by the `view_trigger_label` button;
+- the client compiles nodes into native React components and interpolates service data via `{{...}}` templates.
+
+Public catalog responses expose the client part of the manifest as `service.manifest`. A service's `public_data` may also return `view_layout` / `view_trigger_label` / `hide_key` — they take priority over the catalog manifest (legacy aliases `view_manifest`, `view_form`, `service_view` are also accepted).
 
 ![sbuiSDK Interactive Showcase](/images/docs/sbuisdk-showcase.png)
 
 ---
 
-## 1. Layout Primitives
+## Shared node properties
 
-Fundamental containers for structuring screens, responsive grids, and dashboards.
+Every node is a JSON object with a `"type"` field. Additional supported properties:
 
-### `row` (Horizontal Flexbox)
-Arranges child elements horizontally with customizable alignment.
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `id` | `string` | Node identifier (React keys/debugging). |
+| `className` | `string` | Extra CSS class. |
+| `style` | `object` | Inline CSS styles. |
+| `depends_on` | `object` | Visibility rule: `{ "field": "field_id", "equals": ..., "not_equals": ..., "in": [...] }`. Values are compared as strings (`String(...)`). Inactive nodes are not rendered. |
+| `props` | `object` | For `qr`/`copy_field`/`key`/`secret`, a fallback property bag (`value`, `label`, `size`, `logo`, `plateRadius`, `qrStyle`, `secret`); direct node fields take priority. |
+
+---
+
+## 1. Layout primitives
+
+### `row` — horizontal container
+
 ```json
 {
   "type": "row",
@@ -34,23 +47,28 @@ Arranges child elements horizontally with customizable alignment.
   "children": [ ... ]
 }
 ```
-- **`gap`** (`number | string`): spacing between child elements in pixels;
-- **`align`**: `"start" | "center" | "end" | "stretch"`;
-- **`justify`**: `"start" | "center" | "end" | "between" | "around"`.
 
-### `column` (Vertical Flexbox)
-Vertical flex stack for sequential element layout.
+- `gap` — number (px) or CSS value;
+- `align`: `start | center | end | stretch`;
+- `justify`: `start | center | end | between | around`;
+- `wrap`: `boolean`.
+
+### `column` — vertical stack
+
 ```json
 {
   "type": "column",
   "gap": 12,
   "align": "stretch",
+  "justify": "start",
   "children": [ ... ]
 }
 ```
 
-### `card` (Panel Container)
-Bordered panel with rounded corners and elevated background.
+- `align`: `start | center | end | stretch`; `justify`: `start | center | end | between`.
+
+### `card` — panel container
+
 ```json
 {
   "type": "card",
@@ -60,43 +78,51 @@ Bordered panel with rounded corners and elevated background.
   "children": [ ... ]
 }
 ```
-- **`variant`**: `"default" | "elevated" | "outline" | "ghost"`.
 
-### `grid` (CSS Grid)
-Responsive grid layout.
+- `variant`: `default | elevated | outline | ghost`;
+- `header`: card title; `padding`: number px or CSS value.
+
+### `grid` — CSS grid
+
 ```json
 {
   "type": "grid",
-  "columns": "repeat(auto-fit, minmax(280px, 1fr))",
+  "columns": "repeat(auto-fit, minmax(240px, 1fr))",
   "gap": 16,
   "children": [ ... ]
 }
 ```
 
+- `columns` — column count (`2`) or CSS `grid-template-columns` (defaults to 2 columns);
+- `gap` — number px or CSS value.
+
 ### `divider` and `space`
-- **`divider`**: separating rule line (`"orientation": "horizontal" | "vertical"`);
-- **`space`**: empty spacing gap (`"size": 24`).
+
+- `divider`: `{ "type": "divider", "orientation": "horizontal" | "vertical" }`;
+- `space`: `{ "type": "space", "size": 24 }` — empty spacing (number px or CSS value).
 
 ---
 
-## 2. Typography & Status Badges
+## 2. Typography & statuses
 
 ### `text`
-Typography blocks supporting multiple variants and weights.
+
 ```json
 {
   "type": "text",
-  "content": "Secured with TLS 1.3 Reality encryption",
+  "content": "Secured with TLS 1.3",
   "variant": "body",
   "bold": true,
   "color": "#a1a1aa",
   "align": "left"
 }
 ```
-- **`variant`**: `"h1" | "h2" | "h3" | "h4" | "body" | "caption" | "code" | "muted"`.
+
+- `variant`: `h1 | h2 | h3 | h4 | body | caption | code | muted`;
+- `align`: `left | center | right`; `bold`: `boolean`; `color`: CSS color.
 
 ### `badge`
-Compact badge indicator for service states or billing tiers.
+
 ```json
 {
   "type": "badge",
@@ -105,10 +131,12 @@ Compact badge indicator for service states or billing tiers.
   "size": "sm"
 }
 ```
-- **`variant`**: `"primary" | "success" | "warning" | "danger" | "neutral"`.
+
+- `variant`: `primary | success | warning | danger | neutral`;
+- `size`: `sm | md`.
 
 ### `alert`
-Notice box for warnings, guidelines, or critical messages.
+
 ```json
 {
   "type": "alert",
@@ -118,17 +146,18 @@ Notice box for warnings, guidelines, or critical messages.
 }
 ```
 
+- `variant`: `info | warning | error | success`; renders `content` (falls back to `title`).
+
 ---
 
-## 3. Specialized Widgets
+## 3. Specialized widgets
 
-### `qr` (Vector Liquid QR Code)
-Proprietary high-resolution vector QR code generator with rounded modules, smooth Liquid droplets, and centered brand logos.
+### `qr` — vector QR code
 
 ```json
 {
   "type": "qr",
-  "value": "vless://e83a91b4-42b7-4a0b-8d59-3a3f5a5c7c2e@node.saviorvpn.net:443?...",
+  "value": "{{public.subscription_url}}",
   "size": 180,
   "plateRadius": 18,
   "qrStyle": "liquid",
@@ -139,12 +168,14 @@ Proprietary high-resolution vector QR code generator with rounded modules, smoot
   "backgroundColor": "#09090b"
 }
 ```
-- **`qrStyle`**: `"liquid"` (smooth rounded fluid droplets), `"rounded"`, or `"classic"` (square pixels);
-- **`logo`**: built-in presets `"UNVI"`, `"UNVIDark"`, `"UNVILight"`, or an arbitrary SVG URL;
-- **`plateRadius`**: border radius for the white background plate.
 
-### `copy_field` (One-Click Copy & Secret Field)
-Specialized widget designed for access tokens, subscription URLs, SSH keys, and license credentials. Includes one-click clipboard copying with visual confirmation ("Copied"), optional secret masking with dots, and an eye toggle button to reveal/hide values.
+- `value` — string/URL or interpolation template (required);
+- `size` — size in px;
+- `qrStyle`: `liquid` (smooth droplets), `rounded`, or `classic`;
+- `logo`: built-in presets `UNVI`, `UNVIDark`, `UNVILight`, or an SVG URL;
+- `logoSize`, `plateRadius`, `errorCorrection` (`L | M | Q | H`), `color`, `backgroundColor`.
+
+### `copy_field` / `key` / `secret` — copy field
 
 ```json
 {
@@ -154,133 +185,207 @@ Specialized widget designed for access tokens, subscription URLs, SSH keys, and 
   "secret": false
 }
 ```
-- **`label`** (`string`, optional): header label above the input;
-- **`value`** (`string`, required): string value or dynamic template expression (`{{public.subscription_url}}`, `{{public.key}}`);
-- **`secret`** (`boolean`, default `false`): masks sensitive data with dots and renders an eye toggle button;
-- **`placeholder`** (`string`, optional): fallback placeholder when data is pending.
 
-### `datepicker` (Date & Time Picker)
-Feature-rich calendar picker supporting individual dates, date-time pickers, range selections, and quick relative presets.
+- `value` (or `content`) — copied value/template;
+- `label` — label above the field;
+- `secret: true` — masks the value and adds a show/hide button;
+- aliases: `key` (same as `copy_field`) and `secret` (same as `copy_field` with `secret: true`);
+- the copy button shows a “Copied” state.
+
+### `markdown` — markdown block
+
+```json
+{
+  "type": "markdown",
+  "content": "### How to connect\n1. Copy the link\n2. Open the app"
+}
+```
+
+Rendered by the client `MarkdownContent` component (headings, lists, links, code, etc.).
+
+### `datepicker` — date/time picker
 
 ```json
 {
   "type": "datepicker",
   "name": "booking_slot",
-  "label": "Port Rental Start Time",
+  "label": "Rental start time",
   "mode": "datetime",
   "minDate": "2026-11-20T00:00:00Z",
   "showPresets": true,
   "required": true
 }
 ```
-- **`mode`**: `"date" | "time" | "datetime" | "range"`.
 
-### `dialog` (Interactive Modal Dialog)
-Modal window for setup instructions or confirmation workflows.
+- `name` — value key in form state/context;
+- `mode`: `date | time | datetime | range`;
+- `minDate`, `maxDate`, `defaultValue`, `showPresets`, `help`.
+
+### `dialog` — modal dialog
+
+In the customer portal, `dialog` declares modal content and is opened by a button with the `dialog_open` action:
+
 ```json
-{
-  "type": "dialog",
-  "dialogId": "vless-instruction",
-  "title": "Configuring VLESS in Happ / v2rayN",
-  "trigger": {
+[
+  {
     "type": "button",
-    "label": "View Instructions",
-    "variant": "outline"
+    "label": "Open guide",
+    "variant": "outline",
+    "action": "dialog_open",
+    "dialogId": "vless-instruction"
   },
-  "children": [
-    {
-      "type": "text",
-      "content": "1. Copy the subscription URL or scan the QR code in your client."
-    }
-  ]
-}
-```
-
----
-
-## 4. Form Controls
-
-Rendered inside checkout forms to capture customer input prior to invoice generation.
-
-### `input` and `password`
-```json
-{
-  "type": "input",
-  "name": "steam_login",
-  "label": "Steam Account Username",
-  "placeholder": "player_login",
-  "required": true,
-  "validation": {
-    "min_length": 3,
-    "max_length": 32,
-    "regex": "^[a-zA-Z0-9_]+$",
-    "regex_error": "Username can only contain alphanumeric characters and underscores"
+  {
+    "type": "dialog",
+    "dialogId": "vless-instruction",
+    "title": "VLESS setup guide",
+    "children": [
+      { "type": "text", "content": "1. Copy the key or scan the QR code." }
+    ]
   }
-}
+]
 ```
 
-### `number`
-Number field or slider for dynamic balance top-ups and resource sizing.
-```json
-{
-  "type": "number",
-  "name": "amount_rub",
-  "label": "Top-Up Amount ($)",
-  "min": 10,
-  "max": 1000,
-  "step": 5,
-  "defaultValue": 50,
-  "required": true
-}
-```
+- `dialogId` links the trigger button and the dialog;
+- `title`, `description`, `children`, optional `actions` (footer buttons).
 
-### `select`
-Dropdown selection list.
-```json
-{
-  "type": "select",
-  "name": "server_location",
-  "label": "Server Location",
-  "default": "nl-ams",
-  "options": [
-    { "value": "nl-ams", "label": "Netherlands (Amsterdam)" },
-    { "value": "de-fra", "label": "Germany (Frankfurt)" },
-    { "value": "fi-hel", "label": "Finland (Helsinki)" }
-  ]
-}
-```
+### `button` and `action_button`
 
-### `toggle`
-```json
-{
-  "type": "toggle",
-  "name": "auto_renew",
-  "label": "Enable automatic renewal from balance",
-  "default": true
-}
-```
+`button` is a generic action button; `action_button` triggers a custom service action (`custom_actions`).
 
-### `button`
 ```json
 {
   "type": "button",
-  "label": "Proceed to Checkout",
+  "label": "Proceed to checkout",
   "variant": "primary",
   "action": "submit"
 }
 ```
 
+- `variant`: `primary | secondary | danger | ghost | outline`;
+- `button` actions: `submit`, `reset`, `link` (opens `url`), `dialog_open` (opens dialog by `dialogId`), `instruction` / `markdown` (opens service instructions), `copy` (copies `copy_value` / `value`);
+- safe schemes for `link`: `http://`, `https://`, `v2raytun://`, `happ://`, `hiddify://`, `streisand://`; others are rejected.
+
+```json
+{
+  "type": "action_button",
+  "action_key": "custom.reset_traffic",
+  "label": "Reset traffic",
+  "variant": "danger",
+  "disabled": false
+}
+```
+
+- `action_key` must match `^custom\.[a-z][a-z0-9_]{1,31}$` and exist in the service `custom_actions`;
+- `variant`: `default | primary | danger`.
+
 ---
 
-## 5. Dynamic Reactivity (`depends_on`)
+## 4. Form controls
 
-Any `sbuiSDK` component can dynamically appear or hide based on user selections in other fields:
+Used in `manifest.layout` and `client_order_form` (`client_order_form` fields are automatically mapped by the storefront to the appropriate controls).
+
+### `input` and `password`
+
+```json
+{
+  "type": "input",
+  "name": "steam_login",
+  "label": "Steam account username",
+  "placeholder": "player_login",
+  "required": true,
+  "help": "Latin letters, digits and _ only",
+  "validation": {
+    "min_length": 3,
+    "max_length": 32,
+    "regex": "^[a-zA-Z0-9_]+$",
+    "regex_error": "Invalid characters"
+  }
+}
+```
+
+- `name` — field key (required for forms);
+- `type`: `input` or `password`; `label`, `placeholder`, `defaultValue`, `help`, `required`, `validation`.
+
+### `number`
+
+```json
+{
+  "type": "number",
+  "name": "amount_rub",
+  "label": "Top-up amount (RUB)",
+  "min": 100,
+  "max": 50000,
+  "step": 50,
+  "defaultValue": 1000,
+  "placeholder": "1000",
+  "help": "Multiple of 50 RUB",
+  "required": true
+}
+```
+
+### `select`
+
+```json
+{
+  "type": "select",
+  "name": "server_location",
+  "label": "Server location",
+  "default": "nl-ams",
+  "options": [
+    { "value": "nl-ams", "label": "Netherlands (Amsterdam)" },
+    { "value": "de-fra", "label": "Germany (Frankfurt)" }
+  ]
+}
+```
+
+- `options`: `[{ "value", "label", "description?" }]`; `default`, `placeholder`, `help`.
+
+### `toggle`
+
+```json
+{
+  "type": "toggle",
+  "name": "auto_renew",
+  "label": "Auto-renew from balance",
+  "default": true,
+  "help": "Renew automatically"
+}
+```
+
+> [!NOTE]
+> The `checkbox` field type is supported in `client_order_form` (rendered as a toggle in the storefront). In `layout`/`view_layout` nodes use `toggle`.
+
+---
+
+## 5. Data interpolation
+
+Strings in `content`, `value`, `url`, `label`, `header`, `footer`, `logo`, `copy_value`, `placeholder`, `title`, `description` (including inside `props`) support `{{path.to.value}}` templates.
+
+Context available inside a delivered service card:
+
+| Key | Value |
+| :--- | :--- |
+| `{{public.<field>}}` | Fields from service `public_data` (also without prefix: `{{<field>}}`). |
+| `{{public_data.<field>}}` | Same as `public`. |
+| `{{order_config.<field>}}` | Service `order_config` snapshot. |
+| `{{key}}` | Extracted delivery key or `public.key`. |
+| `{{instruction_md}}` | Service instruction text. |
+| `{{id}}`, `{{status}}`, `{{expires_at}}` | Service ID, status, formatted expiration date. |
+| `{{service.id}}`, `{{service.name}}` | Catalog service reference. |
+| `{{order.id}}`, `{{order.status}}`, `{{order.created_at}}`, `{{order.expires_at}}` | Order/delivered service data. |
+
+- Missing paths or `null` values become an empty string; objects are JSON-serialized.
+- `view_trigger_label` sets the button label that opens the card; `hide_key: true` hides the default technical key block.
+
+---
+
+## 6. Dynamic reactivity (`depends_on`)
 
 ```json
 {
   "type": "input",
   "name": "telegram_chat_id",
-  "label": "Telegram Chat ID",
+  "label": "Telegram chat ID",
   "required": true,
   "depends_on": {
     "field": "delivery_method",
@@ -289,59 +394,76 @@ Any `sbuiSDK` component can dynamically appear or hide based on user selections 
 }
 ```
 
-List matching is also supported:
-```json
-"depends_on": {
-  "field": "protocol",
-  "in": ["vless", "trojan"]
-}
-```
+`equals`, `not_equals` and `in` (array) are supported. Comparison is string-based, so `true` and `"true"` match.
 
 ---
 
-## Practical Example: Provisioned VLESS Card
-
-Below is a complete `view_layout` schema returned by `service.lua` in its `public` response to render customer credentials:
+## Practical example: delivered VLESS key card
 
 ```json
 {
-  "version": "1.0",
-  "layout": {
-    "type": "card",
-    "variant": "elevated",
-    "header": "VLESS Subscription Access (Xray / Reality)",
-    "children": [
-      {
-        "type": "row",
-        "justify": "between",
-        "align": "center",
-        "children": [
-          { "type": "text", "variant": "caption", "color": "#a1a1aa", "content": "Frankfurt 🇩🇪 • Port 443" },
-          { "type": "badge", "variant": "success", "content": "Active" }
-        ]
-      },
-      {
-        "type": "column",
-        "gap": 16,
-        "align": "center",
-        "children": [
-          {
-            "type": "qr",
-            "value": "vless://e83a91b4-42b7-4a0b-8d59-3a3f5a5c7c2e@de.saviorvpn.net:443?security=reality&fp=chrome#SaviorVPN-DE",
-            "size": 180,
-            "plateRadius": 18,
-            "qrStyle": "liquid",
-            "logo": "UNVIDark"
-          },
-          {
-            "type": "copy_field",
-            "label": "Subscription Link",
-            "value": "{{public.subscription_url}}"
-          }
-        ]
-      }
-    ]
-  }
+  "type": "card",
+  "variant": "elevated",
+  "header": "VLESS Connection (Xray / Reality)",
+  "children": [
+    {
+      "type": "row",
+      "justify": "between",
+      "align": "center",
+      "children": [
+        { "type": "text", "variant": "caption", "content": "Frankfurt • Port 443" },
+        { "type": "badge", "variant": "success", "content": "Active" }
+      ]
+    },
+    {
+      "type": "column",
+      "gap": 16,
+      "align": "center",
+      "children": [
+        {
+          "type": "qr",
+          "value": "{{public.subscription_url}}",
+          "size": 180,
+          "plateRadius": 18,
+          "qrStyle": "liquid",
+          "logo": "UNVIDark"
+        },
+        {
+          "type": "copy_field",
+          "label": "Subscription URL",
+          "value": "{{public.subscription_url}}"
+        },
+        {
+          "type": "row",
+          "gap": 8,
+          "justify": "center",
+          "children": [
+            {
+              "type": "button",
+              "label": "Open in Happ",
+              "variant": "primary",
+              "action": "link",
+              "url": "{{public.subscription_url}}"
+            },
+            {
+              "type": "button",
+              "label": "Setup guide",
+              "variant": "outline",
+              "action": "dialog_open",
+              "dialogId": "vless-help"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "dialog",
+      "dialogId": "vless-help",
+      "title": "How to connect",
+      "children": [
+        { "type": "markdown", "content": "1. Copy the link or scan the QR code.\n2. Import the profile into your app." }
+      ]
+    }
+  ]
 }
 ```
-The customer dashboard compiles and renders this JSON natively without requiring any custom frontend code.

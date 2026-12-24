@@ -14,6 +14,19 @@
       }
     },
     {
+      "id": "configuration",
+      "order": 15,
+      "sort": "manual",
+      "title": {
+        "ru": "Конфигурация",
+        "en": "Configuration"
+      },
+      "description": {
+        "ru": "Переменные окружения .env, домены, порты, секреты и параметры развёртывания.",
+        "en": "Environment variables (.env), domains, ports, secrets and deployment settings."
+      }
+    },
+    {
       "id": "lua",
       "order": 20,
       "sort": "manual",

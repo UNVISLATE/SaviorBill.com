@@ -1,26 +1,37 @@
 ---
 title: 'Спецификация manifest.json для Lua-скриптов'
-description: 'Каноническая спецификация манифеста Lua-интеграции SaviorBill: метаданные, типизированные формы настроек settings_form, клиентские формы client_order_form, Server-Driven UI (view_layout) и правила упаковки.'
+description: 'Каноническая спецификация манифеста Lua-интеграции SaviorBill: метаданные, типизированные формы settings_form и client_order_form, Server-Driven UI (view_layout), кастомные действия и правила упаковки.'
 section: 'lua'
 order: 10
 ---
 
 ## Назначение manifest.json
 
-Каждый Lua-скрипт в SaviorBill (модуль выдачи услуги, эквайринг, OAuth-провайдер или триггер) сопровождается файлом декларативного манифеста `manifest.json`.
+Каждый Lua-скрипт в SaviorBill (модуль выдачи услуги, эквайринг, OAuth-провайдер, триггер или почтовый транспорт) сопровождается декларативным манифестом `manifest.json`.
 
 Манифест решает ключевые задачи:
-1. **Регистрация в ядре биллинга:** определяет уникальный системный слаг (`slug` / `id`), название модуля, категорию, автора и список поддерживаемых событий жизненного цикла (`actions`).
-2. **Генерация админ-интерфейса (`settings_form`):** строго упорядоченный массив полей настроек. На основе этой схемы панель администратора SaviorBill автоматически строит интерактивные формы ввода параметров (текст, пароли, переключатели, слайдеры, селекты) с валидацией без необходимости писать фронтенд-код.
-3. **Клиентские формы заказа (`client_order_form`):** список полей, которые покупатель заполняет при оформлении заказа в витрине. Ядро биллинга валидирует переданные значения и передает их в Lua-скрипт в `ctx.order.form`.
-4. **Server-Driven UI (`view_layout` и `layout`):** декларативное описание карточки выданного сервиса (включая векторные QR-коды, защищенные поля копирования, бейджи) прямо в профиле покупателя.
-5. **Управление версиями и фоновыми медиа:** версионирование (`version`), статус стабильности (`status`) и декларативная фоновая загрузка медиаресурсов (`media_download`).
+
+1. **Регистрация модуля:** уникальный слаг (`slug`), название, описание, автор, версия и список действий (`actions`) для каталога и Hub.
+2. **Админ-интерфейс (`settings_form`):** упорядоченный массив полей настроек. Панель администратора автоматически строит из него формы с валидацией — текст, пароли, числа, переключатели, селекты, зависимости от других полей.
+3. **Клиентская форма заказа (`client_order_form`):** поля, которые покупатель заполняет при оформлении заказа в витрине. Ядро биллинга авторитетно валидирует ввод и передаёт значения в Lua в `ctx.order.form`.
+4. **Server-Driven UI (`layout` и `view_layout`):** декларативная разметка экранов оформления/просмотра услуги (QR-коды, поля копирования, бейджи, инструкции) без пересборки фронтенда.
+5. **Кастомные действия услуги (`custom_actions`):** кнопки управления выданной услугой с проверками статуса и step-up подтверждением.
+6. **Заготовки и медиа (`prefill`, `media_download`):** метаданные для быстрого создания сущностей и фоновое безопасное скачивание внешних ресурсов через mediaworker.
 
 ---
 
-## Каноническая структура манифеста
+## Runtime-схема и метаданные Hub
 
-Пример актуального манифеста для интеграции выдачи VPN-подписок:
+Важно различать два уровня:
+
+- **Runtime-схема (`ScriptManifest`)** — то, что валидирует ядро при разборе `manifest.json`. Обязательны `name` и `slug`; `version` по умолчанию `"1.0"`; остальные поля опциональны. Схема разрешает дополнительные ключи (`extra="allow"`).
+- **Каталог/Hub** — дополнительно использует поля `id`, `category`, `status`, `verified`, `banner`, `actions`, `tags` и т.п. Они не ломают runtime-валидацию, но нужны для отображения и фильтрации в каталоге.
+
+Для публикации модуля в Hub рекомендуется заполнить как минимум `slug`, `name`, `version`, `actions`, `category`, `description`, `author`, а для боевых модулей — `settings_form` и `view_layout`.
+
+---
+
+## Канонический пример
 
 ```json
 {
@@ -32,13 +43,7 @@ order: 10
   "version": "1.0.0",
   "status": "stable",
   "description": "Автоматическая выдача и продление VLESS-подписок через REST API панели Marzban.",
-  "actions": [
-    "create",
-    "renew",
-    "stop",
-    "delete",
-    "freeze"
-  ],
+  "actions": ["create", "renew", "freeze", "unfreeze", "stop", "delete"],
   "settings_form": [
     {
       "id": "marzban_domain",
@@ -66,6 +71,7 @@ order: 10
       "type": "number",
       "label": "Лимит трафика (ГБ)",
       "default": 0,
+      "min": 0,
       "description": "0 — безлимитный трафик"
     },
     {
@@ -80,12 +86,41 @@ order: 10
       ]
     }
   ],
+  "client_order_form": [
+    {
+      "id": "device_type",
+      "type": "select",
+      "label": "Тип устройства",
+      "default": "phone",
+      "required": true,
+      "options": [
+        { "value": "phone", "label": "Телефон" },
+        { "value": "router", "label": "Роутер" }
+      ]
+    },
+    {
+      "id": "router_model",
+      "type": "text",
+      "label": "Модель роутера",
+      "required": true,
+      "depends_on": { "field": "device_type", "equals": "router" }
+    }
+  ],
+  "custom_actions": [
+    {
+      "key": "custom.reset_traffic",
+      "label": "Сбросить трафик",
+      "variant": "default",
+      "allowed_statuses": ["active"],
+      "confirm_text": "Сбросить использованный трафик?",
+      "verify": "none"
+    }
+  ],
   "view_trigger_label": "Инструкция и QR-код",
   "view_layout": {
     "type": "card",
     "variant": "elevated",
     "header": "Подключение VLESS (Xray / Reality)",
-    "content": "Подключение VLESS (Xray / Reality)",
     "children": [
       {
         "type": "row",
@@ -125,154 +160,100 @@ order: 10
 
 ## Корневые поля манифеста
 
-| Поле | Тип | Обязательное | Описание |
+| Поле | Тип | По умолчанию | Назначение |
 | :--- | :--- | :---: | :--- |
-| `slug` | `string` | **Да** | Уникальный системный идентификатор (регулярное выражение `^[a-z0-9_-]+$`). Например: `yookassa-payment`, `marzban-vless`. |
-| `id` | `string` | Нет | Алиас для обратной совместимости (рекомендуется указывать равным `slug`). |
-| `name` | `string` | **Да** | Человекочитаемое название модуля для отображения в списках и каталоге (до 128 символов). |
-| `category` | `string` | **Да** | Категория интеграции: `VPN & Proxies`, `Payments`, `Hosting & Cloud`, `Game Servers`, `Automation`. |
-| `author` | `string` | Нет | Автор или студия разработки интеграции. |
-| `version` | `string` | **Да** | Версия формата и манифеста (по умолчанию `"1.0"` или SemVer). |
-| `status` | `string` | Нет | Статус стабильности модуля: `stable` или `not-stable`. |
-| `description` | `string` | Нет | Описание возможностей, протоколов и API интеграции. |
-| `actions` | `array<string>` | **Да** | Список действий, поддерживаемых Lua-скриптом (например: `["create", "renew", "stop", "delete", "freeze"]`). |
-| `settings_form` | `array<FieldDefinition>` | Нет | Массив полей конфигурации провайдера в панели администратора. |
-| `client_order_form` | `array<FieldDefinition>` | Нет | Массив полей заказа, заполняемых покупателем при покупке услуги. |
-| `layout` | `SchemaNode` | Нет | Server-Driven UI разметка витрины оформления заказа. |
-| `view_layout` | `SchemaNode` | Нет | Server-Driven UI карточка детального просмотра выданной услуги в кабинете клиента. |
-| `view_trigger_label` | `string` | Нет | Текст кнопки вызова модального окна просмотра услуги (например, `"Инструкция и QR-код"`). |
-| `hide_key` | `boolean` | Нет | Если `true`, скрывает стандартный блок ключа в карточке услуги, оставляя только Server-Driven UI представление. |
-| `prefill` | `PrefillConfig` | Нет | Заготовки метаданных (имя услуги, иконка, скоупы) для быстрого создания в SaviorBill. |
-| `media_download` | `array<MediaDownloadItem>` | Нет | Список внешних медиа-ресурсов для фонового безопасного скачивания через mediaworker. |
+| `version` | `string` | `"1.0"` | Версия формата манифеста. |
+| `name` | `string` | **обязательно** | Название интеграции (1–128 символов). |
+| `slug` | `string` | **обязательно** | Уникальный системный идентификатор (`^[a-z0-9_-]+$`, до 64 символов). |
+| `description` | `string` | `null` | Описание модуля (до 2048 символов). |
+| `author` | `string` | `null` | Автор или студия (до 128 символов). |
+| `prefill` | `PrefillConfig` | `null` | Заготовки метаданных для быстрого создания услуги/провайдера. |
+| `media_download` | `array<MediaDownloadItem>` | `[]` | Внешние медиа для фонового безопасного скачивания через mediaworker. |
+| `settings_form` | `array<FieldDefinition>` | `[]` | Поля формы настроек провайдера/шаблона в Admin UI. |
+| `client_order_form` | `array<FieldDefinition>` | `[]` | Поля формы заказа покупателя в витрине. |
+| `layout` | `SchemaNode` | `null` | Server-Driven UI макет для формы заказа/витрины. |
+| `view_layout` | `SchemaNode` | `null` | Server-Driven UI карточка выданной услуги в кабинете покупателя. |
+| `view_trigger_label` | `string` | `null` | Текст кнопки открытия модального просмотра услуги (до 128 символов). |
+| `hide_key` | `boolean` | `null` | Скрывает стандартный блок технического ключа в карточке услуги, если используется только `view_layout`. |
+| `custom_actions` | `array<CustomActionDef>` | `[]` | Декларативные кастомные действия услуги (`custom.<action>`). |
+| `id`, `category`, `status`, `verified`, `banner`, `actions`, `tags` | разные | — | Метаданные каталога/Hub (проходят через `extra="allow"`). `actions` объявляет поддерживаемые действия для выбора в админке. |
 
 ---
 
-## Спецификация полей `FieldDefinition`
+## Вспомогательные структуры
 
-Поля в `settings_form` и `client_order_form` описываются массивом объектов. 
-> [!NOTE]
-> Использование массива гарантирует строго фиксированный порядок полей при отрисовке в интерфейсе.
+### `PrefillConfig` (`prefill`)
 
-### Атрибуты поля
+| Поле | Тип | Ограничения | Назначение |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | до 256 | Рекомендуемое название услуги/провайдера. |
+| `icon_url` | `string` | до 1024 | URL иконки для загрузки. |
+| `description` | `string` | до 4096 | Шаблонное описание. |
+| `scopes` | `array<string>` | — | Необходимые скоупы прав. |
+
+### `MediaDownloadItem` (`media_download`)
+
+| Поле | Тип | Обязательность | Назначение |
+| :--- | :--- | :---: | :--- |
+| `url` | `string` | **Да** | URL внешнего медиа-ресурса (до 2048). |
+| `filename` | `string` | **Да** | Имя сохраняемого файла (до 256). |
+| `expected_mime` | `string` | Нет | Ожидаемый MIME-тип, например `image/svg+xml` (до 64). |
+
+---
+
+## Спецификация поля `FieldDefinition`
+
+Поля в `settings_form` и `client_order_form` описываются массивом объектов — порядок элементов сохраняется в интерфейсе.
 
 | Свойство | Тип | По умолчанию | Описание |
 | :--- | :--- | :---: | :--- |
-| `id` | `string` | **обязательно** | Ключ поля (`^[a-zA-Z0-9_.-]+$`). Значение передается в Lua: в `ctx.order.form.<id>` для заказов или в `ctx.service.settings[id]` для настроек. |
-| `type` | `FieldType` | `"text"` | Тип элемента управления (см. таблицу типов ниже). |
-| `label` | `string` | **обязательно** | Заголовок поля в форме. |
-| `placeholder` | `string` | `null` | Текст подсказки внутри пустого поля ввода. |
-| `description` | `string` | `null` | Пояснительный текст под полем. |
+| `id` | `string` | **обязательно** | Ключ поля (`^[a-zA-Z0-9_.-]+$`, 1–64). Попадает в `ctx.order.form.<id>` или `settings[id]`. |
+| `type` | `FieldType` | `"text"` | Тип контрола (см. таблицу ниже). |
+| `label` | `string` | **обязательно** | Заголовок поля (1–256). |
+| `placeholder` | `string` | `null` | Подсказка внутри поля (до 256). |
+| `description` | `string` | `null` | Пояснение под полем (до 1024). |
 | `required` | `boolean` | `false` | Обязательность заполнения. |
 | `default` | `any` | `null` | Значение по умолчанию. |
-| `min` / `max` / `step` | `number` | `null` | Ограничения для числовых полей (`number`, `range`). |
-| `regex` | `string` | `null` | Регулярное выражение для клиентской и серверной валидации. |
-| `regex_error` | `string` | `null` | Текст ошибки при несовпадении с `regex`. |
-| `options` | `array` | `null` | Список вариантов выбора для `type: "select"`. Обязателен при `type: "select"`. |
-| `depends_on` | `FieldCondition` | `null` | Условие динамической видимости поля в зависимости от других значений формы. |
+| `min` / `max` | `number` | `null` | Мин/макс для `number` и `range`; `min <= max`. |
+| `step` | `number` | `null` | Шаг (`> 0`); для `number`/`range` проверяется кратность относительно `min`. |
+| `regex` | `string` | `null` | Регулярное выражение для строковых полей (до 512). |
+| `regex_error` | `string` | `null` | Текст ошибки при несовпадении с `regex` (до 256). |
+| `min_length` | `integer` | `null` | Минимальная длина строки (`>= 0`). |
+| `max_length` | `integer` | `null` | Максимальная длина строки (`>= 1`). |
+| `options` | `array<FieldOption>` | `null` | Варианты выбора для `select`; **обязательны** при `type: "select"`. |
+| `depends_on` | `FieldCondition` | `null` | Условие видимости поля. |
 
----
+### `FieldOption` (`options`)
 
-## Поддерживаемые типы `type`
+| Поле | Тип | Обязательность | Описание |
+| :--- | :--- | :---: | :--- |
+| `value` | `string` | **Да** | Уникальное значение опции (1–128). |
+| `label` | `string` | **Да** | Отображаемый текст (1–256). |
+| `price_delta` | `decimal` | Нет (0) | Дельта стоимости для опции. |
 
-### 1. Текстовое поле (`text`)
-Однострочное поле ввода.
-```json
-{
-  "id": "hostname",
-  "type": "text",
-  "label": "Хост сервера",
-  "placeholder": "node1.vpn.internal",
-  "required": true,
-  "description": "IP-адрес или доменное имя ноды"
-}
-```
+### Поддерживаемые типы `FieldType`
 
-### 2. Секретный пароль или токен (`password`)
-Маскируемое поле ввода. Значение в базе данных SaviorBill надёжно шифруется.
-```json
-{
-  "id": "api_token",
-  "type": "password",
-  "label": "Секретный токен API",
-  "required": true
-}
-```
+| Тип | Контрол | Особенности |
+| :--- | :--- | :--- |
+| `text` | Однострочный ввод | Строка; поддерживает `min_length`, `max_length`, `regex`. |
+| `password` | Маскированный ввод | Секрет шифруется при хранении в SaviorBill. |
+| `number` | Числовой ввод | `min`, `max`, `step`; в `client_order_form` валидируется как Decimal. |
+| `range` | Слайдер | Числовой диапазон; в витрине может отображаться как числовое поле с шагом. |
+| `select` | Выпадающий список | Обязателен непустой `options`. |
+| `toggle` | Переключатель | Булево значение (`true`/`false`). |
+| `checkbox` | Чекбокс | Булево значение; в форме заказа витрины рендерится переключателем. |
+| `datetime` | Дата и время | Строка ISO 8601 (не короче 10 символов). |
+| `textarea` | Многострочный текст | SSH-ключи, конфиги, сертификаты; поддерживает `min_length`/`max_length`/`regex`. |
 
-### 3. Числовое значение (`number`)
-Ввод целых или дробных чисел с возможностью ограничения диапазона:
-```json
-{
-  "id": "port",
-  "type": "number",
-  "label": "Порт подключения",
-  "default": 443,
-  "min": 1,
-  "max": 65535,
-  "required": true
-}
-```
+### Реактивные условия `depends_on` (`FieldCondition`)
 
-### 4. Ползунок диапазона (`range`)
-Слайдер для удобного выбора числа:
-```json
-{
-  "id": "cpu_cores",
-  "type": "range",
-  "label": "Количество ядер vCPU",
-  "default": 2,
-  "min": 1,
-  "max": 16,
-  "step": 1
-}
-```
-
-### 5. Выпадающий список (`select`)
-Выбор значения из списка вариантов. Каждый элемент `options` содержит `value` и `label` (и опционально `price_delta`):
-```json
-{
-  "id": "location",
-  "type": "select",
-  "label": "Локация сервера",
-  "default": "nl",
-  "options": [
-    { "value": "nl", "label": "Амстердам (Нидерланды)" },
-    { "value": "de", "label": "Франкфурт (Германия)" },
-    { "value": "fi", "label": "Хельсинки (Финляндия)", "price_delta": "50.00" }
-  ]
-}
-```
-
-### 6. Переключатель (`toggle`)
-Логический переключатель (булево значение `true` / `false`):
-```json
-{
-  "id": "send_receipt",
-  "type": "toggle",
-  "label": "Формировать чек по 54-ФЗ",
-  "default": false,
-  "description": "Включите, если подключена онлайн-касса"
-}
-```
-
-### 7. Многострочный текст (`textarea`)
-Поле для ввода больших объемов текста, SSH-ключей, конфигов или сертификатов:
-```json
-{
-  "id": "public_key",
-  "type": "textarea",
-  "label": "Публичный SSH-ключ",
-  "placeholder": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5..."
-}
-```
-
-### 8. Дата и время (`datetime`)
-Поле выбора даты и времени для планирования или расписаний.
-
----
-
-## Реактивные условия видимости (`depends_on`)
-
-Поля могут динамически отображаться или скрываться в зависимости от значений других полей формы:
+| Поле | Тип | Описание |
+| :--- | :--- | :--- |
+| `field` | `string` | `id` родительского поля (1–128). |
+| `equals` | `any` | Значение должно строго совпадать (bool/строка `"true"`/`"false"` нормализуются). |
+| `not_equals` | `any` | Значение не должно совпадать. |
+| `in` | `array<any>` | Значение должно входить в список (внутренний алиас `in_values`). |
+| `not_in` | `array<any>` | Значение не должно входить в список (алиас `not_in_values`). |
 
 ```json
 {
@@ -281,113 +262,133 @@ order: 10
   "label": "Ставка НДС",
   "default": "1",
   "options": [
-    { "value": "1", "label": "1 — Без НДС" },
-    { "value": "4", "label": "4 — НДС 20%" }
+    { "value": "1", "label": "Без НДС" },
+    { "value": "4", "label": "НДС 20%" }
   ],
-  "depends_on": {
-    "field": "send_receipt",
-    "equals": true
-  }
+  "depends_on": { "field": "send_receipt", "equals": true }
 }
 ```
 
-Поддерживаемые операторы условий `FieldCondition`:
-- `equals`: значение должно быть строго равно указанному;
-- `not_equals`: значение не должно быть равно указанному;
-- `in`: значение должно входить в переданный список;
-- `not_in`: значение не должно входить в список.
+Правила серверной валидации `client_order_form` (`src/services/manifest.py`):
+
+- неактивные поля (не прошедшие `depends_on`) пропускаются и не требуются;
+- пустое обязательное поле → ошибка `400 form_validation_failed` с указанием `field`;
+- пустое необязательное поле с `default` → подставляется `default`;
+- `text`/`password`/`textarea` обрезаются по краям, проверяются `min_length`, `max_length`, `regex`;
+- `number`/`range` парсятся как Decimal, проверяются `min`, `max`, кратность `step` от `min`;
+- `select` принимает только значения из `options`;
+- `toggle` понимает `true/false`, `"true"/"false"`, `"1"/"0"`, `"yes"/"no"`, `"on"/"off"`;
+- `datetime` проверяется на ISO-строку (длина ≥ 10).
 
 ---
 
-## Доступ к настройкам в Lua-скриптах
+## Кастомные действия (`custom_actions`)
 
-### Настройки провайдера и услуги
-В SaviorBill действует двухуровневая модель настроек:
-1. **Настройки шаблона скрипта (`ctx.lua.settings`):** глобальные параметры (например, адрес панели Marzban или секретный ключ API эквайринга).
-2. **Настройки конкретной услуги (`ctx.service.settings`):** параметры конкретной позиции тарифа (например, лимит трафика или предустановленная скорость).
+Каждый элемент — `CustomActionDef`:
 
-Для удобного объединения в скрипте:
+| Поле | Тип | По умолчанию | Описание |
+| :--- | :--- | :---: | :--- |
+| `key` | `string` | **обязательно** | Идентификатор вида `custom.<action>`, шаблон `^custom\.[a-z][a-z0-9_]{1,31}$`, длина 8–38. |
+| `label` | `string` | **обязательно** | Название кнопки/пункта меню (до 128). |
+| `variant` | `string` | `"default"` | Стиль: `default`, `primary` или `danger`. |
+| `allowed_statuses` | `array<string>` | `["active"]` | Статусы услуги, в которых действие доступно. |
+| `confirm_text` | `string` | `null` | Текст подтверждения перед выполнением (до 512). |
+| `verify` | `string` | `"none"` | Step-up проверка: `none`, `2fa`, `email`, `2fa_or_email`. |
+
+- Дубликаты `key` отклоняются при сохранении настроек услуги.
+- Покупатель запускает действие через `POST /api/v1/user/services/{id}/action` с `action: "custom.<action>"` (ответ `202 Accepted` + `Operation`).
+- Для `verify: "email"` / `"2fa_or_email"` доступен запрос кода: `POST /api/v1/user/services/{id}/action/challenge`.
+- В Lua-скрипт приходит `ctx.action = "custom.<action>"`; в SDUI-разметке кнопку можно отрисовать узлом `action_button` с `action_key`.
+
+---
+
+## Доступ к настройкам в Lua
+
+Действует двухуровневая модель:
+
+1. **Настройки шаблона (`ctx.lua.settings`)** — общие для всех услуг/провайдеров, использующих скрипт (например, учётные данные панели Marzban или ключи эквайринга в `ctx.payment.provider_data.secrets`).
+2. **Настройки конкретной услуги (`ctx.service.settings`)** — параметры позиции каталога; имеют приоритет над настройками шаблона для одинаковых ключей.
+
 ```lua
 local function get_settings(ctx)
   local out = {}
-  local tpl = (ctx.lua or {}).settings or {}
-  for k, v in pairs(tpl) do out[k] = v end
-  local svc = (ctx.service or {}).settings or {}
-  for k, v in pairs(svc) do out[k] = v end
+  for k, v in pairs((ctx.lua or {}).settings or {}) do out[k] = v end
+  for k, v in pairs((ctx.service or {}).settings or {}) do out[k] = v end
   return out
 end
 ```
 
-### Пользовательские поля заказа (`client_order_form`)
-Значения полей, заполненных покупателем в форме заказа, передаются в таблицу `ctx.order.form`:
+Значения `client_order_form` приходят в `ctx.order.form.<id>`:
+
 ```lua
 function M.handle(ctx)
   if ctx.action == "create" then
-    local client_os = ctx.order.form.os_type or "ubuntu-24.04"
-    local ssh_key = ctx.order.form.ssh_public_key
+    local device = ctx.order.form.device_type or "phone"
+    local model = ctx.order.form.router_model
     -- ...
   end
 end
 ```
 
+> [!IMPORTANT]
+> Обязательные настройки проверяйте явно (`assert`/`error`), не скрывайте их через `or default`: отсутствие обязательного ключа должно приводить к ошибке, а не к тихой работе с неверной конфигурацией.
+
 ---
 
-## Server-Driven UI в личном кабинете (`view_layout`)
+## Server-Driven UI: `view_layout` и `layout`
 
-Для отображения инструкций, выданных данных и интерактивных элементов используется секция `view_layout` и свойство `view_trigger_label`.
-
-Манифест объявляет дерево `SchemaNode` непосредственно в корне манифеста:
+- **`layout`** — макет формы заказа/витрины (если `client_order_form` недостаточно).
+- **`view_layout`** — карточка выданной услуги в личном кабинете покупателя; открывается по кнопке `view_trigger_label`.
+- **Интерполяция** — строки вида `{{public.subscription_url}}` подставляются из `public`-данных услуги. Также доступны `public_data`, `order_config`, `key`, `instruction_md`, `id`, `status`, `expires_at`, `service.*`, `order.*`.
+- **`hide_key: true`** — скрывает стандартный блок технического ключа, если всё отображение реализовано через `view_layout`.
+- **`props`** — для совместимости свойства компонентов (`value`, `label`, `size`, `logo`, `plateRadius`, `qrStyle`) можно задавать как напрямую в узле, так и внутри `props`; клиент объединяет оба варианта (прямые поля имеют приоритет).
+- Полный перечень компонентов и параметров — в [Компоненты Server-Driven UI (sbuiSDK)](/docs/sbuisdk-components).
 
 ```json
 {
-  "view_trigger_label": "Инструкция и QR-код",
+  "view_trigger_label": "Доступ к подписке",
+  "hide_key": true,
   "view_layout": {
     "type": "card",
     "variant": "elevated",
-    "content": "Данные для подключения",
+    "header": "Подключение VLESS",
     "children": [
       {
         "type": "qr",
-        "props": {
-          "value": "{{public.subscription_url}}",
-          "size": 140,
-          "plateRadius": 16,
-          "qrStyle": "liquid",
-          "logo": "UNVIDark"
-        }
+        "value": "{{public.subscription_url}}",
+        "size": 160,
+        "qrStyle": "liquid",
+        "logo": "UNVIDark"
       },
       {
         "type": "copy_field",
-        "props": {
-          "value": "{{public.subscription_url}}",
-          "label": "Скопировать ссылку подписки"
-        }
+        "label": "Ссылка на подписку",
+        "value": "{{public.subscription_url}}"
       }
     ]
   }
 }
 ```
 
-### Ключевые возможности:
-- **Интерполяция `{{public.field_name}}`:** ядро автоматически подставляет в свойства компонентов значения из публичной таблицы `public`, которую вернул скрипт при создании услуги (`return { success = true, public = { subscription_url = "..." } }`).
-- **Скрытие сырого ключа (`hide_key: true`):** если услуга оформлена через кастомный `view_layout`, отображение стандартного блока технического ключа можно отключить.
-- Полный справочник по доступным компонентам (`row`, `column`, `grid`, `qr`, `copy_field`, `badge` и др.) доступен в документе [Компоненты Server-Driven UI (sbuiSDK)](/ru/docs/sbuisdk-components).
-
 ---
 
 ## Правила упаковки интеграции
 
-Для публикации интеграции в каталоге Hub или импорта архивом в панель управления файлы упаковываются в `.zip` архив со следующей структурой:
+Для публикации в Hub или импорта архивом в панель управления файлы упаковываются в `.zip`-архив:
 
-```
+```text
 marzban-vless.zip
 ├── manifest.json      # Обязательный манифест
-├── service.lua        # Исполняемый Lua-скрипт (или payment.lua / auth.lua)
+├── service.lua        # Исполняемый Lua-модуль (или payment.lua / auth.lua / ...)
 └── README.md          # Описание интеграции
 ```
 
-Файлы архива должны располагаться строго в корне, без вложенной папки верхнего уровня.
+- Файлы должны лежать **в корне архива**, без вложенной папки верхнего уровня.
+- Имя Lua-файла может быть любым, если скрипт зарегистрирован в SaviorBill; в Hub-архиве используйте понятное имя (`service.lua`, `payment.lua`, `auth.lua`).
+- Lua-модуль обязан возвращать таблицу с функцией `handle(ctx)` (см. [Контракты Lua-скриптов](/docs/lua-contracts)).
+- `manifest.json` должен быть валидным JSON без комментариев и висячих запятых.
+- Для проекта в Hub можно добавить баннер и метаданные (`banner`, `verified`, `category`, `actions`).
 
-Пример готового упакованного модуля из каталога Hub:
+Пример упакованного модуля из каталога Hub:
 
-<div data-hub-card="marzban-vless" data-lang="ru"></div>
+<div data-hub-card="marzban-vless-beta" data-lang="ru"></div>

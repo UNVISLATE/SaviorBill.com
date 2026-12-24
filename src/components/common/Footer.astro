@@ -45,6 +45,7 @@ const year = new Date().getFullYear();
         </p>
         <ul class="space-y-2 text-[oklch(0.7_0_0)] footer-links">
           <li><a href={getLocalePath('/docs/quickstart', lang)} class="hover:text-[#009080] transition-colors">{lang === 'ru' ? 'Быстрый старт' : 'Quickstart'}</a></li>
+          <li><a href={getLocalePath('/docs/env', lang)} class="hover:text-[#009080] transition-colors">{lang === 'ru' ? 'Переменные окружения' : 'Environment variables'}</a></li>
           <li><a href={getLocalePath('/docs/lua-contracts', lang)} class="hover:text-[#009080] transition-colors">{lang === 'ru' ? 'Контракты Lua-скриптов' : 'Lua Contracts'}</a></li>
           <li><a href={getLocalePath('/hub', lang)} class="hover:text-[#009080] transition-colors">{t('nav.hub')}</a></li>
           <li><a href={getLocalePath('/blog', lang)} class="hover:text-[#009080] transition-colors">{t('nav.blog')}</a></li>

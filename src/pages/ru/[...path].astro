@@ -9,6 +9,7 @@ export async function getStaticPaths() {
     { params: { path: undefined } },
     { params: { path: 'blog' } },
     { params: { path: 'hub' } },
+    { params: { path: 'docs' } },
     { params: { path: 'legal/license' } },
   ];
 
@@ -26,7 +27,9 @@ export async function getStaticPaths() {
   for (const doc of allDocs) {
     if (doc.id.startsWith('ru/')) {
       const slug = doc.id.replace('ru/', '').replace(/\.(md|mdx)$/, '');
-      paths.push({ params: { path: `docs/${slug}` } });
+      if (slug !== 'index') {
+        paths.push({ params: { path: `docs/${slug}` } });
+      }
     }
   }
 

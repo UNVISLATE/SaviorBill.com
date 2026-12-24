@@ -1,29 +1,42 @@
 ---
 title: 'Компоненты Server-Driven UI (sbuiSDK)'
-description: 'Полный справочник компонентов декларативного рендеринга sbuiSDK: лейаут, типографика, контролы форм, векторный Liquid QR, DatePicker и модальные диалоги.'
+description: 'Справочник компонентов Server-Driven UI: layout-примитивы, типографика, QR, поля копирования, markdown, datepicker, формы, кнопки, диалоги, интерполяция и кастомные действия.'
 section: 'sbuisdk'
 order: 40
 ---
 
-## Что такое Server-Driven UI в SaviorBill?
+## Что такое Server-Driven UI в SaviorBill
 
-В традиционных биллингах изменение полей заказа, добавление калькуляторов ресурсов или интеграция нового типа услуги требует пересборки и деплоя клиентского фронтенда.
+**Server-Driven UI (sbuiSDK)** позволяет описывать интерфейс витрины и карточки выданной услуги декларативным JSON-манифестом, без сборки и деплоя клиентского фронтенда.
 
-**Server-Driven UI (sbuiSDK)** в корне меняет этот подход:
-1. **Декларативное описание:** услуга или плагин выдачи возвращает готовое дерево компонентов интерфейса в виде валидного JSON-манифеста;
-2. **Нулевой фронтенд-код:** клиентский личный кабинет (`SBPersonalAccountClient`) мгновенно компилирует JSON в нативные React-компоненты;
-3. **Унифицированная палитра:** компоненты автоматически адаптируются под тему платформы (Stealth Dark `#09090b` с фирменным бирюзовым акцентом `#009080`).
+- `manifest.layout` — макет формы заказа/экрана оформления (дополняет `client_order_form`);
+- `manifest.view_layout` — карточка выданной услуги в личном кабинете (`SBPersonalAccountClient`); открывается по кнопке `view_trigger_label`;
+- клиент компилирует узлы в нативные React-компоненты и автоматически подставляет данные услуги через интерполяцию `{{...}}`.
+
+Публичные ответы каталога отдают клиентскую часть манифеста в поле `service.manifest`. В `public_data` услуги также можно вернуть `view_layout` / `view_trigger_label` / `hide_key` — они имеют приоритет над манифестом каталога (поддерживаются и legacy-алиасы `view_manifest`, `view_form`, `service_view`).
 
 ![Интерактивная витрина карточек sbuiSDK](/images/docs/sbuisdk-showcase.png)
 
 ---
 
-## 1. Компоненты разметки (Layout Primitives)
+## Общие свойства узлов
 
-Служат строительными блоками для построения структуры экранов, адаптивных сеток и карточек.
+Каждый узел — JSON-объект с полем `"type"`. Дополнительно поддерживаются:
 
-### `row` (Горизонтальный контейнер)
-Строит горизонтальный flex-контейнер с выравниванием элементов.
+| Свойство | Тип | Описание |
+| :--- | :--- | :--- |
+| `id` | `string` | Идентификатор узла (для React-ключей и отладки). |
+| `className` | `string` | Дополнительный CSS-класс. |
+| `style` | `object` | Inline CSS-стили. |
+| `depends_on` | `object` | Условие видимости: `{ "field": "id_поля", "equals": ..., "not_equals": ..., "in": [...] }`. Сравнение значений строковое (`String(...)`). Неактивный узел не рендерится. |
+| `props` | `object` | Для `qr`/`copy_field`/`key`/`secret` допустим fallback-объект свойств (`value`, `label`, `size`, `logo`, `plateRadius`, `qrStyle`, `secret`); прямые поля узла имеют приоритет. |
+
+---
+
+## 1. Layout-примитивы
+
+### `row` — горизонтальный контейнер
+
 ```json
 {
   "type": "row",
@@ -34,23 +47,28 @@ order: 40
   "children": [ ... ]
 }
 ```
-- **`gap`** (`number | string`): расстояние между дочерними элементами в пикселях.
-- **`align`**: `"start" | "center" | "end" | "stretch"`.
-- **`justify`**: `"start" | "center" | "end" | "between" | "around"`.
 
-### `column` (Вертикальный контейнер)
-Вертикальный flex-стек.
+- `gap` — число (px) или CSS-значение;
+- `align`: `start | center | end | stretch`;
+- `justify`: `start | center | end | between | around`;
+- `wrap`: `boolean`.
+
+### `column` — вертикальный стек
+
 ```json
 {
   "type": "column",
   "gap": 12,
   "align": "stretch",
+  "justify": "start",
   "children": [ ... ]
 }
 ```
 
-### `card` (Карточка-панель)
-Базовая панель с закруглёнными углами, фоном и рамкой.
+- `align`: `start | center | end | stretch`; `justify`: `start | center | end | between`.
+
+### `card` — карточка-панель
+
 ```json
 {
   "type": "card",
@@ -60,29 +78,35 @@ order: 40
   "children": [ ... ]
 }
 ```
-- **`variant`**: `"default" | "elevated" | "outline" | "ghost"`.
 
-### `grid` (Адаптивная сетка)
-CSS Grid контейнер.
+- `variant`: `default | elevated | outline | ghost`;
+- `header`: заголовок карточки; `padding`: отступ (число px или CSS-значение).
+
+### `grid` — сетка
+
 ```json
 {
   "type": "grid",
-  "columns": "repeat(auto-fit, minmax(280px, 1fr))",
+  "columns": "repeat(auto-fit, minmax(240px, 1fr))",
   "gap": 16,
   "children": [ ... ]
 }
 ```
 
+- `columns` — число колонок (`2`) или CSS `grid-template-columns` (по умолчанию 2 колонки);
+- `gap` — число px или CSS-значение.
+
 ### `divider` и `space`
-- **`divider`**: разделительная линия (`"orientation": "horizontal" | "vertical"`).
-- **`space`**: пустой интервал (`"size": 24`).
+
+- `divider`: `{ "type": "divider", "orientation": "horizontal" | "vertical" }`;
+- `space`: `{ "type": "space", "size": 24 }` — пустой отступ (число px или CSS-значение).
 
 ---
 
-## 2. Типографика и статусы (Typography & Badges)
+## 2. Типографика и статусы
 
 ### `text`
-Отображает текстовые блоки различных стилей и иерархии.
+
 ```json
 {
   "type": "text",
@@ -93,10 +117,12 @@ CSS Grid контейнер.
   "align": "left"
 }
 ```
-- **`variant`**: `"h1" | "h2" | "h3" | "h4" | "body" | "caption" | "code" | "muted"`.
+
+- `variant`: `h1 | h2 | h3 | h4 | body | caption | code | muted`;
+- `align`: `left | center | right`; `bold`: `boolean`; `color`: CSS-цвет.
 
 ### `badge`
-Компактный индикатор статуса услуги или тарифа.
+
 ```json
 {
   "type": "badge",
@@ -105,10 +131,12 @@ CSS Grid контейнер.
   "size": "sm"
 }
 ```
-- **`variant`**: `"primary" | "success" | "warning" | "danger" | "neutral"`.
+
+- `variant`: `primary | success | warning | danger | neutral`;
+- `size`: `sm | md`.
 
 ### `alert`
-Информационный баннер или предупреждение.
+
 ```json
 {
   "type": "alert",
@@ -118,33 +146,36 @@ CSS Grid контейнер.
 }
 ```
 
+- `variant`: `info | warning | error | success`; отображается `content` (если пусто — `title`).
+
 ---
 
-## 3. Специализированные виджеты (Specialized Widgets)
+## 3. Специализированные виджеты
 
-### `qr` (Векторный Liquid QR-код)
-Собственный высококачественный генератор векторных QR-кодов с поддержкой закругления углов, плавных капель (Liquid) и центрального брендированного логотипа.
+### `qr` — векторный QR-код
 
 ```json
 {
   "type": "qr",
-  "value": "vless://e83a91b4-42b7-4a0b-8d59-3a3f5a5c7c2e@node.saviorvpn.net:443?...",
-  "size": 140,
+  "value": "{{public.subscription_url}}",
+  "size": 180,
   "plateRadius": 18,
   "qrStyle": "liquid",
   "logo": "UNVIDark",
-  "logoSize": 32,
+  "logoSize": 36,
   "errorCorrection": "M",
   "color": "#ffffff",
   "backgroundColor": "#09090b"
 }
 ```
-- **`qrStyle`**: `"liquid"` (плавные округлые капли), `"rounded"` (закруглённые точки) или `"classic"` (квадратные пиксели);
-- **`logo`**: встроенные пресеты `"UNVI"`, `"UNVIDark"`, `"UNVILight"` либо произвольный URL SVG-изображения;
-- **`plateRadius`**: радиус скругления подложки QR-кода.
 
-### `copy_field` (Поле с кнопкой копирования и скрытием секрета)
-Специализированный виджет для вывода ключей доступа, ссылок на подписку, токенов и реквизитов. Включает одно нажатие для копирования в буфер обмена с мгновенной визуальной индикацией («Скопировано»), поддержку маскирования секретов точками и переключатель показа/скрытия значения (иконка глаза).
+- `value` — строка/URL или шаблон интерполяции (обязательно);
+- `size` — размер, px;
+- `qrStyle`: `liquid` (плавные капли), `rounded` (закруглённые модули) или `classic`;
+- `logo`: встроенные пресеты `UNVI`, `UNVIDark`, `UNVILight` или URL SVG;
+- `logoSize`, `plateRadius`, `errorCorrection` (`L | M | Q | H`), `color`, `backgroundColor`.
+
+### `copy_field` / `key` / `secret` — поле с копированием
 
 ```json
 {
@@ -154,113 +185,73 @@ CSS Grid контейнер.
   "secret": false
 }
 ```
-- **`label`** (`string`, опционально): текстовый заголовок над полем;
-- **`value`** (`string`, обязательно): копируемое значение или строковый шаблон интерполяции контекста (например, `{{public.subscription_url}}` или `{{public.key}}`);
-- **`secret`** (`boolean`, по умолчанию `false`): если `true` (или при использовании синонима `"type": "secret"`), маскирует значение точками и отображает кнопку показа/скрытия;
-- **`placeholder`** (`string`, опционально): текст-заполнитель на случай, если данные ещё не сформированы.
 
-### `datepicker` (Выбор даты и времени)
-Мощный компонент календаря с поддержкой единичных дат, диапазонов, выбора времени и быстрых пресетов.
+- `value` (или `content`) — копируемое значение/шаблон;
+- `label` — подпись над полем;
+- `secret: true` — маскирует значение и показывает кнопку «показать/скрыть»;
+- алиасы: `key` (как `copy_field`) и `secret` (как `copy_field` с `secret: true`);
+- кнопка копирования показывает состояние «Скопировано».
+
+### `markdown` — markdown-блок
+
+```json
+{
+  "type": "markdown",
+  "content": "### Как подключиться\n1. Скопируйте ссылку\n2. Откройте приложение"
+}
+```
+
+Рендерится клиентским `MarkdownContent` (заголовки, списки, ссылки, код и т.п.).
+
+### `datepicker` — выбор даты/времени
 
 ```json
 {
   "type": "datepicker",
   "name": "booking_slot",
-  "label": "Время начала аренды порта",
+  "label": "Время начала аренды",
   "mode": "datetime",
   "minDate": "2026-11-20T00:00:00Z",
   "showPresets": true,
   "required": true
 }
 ```
-- **`mode`**: `"date" | "time" | "datetime" | "range"`.
 
-### `dialog` (Модальное диалоговое окно)
-Интерактивное всплывающее окно для подробных инструкций или подтверждения действий.
+- `name` — ключ значения в состоянии формы/контексте;
+- `mode`: `date | time | datetime | range`;
+- `minDate`, `maxDate`, `defaultValue`, `showPresets`, `help`.
+
+### `dialog` — модальное окно
+
+В личном кабинете `dialog` объявляет содержимое модального окна, а открывается кнопкой с действием `dialog_open`:
+
 ```json
-{
-  "type": "dialog",
-  "dialogId": "vless-instruction",
-  "title": "Инструкция по настройке VLESS в v2rayN / Happ",
-  "trigger": {
+[
+  {
     "type": "button",
     "label": "Открыть инструкцию",
-    "variant": "outline"
+    "variant": "outline",
+    "action": "dialog_open",
+    "dialogId": "vless-instruction"
   },
-  "children": [
-    {
-      "type": "text",
-      "content": "1. Скопируйте ключ или отсканируйте QR-код сканером приложения."
-    }
-  ]
-}
-```
-
----
-
-## 4. Элементы ввода форм (Form Controls)
-
-Используются в формах заказа витрины для сбора параметров от клиента перед проведением оплаты.
-
-### `input` и `password`
-```json
-{
-  "type": "input",
-  "name": "steam_login",
-  "label": "Логин аккаунта Steam",
-  "placeholder": "player_login",
-  "required": true,
-  "validation": {
-    "min_length": 3,
-    "max_length": 32,
-    "regex": "^[a-zA-Z0-9_]+$",
-    "regex_error": "Логин может содержать только латиницу, цифры и знак подчёркивания"
+  {
+    "type": "dialog",
+    "dialogId": "vless-instruction",
+    "title": "Инструкция по настройке VLESS",
+    "children": [
+      { "type": "text", "content": "1. Скопируйте ключ или отсканируйте QR-код." }
+    ]
   }
-}
+]
 ```
 
-### `number`
-Поле для ввода сумм или ползунок калькулятора.
-```json
-{
-  "type": "number",
-  "name": "amount_rub",
-  "label": "Сумма пополнения (₽)",
-  "min": 100,
-  "max": 50000,
-  "step": 50,
-  "defaultValue": 1000,
-  "required": true
-}
-```
+- `dialogId` — идентификатор, связывающий кнопку и окно;
+- `title`, `description`, `children`, опционально `actions` (кнопки футера).
 
-### `select`
-Выпадающий список опций.
-```json
-{
-  "type": "select",
-  "name": "server_location",
-  "label": "Локация сервера",
-  "default": "nl-ams",
-  "options": [
-    { "value": "nl-ams", "label": "Нидерланды (Амстердам)" },
-    { "value": "de-fra", "label": "Германия (Франкфурт)" },
-    { "value": "fi-hel", "label": "Финляндия (Хельсинки)" }
-  ]
-}
-```
+### `button` и `action_button`
 
-### `toggle`
-```json
-{
-  "type": "toggle",
-  "name": "auto_renew",
-  "label": "Автоматически продлевать с баланса",
-  "default": true
-}
-```
+`button` — универсальная кнопка; `action_button` — кнопка кастомного действия услуги (`custom_actions`).
 
-### `button`
 ```json
 {
   "type": "button",
@@ -270,13 +261,125 @@ CSS Grid контейнер.
 }
 ```
 
+- `variant`: `primary | secondary | danger | ghost | outline`;
+- `action` для `button`: `submit`, `reset`, `link` (открывает `url`), `dialog_open` (открывает `dialog` с указанным `dialogId`), `instruction` / `markdown` (открывает инструкцию услуги), `copy` (копирует `copy_value` / `value`);
+- безопасные схемы для `link`: `http://`, `https://`, `v2raytun://`, `happ://`, `hiddify://`, `streisand://`; остальные отклоняются.
+
+```json
+{
+  "type": "action_button",
+  "action_key": "custom.reset_traffic",
+  "label": "Сбросить трафик",
+  "variant": "danger",
+  "disabled": false
+}
+```
+
+- `action_key` обязан соответствовать шаблону `^custom\.[a-z][a-z0-9_]{1,31}$` и существовать в `custom_actions` услуги;
+- `variant`: `default | primary | danger`.
+
 ---
 
-## 5. Условная реактивность (`depends_on`)
+## 4. Элементы форм
 
-Любой компонент `sbuiSDK` может динамически показываться или скрываться в зависимости от значений других полей формы.
+Используются в `manifest.layout` и в `client_order_form` (поля `client_order_form` витрина сама преобразует в соответствующие контролы).
 
-Пример: показывать поле ввода токена Telegram только тогда, когда выбран способ доставки `"telegram"`:
+### `input` и `password`
+
+```json
+{
+  "type": "input",
+  "name": "steam_login",
+  "label": "Логин аккаунта Steam",
+  "placeholder": "player_login",
+  "required": true,
+  "help": "Только латиница, цифры и _",
+  "validation": {
+    "min_length": 3,
+    "max_length": 32,
+    "regex": "^[a-zA-Z0-9_]+$",
+    "regex_error": "Недопустимые символы"
+  }
+}
+```
+
+- `name` — ключ поля (обязателен для форм);
+- `type`: `input` или `password`; `label`, `placeholder`, `defaultValue`, `help`, `required`, `validation`.
+
+### `number`
+
+```json
+{
+  "type": "number",
+  "name": "amount_rub",
+  "label": "Сумма пополнения (₽)",
+  "min": 100,
+  "max": 50000,
+  "step": 50,
+  "defaultValue": 1000,
+  "placeholder": "1000",
+  "help": "Кратна 50 ₽",
+  "required": true
+}
+```
+
+### `select`
+
+```json
+{
+  "type": "select",
+  "name": "server_location",
+  "label": "Локация сервера",
+  "default": "nl-ams",
+  "options": [
+    { "value": "nl-ams", "label": "Нидерланды (Амстердам)" },
+    { "value": "de-fra", "label": "Германия (Франкфурт)" }
+  ]
+}
+```
+
+- `options`: `[{ "value", "label", "description?" }]`; `default`, `placeholder`, `help`.
+
+### `toggle`
+
+```json
+{
+  "type": "toggle",
+  "name": "auto_renew",
+  "label": "Автопродление с баланса",
+  "default": true,
+  "help": "Продлевать автоматически"
+}
+```
+
+> [!NOTE]
+> Тип поля `checkbox` доступен в `client_order_form` (в витрине отображается переключателем). В узлах `layout`/`view_layout` используйте `toggle`.
+
+---
+
+## 5. Интерполяция данных
+
+Строки в ключах `content`, `value`, `url`, `label`, `header`, `footer`, `logo`, `copy_value`, `placeholder`, `title`, `description` (включая вложенный `props`) поддерживают шаблоны `{{путь.к.значению}}`.
+
+Доступный контекст в карточке выданной услуги:
+
+| Ключ | Значение |
+| :--- | :--- |
+| `{{public.<field>}}` | Поля из `public_data` услуги (а также без префикса: `{{<field>}}`). |
+| `{{public_data.<field>}}` | То же, что `public`. |
+| `{{order_config.<field>}}` | Снимок `order_config` услуги. |
+| `{{key}}` | Извлечённый ключ доставки (`extractedKey`) или `public.key`. |
+| `{{instruction_md}}` | Текст инструкции услуги. |
+| `{{id}}`, `{{status}}`, `{{expires_at}}` | ID услуги, статус, отформатированная дата окончания. |
+| `{{service.id}}`, `{{service.name}}` | Эталонная услуга каталога. |
+| `{{order.id}}`, `{{order.status}}`, `{{order.created_at}}`, `{{order.expires_at}}` | Данные заказа/выданной услуги. |
+
+- Если путь не найден или значение `null`, подставляется пустая строка; объекты сериализуются в JSON.
+- `view_trigger_label` задаёт текст кнопки открытия карточки; `hide_key: true` скрывает стандартный блок ключа.
+
+---
+
+## 6. Условная реактивность (`depends_on`)
 
 ```json
 {
@@ -291,59 +394,76 @@ CSS Grid контейнер.
 }
 ```
 
-Также поддерживается проверка по списку вариантов:
-```json
-"depends_on": {
-  "field": "protocol",
-  "in": ["vless", "trojan"]
-}
-```
+Поддерживаются `equals`, `not_equals` и `in` (массив значений). Сравнение строковое, поэтому `true` и `"true"` считаются равными.
 
 ---
 
-## Практический пример: Карточка выданного VLESS-ключа
-
-Вот как скрипт `service.lua` возвращает манифест Server-Driven UI в поле `public` для рендеринга карточки в личном кабинете покупателя:
+## Практический пример: карточка выданного VLESS-ключа
 
 ```json
 {
-  "version": "1.0",
-  "layout": {
-    "type": "card",
-    "variant": "elevated",
-    "header": "Подключение VLESS (Xray / Reality)",
-    "children": [
-      {
-        "type": "row",
-        "justify": "between",
-        "align": "center",
-        "children": [
-          { "type": "text", "variant": "caption", "color": "#a1a1aa", "content": "Frankfurt 🇩🇪 • Порт 443" },
-          { "type": "badge", "variant": "success", "content": "Активен" }
-        ]
-      },
-      {
-        "type": "column",
-        "gap": 16,
-        "align": "center",
-        "children": [
-          {
-            "type": "qr",
-            "value": "vless://e83a91b4-42b7-4a0b-8d59-3a3f5a5c7c2e@de.saviorvpn.net:443?security=reality&fp=chrome#SaviorVPN-DE",
-            "size": 180,
-            "plateRadius": 18,
-            "qrStyle": "liquid",
-            "logo": "UNVIDark"
-          },
-          {
-            "type": "copy_field",
-            "label": "Ссылка на подписку",
-            "value": "{{public.subscription_url}}"
-          }
-        ]
-      }
-    ]
-  }
+  "type": "card",
+  "variant": "elevated",
+  "header": "Подключение VLESS (Xray / Reality)",
+  "children": [
+    {
+      "type": "row",
+      "justify": "between",
+      "align": "center",
+      "children": [
+        { "type": "text", "variant": "caption", "content": "Frankfurt • Порт 443" },
+        { "type": "badge", "variant": "success", "content": "Активен" }
+      ]
+    },
+    {
+      "type": "column",
+      "gap": 16,
+      "align": "center",
+      "children": [
+        {
+          "type": "qr",
+          "value": "{{public.subscription_url}}",
+          "size": 180,
+          "plateRadius": 18,
+          "qrStyle": "liquid",
+          "logo": "UNVIDark"
+        },
+        {
+          "type": "copy_field",
+          "label": "Ссылка на подписку",
+          "value": "{{public.subscription_url}}"
+        },
+        {
+          "type": "row",
+          "gap": 8,
+          "justify": "center",
+          "children": [
+            {
+              "type": "button",
+              "label": "Открыть в Happ",
+              "variant": "primary",
+              "action": "link",
+              "url": "{{public.subscription_url}}"
+            },
+            {
+              "type": "button",
+              "label": "Инструкция",
+              "variant": "outline",
+              "action": "dialog_open",
+              "dialogId": "vless-help"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "dialog",
+      "dialogId": "vless-help",
+      "title": "Как подключиться",
+      "children": [
+        { "type": "markdown", "content": "1. Скопируйте ссылку или отсканируйте QR.\n2. Импортируйте профиль в приложение." }
+      ]
+    }
+  ]
 }
 ```
-Клиентский интерфейс рендерит этот JSON без единой строчки дополнительного кода.

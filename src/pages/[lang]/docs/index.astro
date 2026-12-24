@@ -1,11 +1,35 @@
 ---
-import DocsIndexView from '../../../views/DocsIndexView.astro';
+import { getCollection, render } from 'astro:content';
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import { DOCS_INDEX_SLUG, docSlugFromId, docsForLang, isDocOfLang } from '../../../utils/docs';
 
 export function getStaticPaths() {
   return [{ params: { lang: 'en' } }];
 }
 
 const { lang } = Astro.params as { lang: 'ru' | 'en' };
+
+const allDocs = await getCollection('docs');
+const docs = docsForLang(allDocs, lang);
+const indexDoc = allDocs.find(
+  (doc) => isDocOfLang(doc.id, lang) && docSlugFromId(doc.id) === DOCS_INDEX_SLUG
+);
+
+if (!indexDoc) {
+  throw new Error(`Missing docs index page: src/content/docs/${lang}/index.md`);
+}
+
+const { Content, headings } = await render(indexDoc);
 ---
 
-<DocsIndexView lang={lang} />
+<DocsLayout
+  title={indexDoc.data.title}
+  description={indexDoc.data.description}
+  lang={lang}
+  currentSlug={DOCS_INDEX_SLUG}
+  docs={docs}
+  headings={headings}
+  isIndex={true}
+>
+  <Content />
+</DocsLayout>

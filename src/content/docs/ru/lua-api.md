@@ -1,190 +1,235 @@
 ---
 title: 'Встроенные API и функции песочницы LuaWorker'
-description: 'Полный справочник глобальных библиотек в песочнице Lua 5.4: HTTP-клиент, криптография, кэш Valkey, JSON, сервисные вызовы ядра и логирование.'
+description: 'Справочник песочницы LuaWorker: HTTP-клиент, JSON, криптография, кэш Valkey, вызовы billing.*, логирование, лимиты и отличия test-run.'
 section: 'lua'
 order: 30
 ---
 
-## Окружение песочницы LuaWorker
+## Окружение песочницы
 
-Скрипты исполняются в изолированном контейнере **Lua 5.4** с кастомной защищенной песочницей `sbox`. Для обеспечения безопасности многопользовательской среды и защиты от зависаний глобальное пространство изолировано:
+Скрипты исполняются в изолированном процессе **LuaWorker** (Lua 5.4). Каждый запуск получает свежее окружение `_ENV`; глобальные переменные между задачами не сохраняются.
 
-- **Отключены небезопасные модули:** `io.*`, `os.execute`, `os.remove`, `os.rename`, `package.*`, `require` (доступны только предварительно зарегистрированные сервисные библиотеки);
-- **Защита от бесконечных циклов:** лимит на **50 000 000 инструкций** на один запуск задачи;
-- **Лимит на размер строк:** не более **1 МБ** (`1 048 576` байт) на одну операцию со строками;
-- **Безопасная обработка ошибок:** функция `pcall` заменена на `safe_pcall`, которая никогда не маскирует критическое превышение инструкций или памяти.
+Доступные глобальные объекты:
 
-Ниже приведен полный перечень встроенных библиотек, доступных напрямую в глобальной области каждого скрипта.
+| Объект | Назначение |
+| :--- | :--- |
+| `http` | Синхронный HTTP/HTTPS-клиент и helpers для URL-кодирования. |
+| `json` | `cjson`: `json.encode`, `json.decode`. |
+| `crypto` | Хеши, HMAC, Base64, URL-кодирование, hex. |
+| `cache` | Распределённый key-value кэш в Valkey. |
+| `billing` | Внутренние вызовы ядра: `import_keys`, `send_email`. |
+| `log` | Сбор логов выполнения (`log`, `log.info`, `log.warn`, `log.error`). |
+| `string`, `table`, `math` | Стандартные библиотеки; `string.rep` ограничен по размеру. |
+| `os` | Только `os.time()` и `os.date()`. |
+| Базовые функции | `tostring`, `tonumber`, `pairs`, `ipairs`, `type`, `error`, `assert`, `pcall`, `xpcall`. |
+
+**Недоступно:** `io.*`, `os.execute`, `os.remove`, `os.rename`, `os.getenv`, `package.*`, `require`, `debug`, `load`, `dofile`, произвольные глобальные модули. Нативные `.so`-модули из `.tar.gz`-бандлов подключаются только при `ALLOW_NATIVE_LUA_MODULES=true` (операторское решение).
+
+### Лимиты исполнения
+
+- **Инструкции:** по умолчанию `50 000 000` на запуск (`LUA_MAX_INSTRUCTIONS`).
+- **Строки:** результат `string.rep` не больше `1 048 576` байт (`LUA_MAX_STRING_BYTES`).
+- **Память:** мягкий порог `LUA_MEMORY_WARN_MB` (по умолчанию 64 МБ); при превышении выполнение прерывается и сохраняется диагностический дамп.
+- **Время:** общий дедлайн задачи (`LUA_CALL_TIMEOUT` / `lua.call_timeout_sec`), проверяется в цикле инструкций, HTTP и `cache.*`.
+- **`pcall` / `xpcall`** заменены на безопасные версии: они перехватывают обычные ошибки, но **никогда** не скрывают превышение инструкций, таймаут или лимит памяти.
 
 ---
 
 ## 1. HTTP-клиент (`http`)
 
-Выполняет исходящие синхронные запросы к внешним веб-серверам и REST API.
-
-### Базовый вызов: `http(options)` или `http.request(options)`
-
 ```lua
 local resp = http({
   url = "https://api.example.com/v1/users",
-  method = "POST",             -- "GET" (по умолчанию), "POST", "PUT", "DELETE", "PATCH"
+  method = "POST",             -- GET (по умолчанию), POST, PUT, PATCH, DELETE
   headers = {
-    ["Authorization"] = "Bearer " .. token,
-    ["Content-Type"] = "application/json"
+    ["authorization"] = "Bearer " .. token,
+    ["content-type"] = "application/json"
   },
   body = json.encode({ name = "John" }),
-  timeout = 15                 -- Таймаут в секундах (по умолчанию: 10, максимум: 30)
+  timeout = 10,                -- секунд (по умолчанию 15, максимум 30)
+  max_bytes = 1048576          -- необязательный лимит размера тела ответа
 })
 
 if resp.ok and resp.status == 200 then
   local data = json.decode(resp.body)
-  -- обработка
 else
-  error("Ошибка API: " .. tostring(resp.status) .. " " .. tostring(resp.body))
+  error("API error: " .. tostring(resp.status) .. " " .. tostring(resp.error or resp.body))
 end
 ```
 
-### Структура ответа `resp`:
-- **`resp.ok`** (`boolean`): `true`, если HTTP-запрос завершился успешно (сетевой сокет открыт, ответ получен, статус < 500);
-- **`resp.status`** (`number`): HTTP-код ответа сервера (`200`, `201`, `400`, `404` и т.д.);
-- **`resp.headers`** (`table`): заголовки ответа сервера в нижнем регистре;
-- **`resp.body`** (`string`): сырое тело ответа;
-- **`resp.error`** (`string | nil`): описание сетевой ошибки в случае неудачи (таймаут, DNS failure, connection refused).
+Вызов `http.request(options)` эквивалентен `http(options)`.
 
-### Вспомогательные методы:
-- **`http.urlencode(data)`**: кодирует строку или ассоциативную таблицу в формат `application/x-www-form-urlencoded`.
+### Ответ `resp`
+
+| Поле | Тип | Описание |
+| :--- | :--- | :--- |
+| `ok` | `boolean` | `true` только для HTTP-статуса 2xx (и успешного сетевого обмена). |
+| `status` | `number` | HTTP-код ответа (или `0` при сетевой ошибке/блокировке). |
+| `headers` | `table` | Заголовки ответа. |
+| `body` | `string` | Тело ответа (пустая строка при ошибке). |
+| `error` | `string \| nil` | Текст ошибки: таймаут, DNS, TLS, SSRF-блокировка, превышение лимита тела и т.д. |
+
+### Ограничения и безопасность
+
+- Разрешены только `http://` и `https://` URL. Редиректы отключены (`redirect = false`).
+- **SSRF-защита** (по умолчанию включена): блокируются `localhost`, `*.local`, `*.internal`, приватные IPv4/IPv6-диапазоны, IPv4-mapped IPv6, альтернативные формы IP-литералов, URL с `userinfo` (`http://user@host`), а также имена, резолвящиеся в приватные адреса. Отключение возможно только оператором через `LUA_HTTP_BLOCK_PRIVATE=0`, скрипт на это не влияет.
+- **TLS:** по умолчанию проверяются цепочка сертификата и hostname. Свой CA-бандл задаёт оператор через `LUA_HTTP_CAFILE` (объединённый PEM с публичными и приватными корнями). `LUA_HTTP_TLS_VERIFY=0` — только явный dev/test opt-out процесса, из скрипта недоступен.
+- **Таймауты:** `timeout` по умолчанию 15 с, максимум 30 с; дополнительно ограничивается оставшимся дедлайном задачи.
+- **Размер ответа:** по умолчанию не больше 10 МиБ (`LUA_MAX_HTTP_BODY_BYTES`); `max_bytes` может только уменьшить этот лимит. При превышении возвращается `ok = false` с ошибкой.
+- Прокси не поддерживается.
+
+### Вспомогательные методы
+
+- **`http.urlencode(value)`** — кодирует строку или таблицу `key=value` в `application/x-www-form-urlencoded` (ключи таблицы сортируются для детерминированности).
   ```lua
-  local query = http.urlencode({ client_id = "123", redirect_uri = "https://example.com" })
-  -- "client_id=123&redirect_uri=https%3A%2F%2Fexample.com"
+  local form = http.urlencode({ username = "admin", password = "p@ss" })
+  -- "password=p%40ss&username=admin"
   ```
-- **`http.urldecode(string)`**: декодирует percent-encoded строку.
-- **`http.parse_form(body_string)`**: парсит тело формы `a=1&b=2` в Lua-таблицу.
+- **`http.urldecode(str)`** — декодирует percent-encoding (`+` → пробел).
+- **`http.parse_form(body)`** — разбирает `a=1&b=2` в таблицу.
+
+> [!NOTE]
+> В **test-run** (песочница редактора) `http` заглушен: любой вызов возвращает `{ ok = false, status = 0, body = "", error = "sandboxed: external http disabled" }` и пишет предупреждение в лог. Реальные запросы выполняются только в рабочем LuaWorker.
 
 ---
 
-## 2. Работа с JSON (`json`)
+## 2. JSON (`json`)
 
-Высокоскоростной парсер и сериализатор на базе C-библиотеки `cjson`.
+Библиотека `cjson`: **`json.encode(value)`** и **`json.decode(text)`**.
 
-- **`json.encode(table)`**: сериализует Lua-таблицу в валидную JSON-строку.
-  ```lua
-  local payload_str = json.encode({ status = "active", count = 5 })
-  ```
-- **`json.decode(string)`**: парсит JSON-строку в Lua-таблицу. Если строка невалидна, вызывает ошибку (рекомендуется оборачивать в `pcall`).
-  ```lua
-  local ok, data = pcall(json.decode, resp.body)
-  if ok and type(data) == "table" then
-    print(data.result)
-  end
-  ```
+```lua
+local payload = json.encode({ status = "active", count = 5 })
+local ok, data = pcall(json.decode, resp.body)
+if ok and type(data) == "table" then
+  log.info("status", data.status)
+end
+```
+
+- `json.decode` бросает ошибку на невалидном JSON — оборачивайте в `pcall`, если тело пришло из внешнего источника.
+- JSON `null` в `ctx` перед передачей в Lua преобразуется в `nil` (ключи со значением `null` исчезают из таблиц), поэтому работают привычные `value or default`.
 
 ---
 
-## 3. Криптография и хеширование (`crypto`)
+## 3. Криптография (`crypto`)
 
-Реализована поверх системного OpenSSL (`luaossl`) с оптимизированными чистыми Lua-энкодерами.
+Реализация поверх OpenSSL (`luaossl`); hex/base64 — на Lua. Все хеши и HMAC возвращают **hex-строку в нижнем регистре**.
 
-### Хеширование и контрольные суммы:
-- **`crypto.sha256(str)`** — SHA-256 хеш в виде hex-строки (64 символа);
-- **`crypto.sha512(str)`** — SHA-512 хеш в виде hex-строки (128 символов);
-- **`crypto.sha1(str)`** — SHA-1 хеш в виде hex-строки;
-- **`crypto.md5(str)`** — MD5 хеш в виде hex-строки.
+| Функция | Описание |
+| :--- | :--- |
+| `crypto.md5(s)` | MD5-hex (только для совместимости с легаси-протоколами, не для паролей). |
+| `crypto.sha1(s)` | SHA-1-hex. |
+| `crypto.sha256(s)` | SHA-256-hex (64 символа). |
+| `crypto.sha512(s)` | SHA-512-hex (128 символов). |
+| `crypto.hmac_sha256(key, data)` | HMAC-SHA256 hex. |
+| `crypto.hmac_sha512(key, data)` | HMAC-SHA512 hex. |
+| `crypto.base64_encode(data)` | Кодирование в стандартный Base64. |
+| `crypto.base64_decode(b64)` | Декодирование Base64 (не-base64 символы игнорируются). |
+| `crypto.url_encode(value)` | Percent-encoding строки или таблицы (как `http.urlencode`). |
+| `crypto.url_decode(str)` | Декодирование percent-encoding. |
+| `crypto.hex(binary)` | Байты → hex-строка. |
 
-### HMAC (подписи запросов и валидация вебхуков):
-- **`crypto.hmac_sha256(key, message)`** — вычисление подписи HMAC-SHA256 (hex);
-- **`crypto.hmac_sha512(key, message)`** — вычисление подписи HMAC-SHA512 (hex).
+Пример проверки подписи CryptoPay (CryptoBot):
 
-Пример валидации подписи CryptoBot:
 ```lua
 local secret_key = crypto.sha256(token)
-local calculated_signature = crypto.hmac_sha256(secret_key, ctx.request.body)
-if calculated_signature == received_signature then
-  -- вебхук подлинный
+local calculated = crypto.hmac_sha256(secret_key, raw_body)
+if string.lower(calculated) ~= string.lower(received_signature) then
+  error("invalid webhook signature")
 end
 ```
 
-### Кодирование данных:
-- **`crypto.base64_encode(binary_or_str)`** — кодирование в Base64;
-- **`crypto.base64_decode(b64_str)`** — декодирование из Base64;
-- **`crypto.hex(binary_data)`** — преобразование байтовой строки в hex;
-- **`crypto.url_encode(str)`** / **`crypto.url_decode(str)`**.
+> [!NOTE]
+> В `callback` платёжного скрипта `ctx.request.body` уже разобран в таблицу, а не является сырой строкой. Если провайдер подписывает именно сырое тело запроса, проверяйте платёж через server-to-server API (как в ЮKassa/Platega) — сырой body в контракт не входит.
 
 ---
 
-## 4. Быстрый распределённый кэш (`cache`)
+## 4. Кэш (`cache`)
 
-Предоставляет доступ к быстрому key-value хранилищу (Valkey / Redis). Все ключи скрипта автоматически изолируются префиксом. Идеально для кэширования временных JWT/Bearer токенов сессий администратора внешних панелей (Marzban, 3x-ui, Proxmox).
+Распределённый key-value кэш в Valkey. Ключи автоматически получают общий префикс `LUA_CACHE_PREFIX` (по умолчанию `luacache:`), поэтому добавляйте собственный namespace (`"marzban:token:" .. domain`).
 
-- **`cache.get(key)`** — получить строковое значение по ключу (или `nil`, если ключ отсутствует или истёк).
-  ```lua
-  local token = cache.get("admin_token:node_1")
-  ```
-- **`cache.set(key, value, [ttl_seconds])`** — сохранить значение с опциональным временем жизни в секундах.
-  ```lua
-  -- Сохранить токен на 30 минут
-  cache.set("admin_token:node_1", token, 1800)
-  ```
-- **`cache.del(key)`** — удалить ключ из кэша (например, при получении 401 Unauthorized для принудительного обновления).
-  ```lua
-  cache.del("admin_token:node_1")
-  ```
-- **`cache.incr(key)`** — атомарно увеличить целочисленный счётчик на 1.
+| Функция | Описание |
+| :--- | :--- |
+| `cache.get(key)` | Вернуть строку или `nil`. |
+| `cache.set(key, value, ttl?)` | Сохранить строку (значение приводится к строке); `ttl` в секундах, опционально. |
+| `cache.del(key)` | Удалить ключ. |
+| `cache.incr(key)` | Атомарно увеличить целочисленный счётчик на 1 и вернуть новое значение. |
+
+```lua
+local token = cache.get("admin_token:" .. domain)
+if not token then
+  token = fetch_token()
+  cache.set("admin_token:" .. domain, token, 1800)
+end
+```
+
+Соединение с Valkey открывается лениво по первому обращению и закрывается после завершения задачи. Таймаут операций — `LUA_CACHE_TIMEOUT_SEC` (по умолчанию 2 с), дополнительно ограничен дедлайном задачи. При недоступности Valkey операции выбрасывают ошибку.
 
 ---
 
-## 5. Взаимодействие с ядром платформы (`billing`)
+## 5. Внутренние вызовы ядра (`billing`)
 
-Позволяет скрипту выполнять системные операции ядра биллинга через защищенный внутренний сокет.
+### `billing.import_keys(service_or_slug, keys)`
 
-### `billing.import_keys(service_or_slug, keys_array)`
-Используется для автоматического импорта пула цифровых лицензионных ключей или кодов активации, полученных оптом от внешнего поставщика.
+Импортирует массив цифровых ключей в услугу (по числовому `id` или `slug`). Пустые/нестроковые элементы пропускаются; пустой список — ошибка.
 
 ```lua
 local res = billing.import_keys("steam-gift-cards", {
   "XXXX-YYYY-ZZZZ-0001",
-  "XXXX-YYYY-ZZZZ-0002",
-  "XXXX-YYYY-ZZZZ-0003"
+  "XXXX-YYYY-ZZZZ-0002"
 })
-
 if res.ok then
-  log.info(string.format("Импортировано: %d ключей, дубликатов: %d", res.imported, res.duplicates))
+  log.info("imported", res.imported, "duplicates", res.duplicates)
+else
+  error(res.error or "import_keys failed")
 end
 ```
 
-### `billing.send_email(options)`
-Отправка персонализированного письма пользователю с рендерингом на стороне ядра через шаблонизатор Jinja2.
+Возврат: `{ ok = true, imported = N, duplicates = M, available_total = K }` или `{ ok = false, error = "..." }`. Использует сервисный токен `LUA_SERVICE_TOKEN` / `LUA_SERVICE_TOKEN_FILE` и внутренний endpoint billing.
+
+### `billing.send_email(opts)`
+
+Отправляет письмо через настроенный в ядре почтовый транспорт с рендерингом Jinja2-шаблона.
+
+| Поле `opts` | Обязательность | Описание |
+| :--- | :---: | :--- |
+| `to` | Да | Email получателя. |
+| `template` | Да | Slug или ID шаблона из админки. |
+| `context` | Нет | Таблица переменных для Jinja2-контекста. |
+| `from_email` | Нет | Переопределить адрес отправителя. |
+| `from_name` | Нет | Переопределить имя отправителя. |
+
+Возврат: `{ ok = true }` или `{ ok = false, error = "..." }`.
 
 ```lua
 billing.send_email({
   to = "buyer@example.com",
-  template = "vpn_welcome_instructions", -- слаг шаблона из админки
-  context = {
-    username = "user_42",
-    subscription_url = "https://..."
-  }
+  template = "vpn_welcome_instructions",
+  context = { username = "user_42", subscription_url = "https://..." }
 })
 ```
 
+В test-run оба метода заглушены: `import_keys` возвращает успешные счётчики, `send_email` — `{ ok = true }`, а вызовы пишутся в лог.
+
 ---
 
-## 6. Логирование выполнения (`log`)
+## 6. Логирование (`log`)
 
-Все записи логов собираются воркером и сохраняются в базе данных SaviorBill с привязкой к конкретной транзакции или услуге. Они мгновенно отображаются в админ-панели в разделе **Система → Аудит**:
+Записи собираются воркером в массив `logs` (поля `ts`, `level`, `msg`), возвращаются в результате `run_script` как при успехе, так и при ошибке/таймауте, сохраняются в Valkey `lua:log:{cid}` (TTL `LUA_LOG_TTL`, по умолчанию 3600 с) и архивируются в `task_archive.logs`.
 
 ```lua
-log("Скрипт запущен для действия: " .. tostring(ctx.action)) -- эквивалентно log.info
-log.info("Авторизация в Marzban успешна")
-log.warn("Повторная попытка запроса из-за тайм-аута")
-log.error("Критическая ошибка создания пользователя: " .. tostring(err))
+log("Скрипт запущен для действия: " .. tostring(ctx.action)) -- = log.info
+log.info("Авторизация успешна")
+log.warn("Повторный запрос после таймаута")
+log.error("Ошибка создания пользователя: " .. tostring(err))
 ```
+
+Аргументы склеиваются через пробел, как `print`. **Никогда** не логируйте секреты, токены, `Authorization`, подписи и полные тела платёжных вебхуков.
 
 ---
 
-## 7. Стандартная библиотека Lua
+## 7. Отладка и диагностика
 
-В песочнице полностью доступны следующие стандартные функции и библиотеки Lua:
-- **Математика (`math`):** `math.floor`, `math.ceil`, `math.random`, `math.randomseed`, `math.max`, `math.min`, `math.abs` и др.
-- **Строки (`string`):** `string.format`, `string.sub`, `string.gsub`, `string.find`, `string.match`, `string.gmatch`, `string.byte`, `string.char`, `string.lower`, `string.upper`, `string.len`.
-- **Таблицы (`table`):** `table.insert`, `table.remove`, `table.concat`, `table.sort`, `table.pack`, `table.unpack`.
-- **Время (`os`):** `os.time()` (текущий Unix timestamp в секундах), `os.date([format, time])`.
-- **Базовые функции:** `tostring`, `tonumber`, `pairs`, `ipairs`, `type`, `assert`, `error`, `pcall`, `xpcall`.
+- `lint` проверяет синтаксис и наличие `handle(ctx)` без выполнения.
+- `test-run` исполняет код с переданным `ctx` и заглушенным `http`.
+- Логи по `cid`: `GET /api/v1/admin/lua/executions/{cid}/logs`.
+- При ошибке/таймауте/превышении памяти сохраняется диагностический дамп формата A (`PRIVATE_DATA_DIR/lua_diagnostics`): стек, пик памяти, инструкции, длительность, логи и `ctx` с замаскированными секретами (`secret`, `password`, `token`, `authorization`, `cookie`, `api_key`, `signature` и т.п.).
