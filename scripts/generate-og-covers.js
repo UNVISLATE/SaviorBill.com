@@ -130,22 +130,30 @@ async function getAvatarBase64(avatarRelPath) {
 async function run() {
   const defaultAvatar = await getAvatarBase64('/images/avatars/andrey-unvi.jpg');
 
-  // 1. Generate Site-wide Default OG Cover (PNG + SVG for maximum compatibility)
-  const defaultSiteSvg = generateSvg({
-    title: 'SaviorBill — Self-Hosted Billing Platform with Lua 5.4 & Server-Driven UI',
-    tag: 'OpenSource',
-    author: 'Andrey UNVI',
-    avatarBase64: defaultAvatar,
-    footerText: 'saviorbill.com'
-  });
+  // 1. Generate Site-wide Default OG Cover only when missing (so a custom Figma cover is never overwritten).
+  const defaultSitePath = path.join(publicDir, 'og-image.png');
+  const defaultSiteMirrorPath = path.join(outDir, 'og-image.png');
+  const forceSiteOg = process.env.FORCE_OG === '1';
 
-  const defaultSitePng = await sharp(Buffer.from(defaultSiteSvg))
-    .png({ quality: 90, compressionLevel: 8 })
-    .toBuffer();
+  if (forceSiteOg || !fs.existsSync(defaultSitePath) || !fs.existsSync(defaultSiteMirrorPath)) {
+    const defaultSiteSvg = generateSvg({
+      title: 'SaviorBill — Self-Hosted Billing Platform with Lua 5.4 & Server-Driven UI',
+      tag: 'OpenSource',
+      author: 'Andrey UNVI',
+      avatarBase64: defaultAvatar,
+      footerText: 'saviorbill.com'
+    });
 
-  fs.writeFileSync(path.join(publicDir, 'og-image.png'), defaultSitePng);
-  fs.writeFileSync(path.join(outDir, 'og-image.png'), defaultSitePng);
-  console.log('[AutoOG] Generated global site cover: public/og-image.png');
+    const defaultSitePng = await sharp(Buffer.from(defaultSiteSvg))
+      .png({ quality: 90, compressionLevel: 8 })
+      .toBuffer();
+
+    fs.writeFileSync(defaultSitePath, defaultSitePng);
+    fs.writeFileSync(defaultSiteMirrorPath, defaultSitePng);
+    console.log('[AutoOG] Generated global site cover: public/og-image.png');
+  } else {
+    console.log('[AutoOG] Keeping existing global site cover: public/og-image.png (set FORCE_OG=1 to regenerate)');
+  }
 
   // 2. Generate Blog Post Covers in BOTH PNG (for Telegram/Twitter) and SVG
   const langs = ['ru', 'en'];
@@ -157,6 +165,13 @@ async function run() {
     for (const file of files) {
       const content = fs.readFileSync(path.join(dir, file), 'utf-8');
       const slug = file.replace(/\.(md|mdx)$/, '');
+
+      // Posts with an explicit custom cover keep it; do not overwrite with the generic template.
+      const coverMatch = content.match(/^cover:\s*['"]?([^'"\n]+)['"]?/m);
+      if (coverMatch) {
+        console.log(`[AutoOG] Skipping ${lang}/${slug}: custom cover ${coverMatch[1]}`);
+        continue;
+      }
 
       // Parse simple frontmatter
       const titleMatch = content.match(/title:\s*['"]?([^'"\n]+)['"]?/);
