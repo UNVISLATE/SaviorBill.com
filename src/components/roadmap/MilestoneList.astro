@@ -17,15 +17,22 @@ const model = getRoadmapModel();
 ---
 
 <div class="space-y-6">
-  {model.activeMilestones.map((ms) => {
+  {model.activeMilestones.map((ms, msIndex) => {
     const msItems = getMilestoneItems(model, ms.id);
     if (msItems.length === 0) return null;
     const doneCount = msItems.filter((item) => item.status === 'done').length;
     const pct = Math.round((doneCount / msItems.length) * 100);
     const msTag = ms.version;
+    const milestoneDelay = 140 + Math.min(msIndex, 4) * 70;
 
     return (
-      <section class="roadmap-milestone-section space-y-2.5" data-milestone={ms.id}>
+      <section
+        id={`milestone-${ms.id}`}
+        data-reveal="fade-up"
+        style={`--reveal-delay: ${milestoneDelay}ms`}
+        class="roadmap-milestone-section space-y-2.5 scroll-mt-24"
+        data-milestone={ms.id}
+      >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div class="flex flex-wrap items-center gap-2.5">
             {msTag && (
@@ -53,7 +60,7 @@ const model = getRoadmapModel();
               {doneCount}/{msItems.length} ({pct}%)
             </span>
             <div class="h-1.5 w-20 rounded-full bg-[oklch(0.22_0_0)] light:bg-slate-200 overflow-hidden">
-              <div class="h-full rounded-full bg-[#009080]" style={`width: ${pct}%`}></div>
+              <div class="roadmap-progress-bar h-full rounded-full bg-[#009080]" style={`width: ${pct}%; animation-delay: ${milestoneDelay + 120}ms`}></div>
             </div>
           </div>
         </div>

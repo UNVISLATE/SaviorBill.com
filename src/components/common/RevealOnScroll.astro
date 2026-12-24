@@ -6,37 +6,30 @@
       });
     }
 
-    let observer = null;
+    let raf1 = 0;
+    let raf2 = 0;
 
     function initReveal() {
       const items = Array.from(document.querySelectorAll('[data-reveal]:not(.is-revealed)'));
       if (!items.length) return;
 
-      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         revealAll();
         return;
       }
 
-      if (!observer) {
-        observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              entry.target.classList.add('is-revealed');
-              observer.unobserve(entry.target);
-            }
-          },
-          { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
-        );
-      }
+      if (raf1) cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
 
-      for (const element of items) {
-        if (element.hasAttribute('data-eager')) {
-          requestAnimationFrame(() => element.classList.add('is-revealed'));
-        } else {
-          observer.observe(element);
-        }
-      }
+      // Reveal every element immediately (no scroll-triggered appearance):
+      // the CSS transition still animates each item with its --reveal-delay.
+      raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          for (const element of items) {
+            if (element.isConnected) element.classList.add('is-revealed');
+          }
+        });
+      });
     }
 
     window.__revealRefresh = initReveal;

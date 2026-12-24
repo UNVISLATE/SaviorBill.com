@@ -128,6 +128,9 @@ const description =
 
       <div
         id="roadmap-panel-board"
+        data-reveal="fade-up"
+        data-eager
+        style="--reveal-delay: 140ms"
         class="card-surface rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x-2 divide-[oklch(1_0_0/10%)] light:divide-slate-300/70"
       >
         {ROADMAP_STATUS_ORDER.map((st) => {
@@ -276,7 +279,10 @@ const description =
       var defaultAreaText = areaLabel ? areaLabel.textContent || '' : '';
 
       function closeAreaMenu() {
-        if (areaMenu) areaMenu.classList.add('hidden');
+        if (areaMenu) {
+          areaMenu.classList.add('hidden');
+          areaMenu.classList.remove('roadmap-menu-open');
+        }
         if (areaBtn) areaBtn.setAttribute('aria-expanded', 'false');
         if (areaChevron) areaChevron.style.transform = 'rotate(0deg)';
       }
@@ -287,7 +293,10 @@ const description =
         if (isOpen) {
           closeAreaMenu();
         } else {
-          if (areaMenu) areaMenu.classList.remove('hidden');
+          if (areaMenu) {
+            areaMenu.classList.remove('hidden');
+            areaMenu.classList.add('roadmap-menu-open');
+          }
           if (areaBtn) areaBtn.setAttribute('aria-expanded', 'true');
           if (areaChevron) areaChevron.style.transform = 'rotate(180deg)';
         }
@@ -304,7 +313,7 @@ const description =
         });
       }
 
-      function applyFilters() {
+      function applyFilters(animate) {
         var q = (searchInput?.value || '').trim().toLowerCase();
         var cards = panel.querySelectorAll('[data-roadmap-card]');
         var visible = 0;
@@ -318,7 +327,15 @@ const description =
           var searchOk = !q || hay.includes(q);
           var show = statusOk && areaOk && searchOk;
           card.classList.toggle('hidden', !show);
-          if (show) visible++;
+          card.classList.remove('roadmap-card-animate');
+          if (show) {
+            if (animate) {
+              void card.offsetWidth;
+              card.style.animationDelay = `${Math.min(visible * 28, 196)}ms`;
+              card.classList.add('roadmap-card-animate');
+            }
+            visible++;
+          }
         });
 
         if (resetBtn) {
@@ -334,7 +351,7 @@ const description =
         chip.addEventListener('click', function () {
           activeStatus = chip.getAttribute('data-roadmap-status') || 'all';
           updateChipStyles(statusChips, 'data-roadmap-status', activeStatus);
-          applyFilters();
+          applyFilters(true);
         });
       });
 
@@ -349,11 +366,13 @@ const description =
             other.classList.toggle('font-semibold', selected);
           });
           closeAreaMenu();
-          applyFilters();
+          applyFilters(true);
         });
       });
 
-      searchInput?.addEventListener('input', applyFilters);
+      searchInput?.addEventListener('input', function () {
+        applyFilters(false);
+      });
 
       resetBtn?.addEventListener('click', function () {
         activeStatus = 'all';
@@ -367,10 +386,10 @@ const description =
           option.classList.toggle('text-[#009080]', selected);
           option.classList.toggle('font-semibold', selected);
         });
-        applyFilters();
+        applyFilters(true);
       });
 
-      applyFilters();
+      applyFilters(false);
     }
 
     initBoard();
@@ -382,7 +401,10 @@ const description =
       var menu = document.getElementById('roadmap-area-menu');
       var btn = document.getElementById('roadmap-area-btn');
       var chevron = document.getElementById('roadmap-area-chevron');
-      if (menu) menu.classList.add('hidden');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.classList.remove('roadmap-menu-open');
+      }
       if (btn) btn.setAttribute('aria-expanded', 'false');
       if (chevron) chevron.style.transform = 'rotate(0deg)';
     });

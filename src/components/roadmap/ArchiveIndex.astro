@@ -12,16 +12,18 @@ const entries = [...model.archiveEntries].reverse();
 ---
 
 {entries.length === 0 ? (
-  <div class="card-surface rounded-2xl p-8 text-center text-sm text-[oklch(0.65_0_0)] light:text-slate-600">
+  <div data-reveal="fade-up" style="--reveal-delay: 120ms" class="card-surface rounded-2xl p-8 text-center text-sm text-[oklch(0.65_0_0)] light:text-slate-600">
     {lang === 'ru' ? 'Завершённых версий пока нет.' : 'No completed releases yet.'}
   </div>
 ) : (
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    {entries.map((entry) => {
+    {entries.map((entry, index) => {
       const href = getLocalePath(`/roadmap/archive/${entry.version}`, lang);
       return (
         <a
           href={href}
+          data-reveal="fade-up"
+          style={`--reveal-delay: ${140 + Math.min(index, 5) * 60}ms`}
           class="card-interactive rounded-2xl p-5 flex flex-col gap-3 group"
         >
           <div class="flex items-center justify-between gap-3">

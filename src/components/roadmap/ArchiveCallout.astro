@@ -12,7 +12,7 @@ const entries = [...model.archiveEntries].reverse();
 ---
 
 {entries.length > 0 && (
-  <section class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+  <section data-reveal="fade-up" style="--reveal-delay: 320ms" class="card-surface rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
     <div class="space-y-1">
       <h2 class="text-sm sm:text-base font-bold text-white light:text-slate-900 tracking-tight">
         {lang === 'ru' ? 'Завершённые версии' : 'Completed releases'}

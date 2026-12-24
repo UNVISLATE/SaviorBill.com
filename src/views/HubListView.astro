@@ -223,7 +223,7 @@ const description =
         })}
 
         <!-- Creator / Submit Extension Banner (after 2nd row, or under row 1 if <= 6 items) -->
-        <div id="hub-creator-cta" data-reveal="fade-up" class="col-span-full card-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div id="hub-creator-cta" data-reveal="fade-up" style="--reveal-delay: 360ms" class="col-span-full card-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div class="space-y-1.5 max-w-xl">
             <h2 class="text-lg sm:text-xl font-bold text-white light:text-slate-900">
               {lang === 'ru' ? 'Хотите добавить свой модуль или плагин в Hub?' : 'Want to publish your module or plugin to the Hub?'}
@@ -464,6 +464,7 @@ const description =
           doc.querySelectorAll('#hub-grid > a').forEach((card) => {
             grid.appendChild(document.importNode(card, true));
           });
+          window.__revealRefresh?.();
           bindDownloadButtons();
           const nextSentinel = doc.getElementById('hub-infinite-sentinel');
           nextUrl = nextSentinel?.getAttribute('data-next-url') || '';
@@ -544,6 +545,13 @@ const description =
             visibleCards[5].after(cta);
           } else {
             grid.appendChild(cta);
+          }
+
+          if (animate) {
+            cta.classList.remove('hub-card-animate');
+            void cta.offsetWidth;
+            cta.style.animationDelay = `${Math.min(visibleCards.length * 35, 210)}ms`;
+            cta.classList.add('hub-card-animate');
           }
         }
 

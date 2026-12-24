@@ -8,6 +8,7 @@ import CurtainTransition from '../components/common/CurtainTransition.astro';
 import MermaidEnhancer from '../components/common/MermaidEnhancer.astro';
 import RevealOnScroll from '../components/common/RevealOnScroll.astro';
 import CodeBlocks from '../components/common/CodeBlocks.astro';
+import SiteSearchModal from '../components/common/SiteSearchModal';
 import '../styles/global.css';
 
 interface Props {
@@ -96,5 +97,6 @@ const { title, description, lang = 'ru', jsonLd, type = 'website', image, noinde
     <MermaidEnhancer />
     <RevealOnScroll />
     <CodeBlocks />
+    <SiteSearchModal client:load lang={lang} />
   </body>
 </html>

@@ -84,7 +84,7 @@ function formatDate(iso: string | undefined) {
             <a
               href={getLocalePath(`/releases/${repo.id}`, lang)}
               data-reveal="fade-up"
-              style={`--reveal-delay: ${Math.min(index, 5) * 60}ms`}
+              style={`--reveal-delay: ${Math.min(index, 5) * 60 + 60}ms`}
               class="group card-interactive block w-full rounded-2xl p-6 sm:p-8 transition-all duration-300"
             >
               <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
@@ -167,7 +167,7 @@ function formatDate(iso: string | undefined) {
             <a
               href={getLocalePath(`/releases/${repo.id}`, lang)}
               data-reveal="fade-up"
-              style={`--reveal-delay: ${Math.min(index, 5) * 60}ms`}
+              style={`--reveal-delay: ${Math.min(featuredRepos.length + index, 7) * 60 + 60}ms`}
               class="group card-interactive flex flex-col justify-between rounded-2xl p-6 transition-all duration-300"
             >
               <div class="space-y-3">

@@ -209,7 +209,7 @@ function pageHref(p: number) {
             const detailUrl = getLocalePath(`/releases/${repoConfig.id}/${featured.tagName}`, lang);
 
             return (
-              <article data-reveal="fade-up" class="relative group card-interactive rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-300">
+              <article data-reveal="fade-up" style="--reveal-delay: 80ms" class="relative group card-interactive rounded-2xl p-6 sm:p-8 space-y-4 transition-all duration-300">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[oklch(1_0_0/6%)]">
                   <div class="space-y-1.5">
                     <div class="flex flex-wrap items-center gap-2">
@@ -295,7 +295,7 @@ function pageHref(p: number) {
                   <a
                     href={detailUrl}
                     data-reveal="fade-up"
-                    style={`--reveal-delay: ${Math.min(index, 5) * 60}ms`}
+                    style={`--reveal-delay: ${Math.min(index + 2, 7) * 60}ms`}
                     class="group card-interactive flex flex-col justify-between rounded-2xl p-5 transition-all duration-300"
                   >
                     <div class="space-y-3">
@@ -468,6 +468,7 @@ function pageHref(p: number) {
           const doc = new DOMParser().parseFromString(html, 'text/html');
           const newCards = doc.querySelectorAll('#releases-grid > a');
           newCards.forEach((card) => grid.appendChild(document.importNode(card, true)));
+          window.__revealRefresh?.();
           const nextSentinel = doc.getElementById('releases-infinite-sentinel');
           nextUrl = nextSentinel?.getAttribute('data-next-url') || '';
           if (!nextUrl) obs.disconnect();

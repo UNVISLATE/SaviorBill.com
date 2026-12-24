@@ -74,7 +74,7 @@ const description =
       <RoadmapHeader lang={lang} title={title} description={description} />
       <RoadmapTabs lang={lang} active="graph" />
 
-      <div class="space-y-3">
+      <div data-reveal="fade-up" data-eager style="--reveal-delay: 140ms" class="space-y-3">
         <div class="mermaid-diagram-slot" data-mermaid-code={mermaidGraph} data-mermaid-fit="width"></div>
 
         <div class="flex flex-wrap items-center justify-end gap-4 text-xs font-mono text-[oklch(0.65_0_0)] px-1">
