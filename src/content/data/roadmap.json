@@ -61,8 +61,8 @@
         "en": "v0.4.2 — Notifications & Access"
       },
       "summary": {
-        "ru": "In-app уведомления с серверной панелью в админке и клиенте, каталог и товары только для авторизованных с дочерним гостевым чекаутом, режим вайтлиста email-доменов. Асинхронная отправка email и вынос писем/кодов в outbox отложены.",
-        "en": "In-app notifications with server-side admin and client panels, authenticated-only catalog and product pages with guest checkout as a child setting, and email domain whitelist mode. Async email delivery and moving emails/codes to the outbox are deferred."
+        "ru": "In-app уведомления, каталог и товары только для авторизованных с дочерним гостевым чекаутом и режим вайтлиста email-доменов уже готовы. В работе: асинхронная отправка email и кодов через outbox и брендинг из JSON для нескольких фронтендов (сайт, Telegram-бот, TMA).",
+        "en": "In-app notifications, authenticated-only catalog and product pages with child guest checkout, and email domain whitelist mode are done. In progress: async email/code delivery via outbox and JSON branding for multiple frontends (website, Telegram bot, TMA)."
       }
     },
     {
@@ -668,6 +668,36 @@
       "description": {
         "ru": "Один список email-доменов с переключателем режима blacklist/whitelist (таблица email_domains с kind blocked/allowed, списки не затирают друг друга). В whitelist разрешены только домены из списка (домен и поддомены по границе метки), blacklist — точное совпадение. Проверки на регистрации, OAuth-регистрации, смене email и гостевом чекауте; существующие аккаунты не ломаются; ошибка 400 email_domain_not_allowed.",
         "en": "Single email-domain list with a blacklist/whitelist mode switch (email_domains table with blocked/allowed kind; lists do not overwrite each other). In whitelist mode only listed domains are allowed (domain and subdomains on label boundaries), blacklist uses exact matching. Checks cover registration, OAuth registration, email change and guest checkout; existing accounts stay unaffected; error 400 email_domain_not_allowed."
+      }
+    },
+    {
+      "id": "v042-email-outbox",
+      "milestone": "v0.4.2",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Асинхронная отправка email и кодов (mail outbox)",
+        "en": "Async email and code delivery (mail outbox)"
+      },
+      "description": {
+        "ru": "Перенести транзакционные письма и коды (подтверждение email, сброс пароля, сброс 2FA, step-up, OAuth-привязка, гостевой claim) из синхронного HTTP-запроса в transactional outbox на scheduled_tasks с task_kind mail_send. HTTP-запрос только валидирует данные, сохраняет код/токен и ставит задачу; воркер рендерит существующий email-шаблон и отправляет через SMTP или Lua mail с retry/backoff и видимостью ошибок в System → Tasks/DLQ. Секреты в payload не логировать и защищать; ответы API сохраняют контракт, но больше не ждут SMTP. Email-канал уведомлений и редизайн шаблонов сюда не входят.",
+        "en": "Move transactional emails and codes (email verification, password reset, 2FA reset, step-up, OAuth link confirmation, guest claim) out of the synchronous HTTP request into a transactional outbox on scheduled_tasks with task_kind mail_send. The HTTP request only validates input, stores the code/token and enqueues the task; a worker renders the existing email template and sends it via SMTP or Lua mail with retry/backoff and error visibility in System → Tasks/DLQ. Secrets in payloads must not be logged and must be protected; API response contracts stay compatible but no longer wait for SMTP. Notification email channel and template redesign are not included."
+      }
+    },
+    {
+      "id": "v042-json-branding",
+      "milestone": "v0.4.2",
+      "status": "in_progress",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Брендинг из JSON для нескольких фронтендов",
+        "en": "JSON branding for multiple frontends"
+      },
+      "description": {
+        "ru": "Фронтенды (веб-клиент, Telegram-бот, Telegram Mini App и др.) отдают branding.json со schema_version и whitelist полей (название, логотипы/favicon, цвета, ссылки). Бэкенд хранит профили источников (frontend id, raw manifest, hash, fetched_at, статус) отдельно для каждого фронтенда, поддерживает pull по внутреннему/публичному URL и push для фронтендов на других серверах, безопасную валидацию, фоновое обновление с cooldown и single-flight, кнопку «Обновить» в админке и слияние с ручными overrides в Admin → Branding. Публичный брендинг и админка получают профиль по frontend id; существующий client-брендинг сохраняется как default.",
+        "en": "Frontends (web client, Telegram bot, Telegram Mini App, etc.) expose branding.json with schema_version and a field allowlist (name, logos/favicon, colors, links). The backend stores per-source profiles (frontend id, raw manifest, hash, fetched_at, status) separately for each frontend, supports pull by internal/public URL and push for frontends on other servers, safe validation, background refresh with cooldown and single-flight, an admin Refresh button, and merging with manual overrides in Admin → Branding. Public branding and admin UI resolve the profile by frontend id; existing client branding stays as the default."
       }
     },
     {
