@@ -61,8 +61,8 @@
         "en": "v0.4.2 — Notifications & Access"
       },
       "summary": {
-        "ru": "Подсистема уведомлений и асинхронная отправка email, закрытие каталога и товаров за авторизацией, режим вайтлиста email-доменов.",
-        "en": "Notifications subsystem with async email delivery, authenticated-only catalog and product pages, and email domain whitelist mode."
+        "ru": "In-app уведомления с серверной панелью в админке и клиенте, каталог и товары только для авторизованных с дочерним гостевым чекаутом, режим вайтлиста email-доменов. Асинхронная отправка email и вынос писем/кодов в outbox отложены.",
+        "en": "In-app notifications with server-side admin and client panels, authenticated-only catalog and product pages with guest checkout as a child setting, and email domain whitelist mode. Async email delivery and moving emails/codes to the outbox are deferred."
       }
     },
     {
@@ -628,7 +628,7 @@
     {
       "id": "v042-notifications",
       "milestone": "v0.4.2",
-      "status": "planned",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -636,14 +636,14 @@
         "en": "Notifications subsystem"
       },
       "description": {
-        "ru": "Полноценная подсистема уведомлений: вкладка и настройки в админке, создание и конфигурация уведомлений, выбор событий для push, хранение в БД с ограниченным сроком, личные уведомления и таргетинг по группам/параметрам пользователей, отложенные текстовые уведомления и системные уведомления по платежам и событиям. Сюда же входит асинхронная отправка email и кодов через mail/notification outbox. Фундамент для событий (trigger event-outbox и account SSE) уже есть в v0.4.0.",
-        "en": "Full notifications subsystem: admin tab and settings, creating and configuring notifications, choosing push events, limited DB retention, personal notifications and group targeting by user parameters, scheduled text notifications and system notifications for payments and events. Also moves email/code delivery to an async mail/notification outbox. The event foundation (trigger event-outbox and account SSE) is already in v0.4.0."
+        "ru": "In-app подсистема уведомлений: раздел «Уведомления» в админке, создание рассылок и личных уведомлений, аудитории (все, роли, аккаунты, фильтры по параметрам пользователей), отложенные и ежедневные отправки через scheduled_tasks, хранение в БД с retention 3 дня и переопределением expires_at, флаг toast, seen_at/read_at, SSE notification.created. Системные события (payment.updated, order.created, order.updated, operation.updated) переключаются в админке и остаются эфемерными без записи в БД. Email-канал и перенос писем/кодов в outbox отложены.",
+        "en": "In-app notifications subsystem: admin Notifications section, campaigns and personal notifications, audiences (all, roles, accounts, user-parameter filters), scheduled and daily delivery via scheduled_tasks, DB storage with 3-day default retention and expires_at overrides, toast flag, seen_at/read_at, SSE notification.created. System events (payment.updated, order.created, order.updated, operation.updated) are toggled in admin and remain ephemeral without DB storage. Email channel and moving emails/codes to the outbox are deferred."
       }
     },
     {
       "id": "v042-auth-only-catalog",
       "milestone": "v0.4.2",
-      "status": "planned",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -651,14 +651,14 @@
         "en": "Require authentication for catalog and products"
       },
       "description": {
-        "ru": "Скрыть каталог, карточки товаров и их просмотр от неавторизованных пользователей. Запланировано на v0.4.2; детали реализации ещё обсуждаются — возможно, закрытие удастся реализовать через RBAC/права доступа, но нужно отдельно проработать витрину, публичные страницы и клиентский UI.",
-        "en": "Hide the catalog, product pages and browsing from unauthenticated users. Planned for v0.4.2; implementation details are still under discussion — access may be enforced through RBAC, but the storefront, public pages and client UI need separate design."
+        "ru": "Настройка catalog.access_mode (public по умолчанию / authenticated): при закрытом каталоге анонимные запросы к /api/v1/catalog/* получают 401 auth_required, доступны все авторизованные включая guest; клиент перенаправляет гостя на вход с возвратом. Гостевой чекаут — дочерняя настройка каталога: эффективен только при public, в админке показывается под настройкой доступа только когда каталог открыт; публичные страницы, колбэки и health остаются открытыми.",
+        "en": "catalog.access_mode setting (public by default / authenticated): when the catalog is closed, anonymous requests to /api/v1/catalog/* get 401 auth_required, while all authenticated accounts including guest can browse; the client redirects guests to login with return URL. Guest checkout is a child setting of the catalog: effective only in public mode, shown under the access setting in admin only while the catalog is open; public pages, callbacks and health stay public."
       }
     },
     {
       "id": "v042-email-domain-whitelist",
       "milestone": "v0.4.2",
-      "status": "planned",
+      "status": "done",
       "area": "SaviorBill",
       "repo": "SaviorBill",
       "title": {
@@ -666,8 +666,8 @@
         "en": "Email domain whitelist mode"
       },
       "description": {
-        "ru": "Сейчас есть только блокировка доменов (blacklist). Добавить режим вайтлиста: разрешать регистрацию, смену email и гостевой чекаут только с доменов из списка, с управлением списком в админке. Покрыть все пути создания аккаунта и решить exact-domain vs suffix.",
-        "en": "Currently only domain blocking (blacklist) exists. Add a whitelist mode: allow registration, email changes and guest checkout only from listed domains, with admin management. Cover all account-creation paths and decide exact-domain vs suffix matching."
+        "ru": "Один список email-доменов с переключателем режима blacklist/whitelist (таблица email_domains с kind blocked/allowed, списки не затирают друг друга). В whitelist разрешены только домены из списка (домен и поддомены по границе метки), blacklist — точное совпадение. Проверки на регистрации, OAuth-регистрации, смене email и гостевом чекауте; существующие аккаунты не ломаются; ошибка 400 email_domain_not_allowed.",
+        "en": "Single email-domain list with a blacklist/whitelist mode switch (email_domains table with blocked/allowed kind; lists do not overwrite each other). In whitelist mode only listed domains are allowed (domain and subdomains on label boundaries), blacklist uses exact matching. Checks cover registration, OAuth registration, email change and guest checkout; existing accounts stay unaffected; error 400 email_domain_not_allowed."
       }
     },
     {
