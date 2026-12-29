@@ -1,11 +1,11 @@
 ---
 title: 'Documentation'
-description: 'Installation, configuration, Lua contracts and Server-Driven UI. Everything needed to run and extend SaviorBill.'
+description: 'How to launch a self-hosted digital store for keys, subscriptions and access with SaviorBill: installation, configuration, payments, automatic delivery, Lua contracts and Server-Driven UI.'
 section: 'getting-started'
 order: 0
 ---
 
-SaviorBill is a self-hosted billing and digital commerce platform: service catalog, pricing, key pools, payments, promo codes, triggers, plugins and isolated Lua logic. This page is the entry point to the documentation.
+SaviorBill is a self-hosted digital store for keys, subscriptions and access: storefront, service catalog and pricing, key pools, payments, automatic delivery, promo codes, triggers, plugins and isolated Lua logic. Under the hood it is a full billing engine and Server-Driven UI, packaged as a ready-to-run store for digital goods. This page is the entry point to the documentation.
 
 ## Getting started
 

@@ -14,11 +14,11 @@ const t = useTranslations(lang);
 const demoHealth = (releasesCache as { demoHealth?: { appVersion?: string; releaseChannel?: string } }).demoHealth;
 const demoVersion = demoHealth?.appVersion || '0.2.4';
 
-const title = lang === 'ru' ? 'Демо-стенды SaviorBill' : 'SaviorBill Demo';
+const title = lang === 'ru' ? 'Демо магазина цифровых товаров' : 'Digital Store Demo';
 const description =
   lang === 'ru'
-    ? 'Протестируйте реальный инстанс SaviorBill вживую: админ-панель управления биллингом и клиентский кабинет.'
-    : 'Test a live SaviorBill instance: billing Admin Panel and Customer Portal.';
+    ? 'Посмотрите, как работает готовый магазин цифровых ключей, подписок и доступов: админ-панель, витрина и личный кабинет покупателя.'
+    : 'Explore a live self-hosted digital store: admin panel, storefront and customer portal with automatic delivery.';
 ---
 
 <BaseLayout title={title} description={description} lang={lang}>

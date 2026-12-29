@@ -12,13 +12,13 @@ interface Props {
 
 const { lang } = Astro.props;
 
-const title = lang === 'ru' 
-  ? 'Биллинг и движок продаж на вашем сервере'
-  : 'Self-Hosted Billing & Digital Commerce Engine';
+const title = lang === 'ru'
+  ? 'Магазин цифровых ключей, подписок и доступов на вашем сервере'
+  : 'Self-Hosted Store for Digital Keys, Subscriptions & Access';
 
 const description = lang === 'ru'
-  ? 'SaviorBill — событийно-ориентированная self-hosted платформа биллинга и движок магазина: мультивалютный баланс, Server-Driven UI (sbuiSDK) и изолированная Lua-песочница.'
-  : 'SaviorBill is an event-driven self-hosted billing engine & digital commerce storefront with multi-currency balance, Server-Driven UI, and isolated Lua runtime.';
+  ? 'SaviorBill — готовый self-hosted магазин цифровых ключей, подписок и доступов: продавайте VPN-подписки, ключи и лицензии, AI-доступы, VPS/хостинг, Telegram-подписки и цифровые товары с автовыдачей, оплатой и личным кабинетом. Без комиссий, на вашем сервере.'
+  : 'SaviorBill is a ready-to-run self-hosted store for digital keys, subscriptions and access: sell VPN subscriptions, license keys, AI access, VPS/hosting, Telegram memberships and digital goods with a storefront, payments, automatic delivery and a customer portal. Zero commissions, on your own server.';
 
 const jsonLd = [
   {
@@ -26,7 +26,28 @@ const jsonLd = [
     '@type': 'SoftwareApplication',
     'name': 'SaviorBill',
     'applicationCategory': 'BusinessApplication',
+    'applicationSubCategory': 'Digital Storefront, Subscription Billing',
     'operatingSystem': 'Linux, Docker',
+    'keywords': lang === 'ru'
+      ? 'магазин цифровых товаров, магазин цифровых ключей, продажа подписок, автовыдача ключей, VPN-подписки, AI-доступы, self-hosted биллинг, WHMCS альтернатива, Paymenter альтернатива'
+      : 'digital store, digital goods storefront, license key store, sell subscriptions, automatic delivery, VPN store, AI access, self-hosted billing, WHMCS alternative, Paymenter alternative',
+    'featureList': lang === 'ru'
+      ? [
+          'Готовая витрина и каталог цифровых товаров',
+          'Автовыдача ключей, подписок и доступов',
+          'Приём платежей и вебхуки (ЮKassa, CryptoBot и другие)',
+          'Личный кабинет и Server-Driven UI (sbuiSDK)',
+          'Рекуррентные подписки, продления и промокоды',
+          'Self-hosted: данные и логика на вашем сервере'
+        ]
+      : [
+          'Ready-to-use storefront and digital product catalog',
+          'Automatic delivery of keys, subscriptions and access',
+          'Payments and webhooks (YooKassa, CryptoBot and more)',
+          'Customer portal and Server-Driven UI (sbuiSDK)',
+          'Recurring subscriptions, renewals and promo codes',
+          'Self-hosted: data and logic on your own server'
+        ],
     'offers': {
       '@type': 'Offer',
       'price': '0',

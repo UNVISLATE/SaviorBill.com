@@ -31,8 +31,8 @@ const latestStable = sbReleases.find((r) => !r.prerelease) || sbReleases[0] || n
         <h1 data-reveal="fade-down" data-eager class="badge-pill inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-semibold tracking-tight">
           <span>
             {lang === 'ru'
-              ? 'SaviorBill — Self-Hosted платформа биллинга и цифровых продаж'
-              : 'SaviorBill — Self-Hosted Billing & Digital Sales Platform'}
+              ? 'SaviorBill — готовый магазин цифровых ключей, подписок и доступов'
+              : 'SaviorBill — ready-made store for digital keys, subscriptions & access'}
           </span>
         </h1>
 
@@ -56,9 +56,7 @@ const latestStable = sbReleases.find((r) => !r.prerelease) || sbReleases[0] || n
 
       <!-- Short Subtitle -->
       <p data-reveal="fade-up" data-eager style="--reveal-delay: 120ms" class="hero-subtitle max-w-2xl mx-auto text-xs sm:text-base leading-relaxed px-1">
-        {lang === 'ru'
-          ? 'Событийно-ориентированный биллинг для VPN, SaaS, хостинга и ключей с изолированной Lua-логикой и Server-Driven UI.'
-          : 'Event-driven billing engine for VPN, SaaS, hosting, and digital keys powered by isolated Lua and Server-Driven UI.'}
+        {t('hero.subtitle')}
       </p>
 
       <!-- Terminal & Action Buttons (Centered) -->

@@ -15,7 +15,7 @@ const {
   description,
   lang = 'ru',
   canonical,
-  image = 'https://saviorbill.com/og-image.png',
+  image,
   type = 'website',
   jsonLd,
   noindex = false
@@ -31,9 +31,10 @@ const ruUrl = `${siteUrl}${withTrailingSlash}`;
 const enUrl = `${siteUrl}/en${withTrailingSlash}`;
 
 // Ensure image is always a full absolute HTTPS URL (MANDATORY for Telegram, Twitter, Discord)
-const ogImageUrl = image.startsWith('http') 
-  ? image 
-  : `${siteUrl}${image.startsWith('/') ? image : `/${image}`}`;
+const defaultOgImage = lang === 'ru' ? `${siteUrl}/og-image-ru.png` : `${siteUrl}/og-image.png`;
+const ogImageUrl = image
+  ? (image.startsWith('http') ? image : `${siteUrl}${image.startsWith('/') ? image : `/${image}`}`)
+  : defaultOgImage;
 const fullTitle = title.startsWith('SaviorBill') ? title : `SaviorBill — ${title}`;
 ---
 
