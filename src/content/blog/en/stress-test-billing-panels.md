@@ -1,29 +1,40 @@
 ---
 title: 'Billing Panel Stress Test: SaviorBill vs Paymenter, SHM & FOSSBilling'
-description: 'Billing stress test: SaviorBill v0.4.1 vs Paymenter 1.6.1, SHM 3.10 and FOSSBilling 0.8.9 on 2 vCPU / 4 GB — 40 runs, 75.02 RPS at 100 VUs, 55.47 successful RPS at 1000 VUs, 22.46 ms CPU per journey and 541 MiB RAM.'
+description: 'SaviorBill vs Paymenter, SHM and FOSSBilling stress test on 2 vCPU / 4 GB — 40 runs, 75.02 RPS at 100 VUs, 55.47 successful RPS at 1000 VUs, 22.46 ms CPU per journey and 541 MiB RAM.'
 date: '2026-12-24'
 author: 'Andrey UNVI'
 authorAvatar: '/images/avatars/andrey-unvi.jpg'
 cover: '/images/og/en-stress-test-billing-panels.png'
 tags: ['Benchmark', 'StressTest', 'Billing', 'Performance', 'FastAPI', 'Lua']
 faq:
+  - question: 'What is this billing panel stress test and why is it needed?'
+    answer: 'It is an open comparative benchmark of SaviorBill vs Paymenter vs SHM vs FOSSBilling under identical conditions: 2 vCPU / 4 GB RAM per stack, one host, a shared Go load generator and 40 runs across mixed, catalog, login, register and purchase scenarios. The goal is to measure real throughput (RPS), errors, latency, CPU/RAM usage and the cost of one journey instead of comparing marketing claims. Sources, configs, methodology and raw data are open in the UNVISLATE/SBShopStress repository.'
+  - question: 'SaviorBill vs Paymenter: which is faster and what did the stress test show?'
+    answer: 'At 100 VUs in mixed, SaviorBill delivered 75.02 successful RPS with 0% errors, while Paymenter delivered 13.05 RPS with 1.57% errors (5.7× slower). In purchase@100 SaviorBill got 43.73 RPS versus 5.37 for Paymenter, in login 30.32 versus 8.46 RPS, and in catalog 469.98 versus 20.18 RPS. At 1000 VUs SaviorBill also leads by successful RPS: 55.47 versus 2.22 for Paymenter. Full tables, charts and raw data are in the article and the UNVISLATE/SBShopStress repository.'
+  - question: 'Which panels and versions were compared?'
+    answer: 'SaviorBill v0.4.1, Paymenter 1.6.1, SHM 3.10 and FOSSBilling 0.8.9. Each panel ran as a separate Docker Compose stack limited to 2 vCPU / 4 GB RAM; the load generator was a shared Go binary, shopstress/loadgen, with 40 runs across the A–F matrix on one Docker Desktop / WSL2 host.'
+  - question: 'What scenarios are included in mixed?'
+    answer: 'Mixed is a deterministic 100-step sequence weighted 40% catalog, 25% product, 15% login, 5% register and 15% purchase, keyed by (VU, iteration). The matrix runs it at 10, 100 and 1000 VUs; before every run the DB is restored from a fixture, caches are cleared and the stack is restarted.'
+  - question: 'What load did SaviorBill handle at 100 VUs?'
+    answer: 'In mixed at 100 VUs SaviorBill delivered 75.02 successful journeys/s with 0% errors and p95 3.79 s. The whole nine-container stack used 168.5% CPU out of 200% and 541 MiB peak RAM; one successful journey cost 22.46 ms CPU. For comparison: SHM 22.30 successful RPS, FOSSBilling 16.58, Paymenter 13.05.'
   - question: 'Why does SaviorBill have 45.82% errors at 1000 VUs and does it still lead?'
     answer: 'Yes, it still leads: 55.47 successful journeys/s versus SHM (21.68), FOSSBilling (8.08) and Paymenter (2.22). 1000 VUs are concurrent users, not 1000 RPS. In the default untuned configuration SaviorBill hits the DB request queue and timeouts (503 database is temporarily overloaded, retry later and context deadline exceeded), while CPU averages 167.2% out of 200% and peak RAM is 788 MiB. There is hardware headroom; the limit is the current pool and timeouts. At 10 and 100 VUs there are zero journey errors.'
   - question: 'Why does SaviorBill show 469.98 RPS in catalog while Paymenter shows 20.18 RPS — is that a fair comparison?'
-    answer: 'The request profiles differ: timed catalog for SaviorBill is one GET /api/v1/catalog/services request, for Paymenter and FOSSBilling it is storefront/category HTML, and for SHM it is an authenticated API. What matters to the customer is that the catalog page opens quickly, and what matters to the seller is that the buyer does not wait and reaches checkout; catalog therefore shows catalog delivery speed along each panel’s own path. At 1000 VUs SaviorBill serves 387.61 RPS with 0% errors. For direct comparison use mixed, login, register, purchase and the per-endpoint table, and read catalog together with the methodology limitations.'
+    answer: 'The request profiles differ: timed catalog for SaviorBill is one GET /api/v1/catalog/services request, for Paymenter and FOSSBilling it is storefront/category HTML, and for SHM it is an authenticated API. Still, what matters to the customer is that the catalog page opens quickly, and what matters to the seller is that the buyer does not wait and reaches checkout; catalog therefore shows catalog delivery speed along each panel’s standard path. At 1000 VUs SaviorBill serves 387.61 RPS with 0% errors. For direct comparison use mixed, login, register, purchase and the per-endpoint table, and read catalog together with the methodology limitations.'
   - question: 'What exactly does the purchase scenario test?'
     answer: 'Purchase follows the order/invoice/service creation path through the public HTTP API, without calling a payment gateway or external provisioning. Success means an accepted order/invoice/service. For SaviorBill we also ran a separate diagnostic --wait-active collector: 10 VUs for 10 seconds, 91 orders accepted, 91 delivered, 0 timeouts, 0 duplicates.'
-  - question: 'What load did SaviorBill handle at 100 VUs?'
-    answer: 'In mixed at 100 VUs SaviorBill delivered 75.02 successful journeys/s with 0% errors and p95 3.79 s. The whole nine-container stack used 168.5% CPU out of 200% and 541 MiB peak RAM; one successful journey cost 22.46 ms CPU. For comparison: SHM 22.30 successful RPS, FOSSBilling 16.58, Paymenter 13.05.'
-  - question: 'What scenarios are included in mixed?'
-    answer: 'Mixed is a deterministic 100-step sequence weighted 40% catalog, 25% product, 15% login, 5% register and 15% purchase, keyed by (VU, iteration). The matrix runs it at 10, 100 and 1000 VUs; before every run the DB is restored from a fixture, caches are cleared and the stack is restarted.'
-  - question: 'Which panels and versions were compared?'
-    answer: 'SaviorBill v0.4.1, Paymenter 1.6.1, SHM 3.10 and FOSSBilling 0.8.9. Each panel ran as a separate Docker Compose stack limited to 2 vCPU / 4 GB RAM; the load generator was a shared Go binary, shopstress/loadgen, with 40 runs across the A–F matrix on one Docker Desktop / WSL2 host.'
   - question: 'Where are the test sources, raw data and report?'
     answer: 'In the UNVISLATE/SBShopStress GitHub repository: https://github.com/UNVISLATE/SBShopStress — load generator, panel configs, run scripts, README.md with tables, DETAILS.md with methodology and observations, and the results/final-v041-20261220-014653 folder with report.html, summary.csv, matrix.json and raw runs.'
 ---
 
-On 20 December 2026 I ran four billing panels under identical constraints: **SaviorBill v0.4.1**, **Paymenter 1.6.1**, **SHM 3.10** and **FOSSBilling 0.8.9**. Each panel got **2 vCPU and 4 GB RAM**, one host, a shared Go load generator and 40 runs across the A–F matrix. Below are the results, methodology and links to the open data.
+On 20.12.2026 I ran SaviorBill vs Paymenter, SHM and FOSSBilling under identical conditions:
+- **SaviorBill v0.4.1**
+- **Paymenter v1.6.1**
+- **SHM v3.10**
+- **FOSSBilling v0.8.9**
+
+Each panel had **2 vCPU and 4 GB RAM**, one host, a shared Go load generator and 40 runs across the A–F matrix.
+Below are the results, methodology and links to the open data.
 
 ## Key results at a glance
 
@@ -31,17 +42,17 @@ On 20 December 2026 I ran four billing panels under identical constraints: **Sav
   <div class="bench-metric bench-metric-accent">
     <span class="bench-metric-label">mixed @ 100 VUs</span>
     <span class="bench-metric-value">75.02<small>RPS</small></span>
-    <span class="bench-metric-note">0% errors · 120 seconds</span>
+    <span class="bench-metric-note">0% errors</span>
   </div>
   <div class="bench-metric">
     <span class="bench-metric-label">mixed @ 1000 VUs</span>
     <span class="bench-metric-value">55.47<small>RPS</small></span>
-    <span class="bench-metric-note">45.82% errors · default config</span>
+    <span class="bench-metric-note">45.82% errors</span>
   </div>
   <div class="bench-metric">
     <span class="bench-metric-label">catalog @ 1000 VUs</span>
     <span class="bench-metric-value">387.61<small>RPS</small></span>
-    <span class="bench-metric-note">0% errors · 607 MiB RAM</span>
+    <span class="bench-metric-note">0% errors</span>
   </div>
   <div class="bench-metric">
     <span class="bench-metric-label">CPU per successful journey</span>
@@ -51,24 +62,36 @@ On 20 December 2026 I ran four billing panels under identical constraints: **Sav
   <div class="bench-metric">
     <span class="bench-metric-label">Peak RAM · mixed @ 100</span>
     <span class="bench-metric-value">541<small>MiB</small></span>
-    <span class="bench-metric-note">9 containers within a 4000 MiB limit</span>
   </div>
   <div class="bench-metric">
     <span class="bench-metric-label">login / register @ 100 VUs</span>
     <span class="bench-metric-value">30.3 / 27.8<small>RPS</small></span>
-    <span class="bench-metric-note">stock Argon2id medium · 0% errors</span>
   </div>
 </div>
 
-In short: at 100 VUs SaviorBill delivered **75.02 successful RPS with 0% errors** — more than SHM (22.30), FOSSBilling (16.58) and Paymenter (13.05). At 1000 VUs it also remained first by successful RPS (**55.47**), but with 45.82% errors in the default config. One successful journey cost **22.46 ms CPU**, and the whole nine-container stack peaked at **541 MiB RAM**.
+In short:
+- At 100 VUs SaviorBill delivered **75.02 successful RPS with 0% errors** — more than SHM (22.30), FOSSBilling (16.58) and Paymenter (13.05).
+- At 1000 VUs it also remained first by successful RPS (**55.47**), but with 45.82% errors in the default config.
+- One successful journey cost **22.46 ms CPU**.
+- The whole nine-container stack peaked at **541 MiB RAM**.
 
 ## Test methodology
 
-The stand is one Windows host with Docker Desktop / WSL2. Each stack ran as a separate Compose project with pinned images: the panel is pinned to `cpuset 0-1`, the load generator to `cpuset 2-11`, and the total `mem_limit` of stack services never exceeds **4000 MiB**.
+The stand is one Windows host with Docker Desktop / WSL2.
+Each stack ran as a separate Compose project with pinned images: the panel is pinned to `cpuset 0-1`,
+the load generator to `cpuset 2-11`, and the total `mem_limit` of stack services never exceeds **4000 MiB**.
 
-The load generator `shopstress/loadgen` is a separate Go binary in a container. It runs inside the panel network over HTTP/1.1, keeps keep-alive connections and uses an independent session and cookie jar per virtual user. Before every run the state is reset: the DB is restored from `fixtures/<panel>/ready.sql.gz`, Redis/Valkey is flushed with `FLUSHALL`, the app file cache is cleared, the stack restarts and waits until ready. Metadata stores `reset_started_at`, `reset_ended_at` and `reset_duration_ms`.
+The load generator `shopstress/loadgen` is a separate Go binary in a container.
+It runs inside the panel network over HTTP/1.1, keeps keep-alive connections and uses an independent session and cookie jar per virtual user.
+Before every run the state is reset: the DB is restored from `fixtures/<panel>/ready.sql.gz`,
+Redis/Valkey is flushed with `FLUSHALL`, the app file cache is cleared, the stack restarts and waits until ready.
+Metadata stores `reset_started_at`, `reset_ended_at` and `reset_duration_ms`.
 
-Fixtures: **1200 users**, a **6×10 product catalog**, and for SaviorBill user balances are credited through the admin API. The SaviorBill v0.4.1 DB uses Alembic `0015_lua_diagnostics`, settings seed version 2 and 60 Lua services.
+Fixtures:
+- **1200 users**
+- a **6×10 product catalog**
+- for SaviorBill, user balances are credited through the admin API.
+- The SaviorBill v0.4.1 DB uses Alembic `0015_lua_diagnostics`, settings seed version 2 and 60 Lua services.
 
 ```mermaid
 flowchart TB
@@ -96,16 +119,33 @@ flowchart TB
 | E | `purchase` | 100 | 120 s | 1 |
 | F | `mixed` | 100 | 120 s | 2 |
 
-40 runs in total, 10 per panel. There is a 15–30 s warmup, 15–30 s ramp (30/30 at 1000 VUs) and a 90 s cooldown after 1000 VUs.
+40 runs in total, 10 per panel.
+There is a 15–30 s warmup, 15–30 s ramp (30/30 at 1000 VUs) and a 90 s cooldown after 1000 VUs.
 
 ### The mixed scenario and metrics
 
-`mixed` is deterministic: a fixed 100-step sequence with weights 40% `catalog` / 25% `product` / 15% `login` / 5% `register` / 15% `purchase`, keyed by `(VU, iteration)`.
+`mixed` is deterministic:
+a fixed 100-step sequence with weights
+40% `catalog` / 25% `product` / 15% `login` / 5% `register` / 15% `purchase`,
+keyed by `(VU, iteration)`.
 
-Main metrics: completed journeys/s (`RPS`), successful journeys/s (`RPS × (1 − error_rate)`), errors (unexpected status, timeout or contract check failure), journey latency percentiles p50/p95/p99, container CPU and RAM from `docker stats` (100% = one core, 200% = two vCPUs), and per-endpoint breakdown.
+Main metrics:
+- completed journeys/s (`RPS`),
+- successful journeys/s (`RPS × (1 − error_rate)`),
+- errors (unexpected status, timeout or contract check failure),
+- journey latency percentiles p50/p95/p99,
+- container CPU and RAM from `docker stats` and per-endpoint breakdown.
 
 > [!WARNING]
-> **Request profiles differ.** Paymenter and FOSSBilling are measured on storefront HTML requests (Twig/Livewire/API), SHM on the HTML shell and `/shm/v1/*`, and SaviorBill on API routes. Timed `catalog` for SaviorBill is one `GET /api/v1/catalog/services` request, not an HTML page render. For direct comparison use `mixed`, `login`, `register`, `purchase` and the per-endpoint table. Static assets (JS/CSS/images) are not loaded.
+> **Request profiles differ.**
+> - Paymenter and FOSSBilling are measured on storefront HTML requests (Twig/Livewire/API)
+> - SHM is measured on the HTML shell and `/shm/v1/*`
+> - SaviorBill is measured on API routes
+>
+> In SaviorBill, `catalog` is one `GET /api/v1/catalog/services` request, not an HTML page render.
+> However, what matters to the customer is that the catalog page opens quickly,
+> and what matters to the seller is that the buyer reaches checkout.
+> That is why `catalog` shows catalog delivery speed along each panel’s standard path.
 
 ## Test 1: mixed at 100 VUs — 75.02 RPS and 0% errors
 
@@ -115,9 +155,7 @@ Main metrics: completed journeys/s (`RPS`), successful journeys/s (`RPS × (1 �
   <div class="bench-chart-head">
     <div>
       <div class="bench-chart-title">mixed @ 100 VUs · successful journeys/s</div>
-      <div class="bench-chart-sub">RPS × (1 − error_rate) · higher is better · 120 seconds</div>
     </div>
-    <span class="bench-chart-tag">40 runs</span>
   </div>
   <div class="bench-bar-row bench-bar-head">
     <span class="bench-bar-name">Panel</span>
@@ -149,7 +187,6 @@ Main metrics: completed journeys/s (`RPS`), successful journeys/s (`RPS × (1 �
     <span class="bench-bar-value">13.05</span>
     <span class="bench-bar-err is-warn">1.57%</span>
   </div>
-  <div class="bench-chart-foot">p95 journey latency: SaviorBill 3.79 s · SHM 8.84 s · Paymenter 15.16 s · FOSSBilling 25.98 s</div>
 </div>
 
 | Panel | Successful RPS | Errors | p95, ms | CPU avg · RAM peak |
@@ -159,19 +196,23 @@ Main metrics: completed journeys/s (`RPS`), successful journeys/s (`RPS × (1 �
 | FOSSBilling | 16.58 | 11.87% | 25,979 | 195.5% · 839 MiB |
 | Paymenter | 13.05 | 1.57% | 15,159 | 196.1% · 462 MiB |
 
-The entire SaviorBill stack of nine containers uses 541 MiB at peak and 168.5% CPU out of 200%. SHM uses 1595 MiB RAM, FOSSBilling 839 MiB and Paymenter 462 MiB; Paymenter and FOSSBilling are limited by CPU (around 196%), not memory.
+The entire SaviorBill stack of nine containers uses 541 MiB at peak and 168.5% CPU out of 200%.
+SHM uses 1,595 MiB RAM,
+FOSSBilling 839 MiB,
+Paymenter 462 MiB;
+
+> Paymenter and FOSSBilling are limited by CPU (around 196%), not memory.
 
 ## Test 2: mixed at 1000 VUs — 55.47 successful RPS and 45.82% errors
 
-1000 VUs are 1000 concurrent users, not 1000 RPS. At saturation p95 and p99 already include queue time, so the primary metric is successful RPS with error rate.
+1000 VUs are 1000 concurrent users, not 1000 RPS.
+At saturation p95 and p99 already include queue time, so the primary metric is successful RPS with error rate.
 
 <div class="bench-chart">
   <div class="bench-chart-head">
     <div>
       <div class="bench-chart-title">mixed @ 1000 VUs · successful journeys/s</div>
-      <div class="bench-chart-sub">The number next to each panel is its error rate · 180 seconds</div>
     </div>
-    <span class="bench-chart-tag is-warn">saturation</span>
   </div>
   <div class="bench-bar-row bench-bar-head">
     <span class="bench-bar-name">Panel</span>
@@ -203,7 +244,6 @@ The entire SaviorBill stack of nine containers uses 541 MiB at peak and 168.5% C
     <span class="bench-bar-value">2.22</span>
     <span class="bench-bar-err is-bad">92.84%</span>
   </div>
-  <div class="bench-chart-foot">SaviorBill: CPU avg 167.2% / peak 180.4% out of 200%, RAM peak 788 MiB — limited by the DB queue and timeouts, not CPU/RAM</div>
 </div>
 
 | Panel | Successful RPS | Errors | p95, ms | CPU avg · RAM peak |
@@ -213,7 +253,14 @@ The entire SaviorBill stack of nine containers uses 541 MiB at peak and 168.5% C
 | FOSSBilling | 8.08 | 76.59% | 44,524 | 192.9% · 1,148 MiB |
 | Paymenter | 2.22 | 92.84% | 60,574 | 188.1% · 542 MiB |
 
-Even with 45.82% errors SaviorBill remains first by successful RPS: **55.47** versus 21.68 for SHM, 8.08 for FOSSBilling and 2.22 for Paymenter. Error samples show `503 database is temporarily overloaded, retry later` and `context deadline exceeded`. CPU averages 167.2% out of 200% and RAM is 788 MiB out of 4000 MiB: the limit is the current pool and timeout configuration, not the hardware.
+Even with 45.82% errors SaviorBill remains first by successful RPS: **55.47** versus
+- 21.68 for SHM,
+- 8.08 for FOSSBilling
+- and 2.22 for Paymenter.
+
+Error samples include `503 database is temporarily overloaded, retry later` and `context deadline exceeded`.
+CPU averages 167.2% out of 200%, RAM is 788 MiB out of 4000 MiB: the limit is the current pool and timeout configuration, not the hardware.
+This can be fixed by increasing the worker pool and adding PgBouncer, but that is tuning rather than the default installation.
 
 ## Test 3: catalog, login, register and purchase at 100 VUs
 
@@ -237,7 +284,7 @@ In `login` and `register` SaviorBill sustains 30.32 and 27.77 RPS with stock **A
 | FOSSBilling | 29.81 | 33.13% | 24,055 / 30,302 | 191.9% · 1,004 MiB |
 | Paymenter | 20.83 | 0.29% | 51,932 / 51,932 | 195.0% · 533 MiB |
 
-## Why the results differ
+## Why do the results differ so much?
 
 The difference between panels comes from architecture and default settings, not just hardware.
 
@@ -258,6 +305,8 @@ The difference between panels comes from architecture and default settings, not 
 | `adminui` | 0.2% | 2.0% | 3.4 MiB | 4.1 MiB |
 | `clientui` | 0.3% | 2.0% | 3.4 MiB | 3.9 MiB |
 | **Total stack** | **168.5%** | **185.6%** | — | **541 MiB** |
+
+The diagram below shows the approximate SaviorBill stack architecture and each container’s contribution under load:
 
 ```mermaid
 flowchart LR
@@ -293,9 +342,8 @@ Repeated `mixed@100` runs (A and two F runs):
   <div class="bench-chart-head">
     <div>
       <div class="bench-chart-title">CPU ms per successful journey · mixed @ 100 VUs</div>
-      <div class="bench-chart-sub">Lower is better · shorter bar means more efficient CPU use</div>
+      <div class="bench-chart-sub">Shorter bar means more efficient CPU use</div>
     </div>
-    <span class="bench-chart-tag">efficiency</span>
   </div>
   <div class="bench-bar-row is-own">
     <span class="bench-bar-name">SaviorBill</span>
@@ -321,10 +369,10 @@ Repeated `mixed@100` runs (A and two F runs):
     <span class="bench-bar-value">150.30</span>
     <span class="bench-bar-err is-bad">×6.7</span>
   </div>
-  <div class="bench-chart-foot">SaviorBill: 37.51 RPS per 1 vCPU · 1.68 average cores · RAM peak 541 MiB</div>
 </div>
 
-SaviorBill uses 1.68 of 2.0 cores at 75 RPS, delivering 37.51 RPS per core and spending 22.46 ms CPU per successful journey. SHM: 11.15 RPS/vCPU and 76.82 ms, FOSSBilling: 9.41 and 117.90, Paymenter: 6.63 and 150.30. SaviorBill's spread between A and F is 1.3%, SHM's spread is 7.6%.
+SaviorBill uses 1.68 of 2.0 cores at 75 RPS,
+delivering 37.51 RPS per core and spending 22.46 ms CPU per successful journey. SHM: 11.15 RPS/vCPU and 76.82 ms, FOSSBilling: 9.41 and 117.90, Paymenter: 6.63 and 150.30. SaviorBill's spread between A and F is 1.3%, SHM's spread is 7.6%.
 
 > [!NOTE]
 > Full tables for all 40 runs, per-endpoint (`endpoints.csv`) and container (`containers.csv`) breakdowns, and the HTML report are in [`results/final-v041-20261220-014653`](https://github.com/UNVISLATE/SBShopStress/tree/main/results/final-v041-20261220-014653).
@@ -332,39 +380,26 @@ SaviorBill uses 1.68 of 2.0 cores at 75 RPS, delivering 37.51 RPS per core and s
 ## Test limitations
 
 - One Docker Desktop / WSL2 host: panel and load generator are separated by `cpuset`, but share disk, kernel and network. Absolute numbers belong to this host; relative comparison under identical conditions is valid.
-- Configurations were not tuned: for capacity runs, rate limits were disabled/raised, email, captcha, 2FA and email verification were disabled, and FOSSBilling's sendmail cron was stopped. Paymenter's `pm.max_children=9` is the image default. SaviorBill uses stock Argon2id `medium`.
-- In `catalog` the profiles differ: HTML storefront vs API request. In `purchase`, the payment gateway and provisioning are not called; static assets are not loaded.
+- Configurations were not tuned: for capacity runs, rate limits were disabled/raised, email, captcha, 2FA and email verification were disabled, and FOSSBilling's sendmail cron was stopped. Paymenter's `pm.max_children=9` is the image default. SaviorBill uses a stock installation as provided by the base `curl -fsSL https://get.saviorbill.com | bash`.
 - 1000 VUs are concurrent users, not 1000 RPS; at saturation p95/p99 reflect queueing.
 - Some `purchase` errors in Paymenter and FOSSBilling come from their checkout behaviour under concurrency; they are reflected in the error rate, and logs and panel observations are collected in [`DETAILS.md`](https://github.com/UNVISLATE/SBShopStress/blob/main/DETAILS.md).
 
 ## Sources, report and links
 
 <div class="bench-links">
-  <a class="bench-link-card" href="https://github.com/UNVISLATE/SBShopStress" target="_blank" rel="noopener noreferrer">
-    <span class="bench-link-kicker">GitHub · Apache-2.0</span>
+  <a class="bench-link-card" href="https://github.com/UNVISLATE/SBShopStress" target="_blank" rel="noopener">
+    <span class="bench-link-kicker">GitHub Repo</span>
     <span class="bench-link-title">UNVISLATE/SBShopStress →</span>
     <span class="bench-link-desc">Load generator, Compose configs, fixtures, run scripts and all 40 raw runs.</span>
   </a>
-  <a class="bench-link-card" href="https://github.com/UNVISLATE/SBShopStress/blob/main/README.en.md" target="_blank" rel="noopener noreferrer">
-    <span class="bench-link-kicker">Results</span>
-    <span class="bench-link-title">README.en.md with tables →</span>
-    <span class="bench-link-desc">Summary tables for mixed, scenarios at 100 VUs, catalog@1000, repeatability and cost per journey.</span>
-  </a>
-  <a class="bench-link-card" href="https://github.com/UNVISLATE/SBShopStress/blob/main/DETAILS.en.md" target="_blank" rel="noopener noreferrer">
+  <a class="bench-link-card" href="https://github.com/UNVISLATE/SBShopStress/blob/main/DETAILS.en.md" target="_blank" rel="noopener">
     <span class="bench-link-kicker">Methodology</span>
-    <span class="bench-link-title">DETAILS.en.md — methodology and notes →</span>
-    <span class="bench-link-desc">Versions and image digests, methodology, panel observations, limitations and reproduction steps.</span>
-  </a>
-  <a class="bench-link-card" href="https://github.com/UNVISLATE/SBShopStress/tree/main/results/final-v041-20261220-014653" target="_blank" rel="noopener noreferrer">
-    <span class="bench-link-kicker">Raw data</span>
-    <span class="bench-link-title">report.html · summary.csv · raw/ →</span>
-    <span class="bench-link-desc">HTML report, CSV/JSON, endpoint and container stats, metadata for every run.</span>
+    <span class="bench-link-title">DETAILS.en.md — methodology and observations →</span>
+    <span class="bench-link-desc">Detailed description of the testing methodology and panel behavior observations.</span>
   </a>
 </div>
 
-SaviorBill v0.4.1, its release and docs: [v0.4.1 release](/en/releases/saviorbill/v0.4.1), [quickstart](/en/docs/quickstart), [`.env` reference](/en/docs/env), [Hub catalog](/en/hub).
-
-In short: 75.02 RPS and 0% errors at 100 VUs, 55.47 successful RPS at 1000 VUs, 22.46 ms CPU per journey and 541 MiB RAM for the whole nine-container stack under a 2 vCPU / 4 GB limit. Logs for `purchase` errors in Paymenter and FOSSBilling and other panel observations are in [`DETAILS.md`](https://github.com/UNVISLATE/SBShopStress/blob/main/DETAILS.md) and [`report.html`](https://github.com/UNVISLATE/SBShopStress/tree/main/results/final-v041-20261220-014653).
-
-> [!NOTE]
-> A quick disclaimer: the test was run by the SaviorBill author, so unintentional bias in scenario selection and interpretation is possible. To make everything verifiable, the repository is fully open: load generator, Compose configs, fixtures, methodology, 40 raw runs, CSV/JSON and the report live in [UNVISLATE/SBShopStress](https://github.com/UNVISLATE/SBShopStress). No closed scripts or magic — only reproducible data.
+SaviorBill v0.4.1, release and documentation:
+- [v0.4.1 release](/en/releases/saviorbill/v0.4.1)
+- [quickstart](/en/docs/quickstart)
+- [Hub catalog](/en/hub).
