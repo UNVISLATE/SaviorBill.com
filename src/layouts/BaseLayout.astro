@@ -4,6 +4,7 @@ import Header from '../components/common/Header.astro';
 import Footer from '../components/common/Footer.astro';
 import SeoMeta from '../components/common/SeoMeta.astro';
 import AmbientBackground from '../components/common/AmbientBackground.astro';
+import Snowfall from '../components/common/Snowfall.astro';
 import CurtainTransition from '../components/common/CurtainTransition.astro';
 import MermaidEnhancer from '../components/common/MermaidEnhancer.astro';
 import RevealOnScroll from '../components/common/RevealOnScroll.astro';
@@ -89,6 +90,7 @@ const { title, description, lang = 'ru', jsonLd, type = 'website', image, noinde
     <noscript><div><img src="https://mc.yandex.ru/watch/114907773" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <CurtainTransition />
     <AmbientBackground />
+    <Snowfall />
     <Header lang={lang} />
     <main class="flex-1">
       <slot />

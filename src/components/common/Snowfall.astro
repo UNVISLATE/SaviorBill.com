@@ -1,0 +1,255 @@
+---
+// Site-wide snow layer: light six-point snowflakes + drifting snow dots.
+// Kept separate from the Hero background so it works on every page.
+---
+
+<canvas id="site-snow-canvas" class="site-snow-canvas" aria-hidden="true"></canvas>
+
+<style>
+  .site-snow-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 25;
+    pointer-events: none;
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-snow-canvas {
+      display: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function initSiteSnow() {
+      const canvas = document.getElementById('site-snow-canvas');
+      if (!canvas) return;
+      if (canvas.dataset.snowActive === '1') return;
+
+      if (window.__siteSnowCleanup) {
+        window.__siteSnowCleanup();
+        window.__siteSnowCleanup = null;
+      }
+
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      canvas.dataset.snowActive = '1';
+
+      const TAU = Math.PI * 2;
+      let w = 0;
+      let h = 0;
+      let dpr = 1;
+      let rafId = null;
+      let lastTime = 0;
+      let tick = 0;
+      let isHidden = document.hidden;
+
+      const targetMouse = { x: 0, y: 0, active: false };
+      const smoothMouse = { x: 0, y: 0 };
+
+      let flakes = [];
+      let snowflakes = [];
+
+      const PALETTE = {
+        dark: {
+          ice: '228, 255, 250',
+          teal: '45, 212, 191'
+        },
+        light: {
+          ice: '18, 116, 110',
+          teal: '0, 144, 128'
+        }
+      };
+
+      const rgba = (rgb, alpha) => `rgba(${rgb}, ${Math.max(0, Math.min(1, alpha))})`;
+
+      function buildParticles() {
+        const mobile = w < 700;
+        const areaScale = Math.min(1.55, Math.max(1, (w * h) / (1500 * 950)));
+        const flakeCount = Math.round((mobile ? 26 : 42) * areaScale);
+        const snowflakeCount = Math.round((mobile ? 4 : 7) * areaScale);
+
+        flakes = Array.from({ length: flakeCount }, () => {
+          const z = 0.18 + Math.random() * 0.82;
+          return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            z,
+            r: 0.8 + z * 2.3,
+            speed: 0.1 + z * 0.34,
+            sway: 10 + z * 24,
+            phase: Math.random() * TAU,
+            swaySpeed: 0.004 + Math.random() * 0.007,
+            alpha: 0.2 + z * 0.42,
+            color: Math.random() < 0.3 ? 'teal' : 'ice'
+          };
+        });
+
+        snowflakes = Array.from({ length: snowflakeCount }, () => {
+          const z = 0.55 + Math.random() * 0.45;
+          return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            z,
+            size: 5.5 + z * 9,
+            speed: 0.07 + z * 0.16,
+            sway: 16 + z * 28,
+            phase: Math.random() * TAU,
+            swaySpeed: 0.002 + Math.random() * 0.003,
+            spin: (Math.random() - 0.5) * 0.0022,
+            angle: Math.random() * TAU,
+            alpha: 0.17 + z * 0.19,
+            lineWidth: 0.85 + z * 0.5,
+            color: Math.random() < 0.3 ? 'teal' : 'ice'
+          };
+        });
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!targetMouse.active) {
+          targetMouse.x = smoothMouse.x = w * 0.5;
+          targetMouse.y = smoothMouse.y = h * 0.45;
+        }
+        buildParticles();
+      }
+
+      function drawSnowflake(x, y, size, angle, rgb, alpha, lineWidth) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.strokeStyle = rgba(rgb, alpha);
+        ctx.fillStyle = rgba(rgb, alpha);
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -size);
+          ctx.stroke();
+
+          const tipY = -size * 0.62;
+          const branch = size * 0.28;
+          const innerY = -size * 0.32;
+          const branch2 = size * 0.17;
+          ctx.beginPath();
+          ctx.moveTo(0, tipY);
+          ctx.lineTo(branch, tipY - branch * 0.72);
+          ctx.moveTo(0, tipY);
+          ctx.lineTo(-branch, tipY - branch * 0.72);
+          ctx.moveTo(0, innerY);
+          ctx.lineTo(branch2, innerY - branch2 * 0.72);
+          ctx.moveTo(0, innerY);
+          ctx.lineTo(-branch2, innerY - branch2 * 0.72);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(0.9, size * 0.07), 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function draw(now) {
+        if (isHidden) {
+          rafId = null;
+          return;
+        }
+
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(2.5, Math.max(0.35, (now - lastTime) / 16.6667));
+        lastTime = now;
+        tick += dt;
+
+        smoothMouse.x += (targetMouse.x - smoothMouse.x) * 0.04;
+        smoothMouse.y += (targetMouse.y - smoothMouse.y) * 0.04;
+
+        const light = document.documentElement.classList.contains('light');
+        const pal = light ? PALETTE.light : PALETTE.dark;
+        const ox = targetMouse.active ? (smoothMouse.x - w / 2) * 0.022 : 0;
+        const oy = targetMouse.active ? (smoothMouse.y - h / 2) * 0.022 : 0;
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (const s of snowflakes) {
+          s.y += s.speed * dt;
+          s.angle += s.spin * dt;
+          if (s.y - s.size * 1.4 > h) {
+            s.y = -s.size * 1.4;
+            s.x = Math.random() * w;
+          }
+          const px = s.x + Math.sin(tick * s.swaySpeed + s.phase) * s.sway - ox * s.z * 1.8;
+          const py = s.y - oy * s.z * 1.8;
+          drawSnowflake(px, py, s.size, s.angle, pal[s.color], s.alpha * (light ? 0.88 : 1), s.lineWidth);
+        }
+
+        for (const s of flakes) {
+          s.y += s.speed * dt;
+          if (s.y > h + 12) {
+            s.y = -12;
+            s.x = Math.random() * w;
+          }
+          const px = s.x + Math.sin(tick * s.swaySpeed + s.phase) * s.sway - ox * s.z * 1.7;
+          const py = s.y - oy * s.z * 1.7;
+          ctx.fillStyle = rgba(pal[s.color], s.alpha * (light ? 0.78 : 0.94));
+          ctx.beginPath();
+          ctx.arc(px, py, s.r, 0, TAU);
+          ctx.fill();
+        }
+
+        rafId = requestAnimationFrame(draw);
+      }
+
+      const onResize = () => resize();
+      const onMouseMove = (event) => {
+        targetMouse.x = event.clientX;
+        targetMouse.y = event.clientY;
+        targetMouse.active = true;
+      };
+      const onVisibility = () => {
+        isHidden = document.hidden;
+        if (!isHidden && !rafId) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(draw);
+        }
+      };
+
+      resize();
+      window.addEventListener('resize', onResize);
+      window.addEventListener('mousemove', onMouseMove, { passive: true });
+      document.addEventListener('visibilitychange', onVisibility);
+
+      const cleanup = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('visibilitychange', onVisibility);
+      };
+
+      window.__siteSnowCleanup = cleanup;
+      rafId = requestAnimationFrame(draw);
+    }
+
+    window.__siteSnowInit = initSiteSnow;
+    if (!window.__siteSnowBound) {
+      window.__siteSnowBound = true;
+      document.addEventListener('astro:page-load', initSiteSnow);
+    }
+    initSiteSnow();
+  })();
+</script>

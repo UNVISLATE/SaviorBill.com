@@ -261,45 +261,43 @@ html.light .site-mobile-action-icon {
   color: #334155;
 }
 
-.site-mobile-demo-dot {
-  position: relative;
+.site-mobile-demo-snow {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: #00c2ac;
+  transform-origin: 50% 50%;
+  animation: site-mobile-snow-sway 7.5s ease-in-out infinite;
+  will-change: transform;
 }
 
-.site-mobile-demo-dot::before,
-.site-mobile-demo-dot::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  background: #00c2ac;
-}
-
-.site-mobile-demo-dot::before {
-  width: 8px;
-  height: 8px;
-}
-
-.site-mobile-demo-dot::after {
+.site-mobile-demo-snow svg {
   width: 16px;
   height: 16px;
-  opacity: 0.25;
-  animation: site-mobile-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-@keyframes site-mobile-ping {
-  0% {
-    transform: scale(0.55);
-    opacity: 0.5;
-  }
-  75%,
+html.light .site-mobile-demo-snow {
+  color: #009080;
+}
+
+.site-mobile-action.is-active .site-mobile-demo-snow {
+  color: #ffffff;
+}
+
+html.light .site-mobile-action.is-active .site-mobile-demo-snow {
+  color: #007a6d;
+}
+
+@keyframes site-mobile-snow-sway {
+  0%,
   100% {
-    transform: scale(1.35);
-    opacity: 0;
+    transform: translate3d(-0.4px, -0.7px, 0) rotate(-5deg);
+  }
+  50% {
+    transform: translate3d(0.4px, 0.7px, 0) rotate(5deg);
   }
 }
 
@@ -335,7 +333,7 @@ html.light .site-mobile-foot {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-mobile-demo-dot::after {
+  .site-mobile-demo-snow {
     animation: none;
   }
 }

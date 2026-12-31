@@ -7,7 +7,10 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const year = new Date().getFullYear();
+const now = new Date();
+const year = now.getFullYear();
+const newYear = now.getMonth() === 11 ? year + 1 : year;
+const holidayGreeting = lang === 'ru' ? `С Новым ${newYear} годом!` : `Happy New Year ${newYear}!`;
 ---
 
 <footer class="mt-20 px-3 pb-8 sm:px-4 relative overflow-visible">
@@ -112,6 +115,12 @@ const year = new Date().getFullYear();
         <a href={getLocalePath('/legal/license', lang)} class="hover:text-white transition-colors">
           {lang === 'ru' ? 'Лицензия' : 'License'}
         </a>
+        <span class="new-year-badge">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2z" />
+          </svg>
+          <span>{holidayGreeting}</span>
+        </span>
       </div>
 
       <!-- Social & Community Buttons (Strictly Borderless, Uniform h-9 w-9, identical hover color) -->
@@ -173,3 +182,37 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<style>
+  .new-year-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: linear-gradient(120deg, rgba(245, 158, 11, 0.16), rgba(0, 144, 128, 0.18));
+    color: #fcd34d;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .new-year-badge svg {
+    width: 0.72rem;
+    height: 0.72rem;
+    color: #fbbf24;
+    flex-shrink: 0;
+  }
+
+  :global(html.light) .new-year-badge {
+    background: linear-gradient(120deg, rgba(217, 119, 6, 0.12), rgba(0, 144, 128, 0.12));
+    color: #92400e;
+  }
+
+  :global(html.light) .new-year-badge svg {
+    color: #d97706;
+  }
+</style>

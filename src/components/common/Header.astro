@@ -61,8 +61,17 @@ const mobileLinks = [
           alt="SaviorBill" 
           class="size-7 sm:size-8 object-contain"
         />
-        <span class="text-sm sm:text-lg font-bold tracking-tight header-brand-text">
+        <span class="header-brand-copy text-sm sm:text-lg font-bold tracking-tight header-brand-text">
           Savior<span class="text-[#009080]">Bill</span>
+          <img
+            class="header-brand-snow"
+            src="/images/new-year/wordmark-snow-cap.svg"
+            alt=""
+            width="56"
+            height="8"
+            aria-hidden="true"
+            decoding="async"
+          />
         </span>
       </a>
 
@@ -126,15 +135,21 @@ const mobileLinks = [
         <a
           href={getLocalePath('/demo', lang)}
           class={`header-btn h-9 px-3.5 rounded-xl text-xs font-medium hidden sm:inline-flex items-center gap-2 transition-all shrink-0 ${
-            cleanPath.startsWith('/demo')
-              ? 'bg-[#009080] text-white'
-              : 'bg-[oklch(0.24_0_0)] hover:bg-[oklch(0.28_0_0)] text-white'
+            cleanPath.startsWith('/demo') ? 'is-demo-active bg-[#009080] text-white' : 'bg-[oklch(0.24_0_0)] hover:bg-[oklch(0.28_0_0)] text-white'
           }`}
         >
-          <span class="relative flex size-2">
-            <span class={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${cleanPath.startsWith('/demo') ? 'bg-white' : 'bg-[#009080]'}`}></span>
-            <span class={`relative inline-flex rounded-full size-2 ${cleanPath.startsWith('/demo') ? 'bg-white' : 'bg-[#009080]'}`}></span>
-          </span>
+          <svg
+            class="demo-snow-icon size-3.5 shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4" />
+          </svg>
           <span>{t('nav.demo')}</span>
         </a>
 
@@ -179,3 +194,60 @@ const mobileLinks = [
     </div>
   </div>
 </header>
+
+<style>
+  .header-brand-copy {
+    position: relative;
+    display: inline-block;
+    line-height: 1;
+  }
+
+  .header-brand-snow {
+    position: absolute;
+    top: -0.18em;
+    left: 0;
+    width: 100%;
+    height: 0.667em;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  :global(html.light) .header-brand-snow {
+    filter: drop-shadow(0 0.5px 0.8px rgba(15, 23, 42, 0.3));
+  }
+
+  .demo-snow-icon {
+    color: #00c2ac;
+    transform-origin: 50% 50%;
+    animation: demo-snow-sway 7.5s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .is-demo-active .demo-snow-icon {
+    color: #ffffff;
+  }
+
+  :global(html.light) .demo-snow-icon {
+    color: #009080;
+  }
+
+  :global(html.light) .is-demo-active .demo-snow-icon {
+    color: #007a6d;
+  }
+
+  @keyframes demo-snow-sway {
+    0%,
+    100% {
+      transform: translate3d(-0.3px, -0.6px, 0) rotate(-5deg);
+    }
+    50% {
+      transform: translate3d(0.3px, 0.6px, 0) rotate(5deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-snow-icon {
+      animation: none;
+    }
+  }
+</style>

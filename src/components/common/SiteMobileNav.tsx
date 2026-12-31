@@ -73,6 +73,12 @@ const ICON_X = (
   </svg>
 );
 
+const ICON_SNOWFLAKE = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4" />
+  </svg>
+);
+
 const ICON_SUN = (
   <svg className="site-mobile-theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
     <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364-.707-.707M6.343 6.343l-.707-.707m12.728 0-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z" />
@@ -213,7 +219,7 @@ export default function SiteMobileNav({
                     className={`site-mobile-action${demoActive ? ' is-active' : ''}`}
                     onClick={() => setOpen(false)}
                   >
-                    <span className="site-mobile-demo-dot" aria-hidden="true" />
+                    <span className="site-mobile-demo-snow" aria-hidden="true">{ICON_SNOWFLAKE}</span>
                     <span>{ru ? 'Демо' : 'Live Demo'}</span>
                     <span className="site-mobile-action-arrow">→</span>
                   </a>
