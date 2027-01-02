@@ -66,6 +66,18 @@
       }
     },
     {
+      "id": "v0.4.3",
+      "version": "v0.4.3",
+      "title": {
+        "ru": "v0.4.3 — заморозка, контроль услуг и манифест",
+        "en": "v0.4.3 — Freeze, Service Controls & Manifest"
+      },
+      "summary": {
+        "ru": "Запланировано: манифест Lua-скрипта как единственный источник без снимка в услуге, полноценная заморозка с паузой срока и авторазморозкой, админские продление/восстановление/блокировка услуг, косметическое скрытие ключей, обновление названия тарифа при продлении и разделение рабочих и истёкших услуг/ключей в клиенте.",
+        "en": "Planned: Lua script manifest as the single source of truth without a service snapshot, full service freeze with expiry pause and auto-unfreeze, admin extend/restore/block controls, cosmetic key hiding, tier metadata refresh on renewal, and separate active/expired services and keys in the client."
+      }
+    },
+    {
       "id": "deploy-panels",
       "additional": true,
       "title": {
@@ -73,8 +85,8 @@
         "en": "Deployment integrations"
       },
       "summary": {
-        "ru": "Дополнительный внерелизный этап рядом с v0.4.2: готовые шаблоны развёртывания для 1Panel, Dokploy и Portainer на общем внутреннем compose с HTTP-gateway, проверка на живых панелях и документация. Публикация в официальные каталоги панелей — позже, по возможности.",
-        "en": "Additional unversioned track alongside v0.4.2: ready deployment templates for 1Panel, Dokploy and Portainer built on a shared internal compose with an HTTP gateway, live panel validation and documentation. Publishing to official panel catalogs comes later when possible."
+        "ru": "Дополнительный внерелизный этап после v0.4.3: готовые шаблоны развёртывания для 1Panel, Dokploy и Portainer на общем внутреннем compose с HTTP-gateway, проверка на живых панелях и документация. Публикация в официальные каталоги панелей — позже, по возможности.",
+        "en": "Additional unversioned track after v0.4.3: ready deployment templates for 1Panel, Dokploy and Portainer built on a shared internal compose with an HTTP gateway, live panel validation and documentation. Publishing to official panel catalogs comes later when possible."
       }
     },
     {
@@ -698,6 +710,96 @@
       "description": {
         "ru": "Фронтенды (веб-клиент, Telegram-бот, Telegram Mini App и др.) отдают branding.json со schema_version и whitelist полей (название, логотипы/favicon, цвета, ссылки). Бэкенд хранит профили источников (frontend id, raw manifest, hash, fetched_at, статус) отдельно для каждого фронтенда, поддерживает pull по внутреннему/публичному URL и push для фронтендов на других серверах, безопасную валидацию, фоновое обновление с cooldown и single-flight, кнопку «Обновить» в админке и слияние с ручными overrides в Admin → Branding. Публичный брендинг и админка получают профиль по frontend id; существующий client-брендинг сохраняется как default.",
         "en": "Frontends (web client, Telegram bot, Telegram Mini App, etc.) expose branding.json with schema_version and a field allowlist (name, logos/favicon, colors, links). The backend stores per-source profiles (frontend id, raw manifest, hash, fetched_at, status) separately for each frontend, supports pull by internal/public URL and push for frontends on other servers, safe validation, background refresh with cooldown and single-flight, an admin Refresh button, and merging with manual overrides in Admin → Branding. Public branding and admin UI resolve the profile by frontend id; existing client branding stays as the default."
+      }
+    },
+    {
+      "id": "v043-manifest-from-script",
+      "milestone": "v0.4.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Манифест Lua-скрипта как единственный источник",
+        "en": "Lua script manifest as single source of truth"
+      },
+      "description": {
+        "ru": "Убрать снимок манифеста из services.settings: публичный API услуги и серверная валидация заказа читают lua_scripts.settings.manifest по lua_script_id, при изменении манифеста инвалидируется кэш каталога, существующие услуги не требуют пересохранения. Миграция очищает устаревший manifest из настроек услуг, манифест строго валидируется при сохранении скрипта; Lua-контекст больше не получает манифест в service.settings.",
+        "en": "Remove the manifest snapshot from services.settings: the public service API and server-side order validation read lua_scripts.settings.manifest by lua_script_id, manifest changes invalidate the catalog cache, and existing services need no re-save. A migration strips legacy manifest keys from service settings, the manifest is strictly validated when the script is saved, and the Lua context no longer receives the manifest in service.settings."
+      }
+    },
+    {
+      "id": "v043-freeze-lifecycle",
+      "milestone": "v0.4.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Заморозка услуг: пауза срока, авторазморозка и настройки",
+        "en": "Service freeze: expiry pause, auto-unfreeze and settings"
+      },
+      "description": {
+        "ru": "Заморозка фиксирует frozen_at и freeze_until и ставит срок на паузу: обычная и автоматическая разморозка добавляют к expires_at длительность заморозки, ранняя разморозка срок не сдвигает (в клиенте показывается предупреждение). Настройки услуги allow_freeze и freeze_max_seconds, фоновая задача svc_unfreeze, исправление перепланирования expire/auto-renew/pending-config, Lua-действия freeze/unfreeze/start с fallback и рабочая разморозка из админки.",
+        "en": "Freeze records frozen_at and freeze_until and pauses the expiry: normal and automatic unfreeze add the frozen duration to expires_at, while an early unfreeze keeps the expiry unchanged (with a client warning). Per-service allow_freeze and freeze_max_seconds settings, the svc_unfreeze background task, fixed rescheduling of expire/auto-renew/pending-config, Lua freeze/unfreeze/start actions with fallback, and a working admin unfreeze."
+      }
+    },
+    {
+      "id": "v043-admin-service-controls",
+      "milestone": "v0.4.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Админ-управление услугой: продление, восстановление и блокировка",
+        "en": "Admin service controls: extend, restore and block"
+      },
+      "description": {
+        "ru": "Новая операция extend накидывает срок активной, остановленной или замороженной услуге и восстанавливает истёкшую (now + seconds, статус active) через Lua-действие extend. Блокировка активной Lua-услуги переводит её в статус blocked и отзывает доступ у провайдера; при разблокировке можно опционально накинуть срок простоя (галочка, по умолчанию выключена). Всё под правом orders.action, с аудитом, предупреждениями о неподдерживаемых Lua-действиях и UI в админке.",
+        "en": "A new extend operation adds time to an active, stopped or frozen service and restores an expired one (now + seconds, status active) through the Lua extend action. Blocking an active Lua service moves it to blocked and revokes access at the provider; unblock can optionally add the downtime back (checkbox, off by default). Everything is gated by orders.action and includes audit, warnings for unsupported Lua actions and admin UI."
+      }
+    },
+    {
+      "id": "v043-hide-keys",
+      "milestone": "v0.4.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Косметическое скрытие выданных ключей",
+        "en": "Cosmetic hiding of issued keys"
+      },
+      "description": {
+        "ru": "Для key-доставки блокировка недоступна: ключ уже выдан и виден клиенту, отозвать его можно только у поставщика. Админ может только косметически скрыть запись у пользователя (пропадает из его списка услуг; ключ остаётся использованным и в пул не возвращается) с явным предупреждением в интерфейсе.",
+        "en": "Blocking is not available for key delivery: the key has already been issued and seen by the client, and access can only be revoked at the provider. An admin can only cosmetically hide the record from the user (it disappears from their services list; the key stays used and is not returned to the pool), with a clear warning in the UI."
+      }
+    },
+    {
+      "id": "v043-renew-metadata",
+      "milestone": "v0.4.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Обновление названия тарифа при продлении",
+        "en": "Refresh tier metadata on renewal"
+      },
+      "description": {
+        "ru": "При ручном продлении и автопродлении обновлять отображаемые метаданные order_config (название тарифа и группы, подписи компонентов) из актуальной конфигурации услуги, даже если код тарифа и выбранные компоненты не менялись; выбранные параметры, settings и form сохраняются.",
+        "en": "On manual renewal and auto-renewal, refresh the display metadata in order_config (tier and group titles, component labels) from the current service configuration even when the tier code and selected components are unchanged; selected values, settings and form are preserved."
+      }
+    },
+    {
+      "id": "v043-client-service-tabs",
+      "milestone": "v0.4.3",
+      "status": "planned",
+      "area": "SaviorBill",
+      "repo": "SaviorBill",
+      "title": {
+        "ru": "Клиент: рабочие и истёкшие услуги и ключи",
+        "en": "Client: active and expired services and keys"
+      },
+      "description": {
+        "ru": "API списка услуг получает фильтр scope=working|expired|all; в личном кабинете появляются вкладки «Рабочие» (по умолчанию) и «Истёкшие» (expired/cancelled/failed), поиск в пределах вкладки и deep-link на истёкший заказ открывает нужную вкладку. Карточки показывают заморозку (freeze_until, предупреждение о ранней разморозке) и статус blocked; у заблокированных услуг действия недоступны.",
+        "en": "The user services API gains a scope=working|expired|all filter; the profile gets Active (default) and Expired (expired/cancelled/failed) tabs, search within the active tab and a deep link to an expired order opens the right tab. Cards show freeze details (freeze_until, early-unfreeze warning) and the blocked status; blocked services have their actions disabled."
       }
     },
     {
